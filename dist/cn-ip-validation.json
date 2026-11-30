@@ -9,12 +9,12 @@
       "reference_available": true,
       "equal_coverage": false,
       "primary_rule_count": 6235,
-      "reference_rule_count": 3884,
+      "reference_rule_count": 3877,
       "primary_addresses": "344316413",
-      "reference_addresses": "282342912",
-      "common_addresses": "281815037",
+      "reference_addresses": "282340096",
+      "common_addresses": "281817085",
       "primary_only_cidr_count": 6686,
-      "primary_only_cidrs_sha256": "f930bbe8a0d2fe6258abf3800677d9e9860ee8da1cc53d679291a546dd7baf89",
+      "primary_only_cidrs_sha256": "05abef32dfaef239ff5327e8b5921ccfa18a5045c419b42fec3a0871e6799055",
       "primary_only_cidrs_truncated": true,
       "primary_only_cidrs": [
         "1.0.1.0/24",
@@ -118,8 +118,8 @@
         "36.0.0.0/22",
         "36.0.8.0/21"
       ],
-      "reference_only_cidr_count": 206,
-      "reference_only_cidrs_sha256": "cb92cc34f788ec117413e23e2d9cfefd1bd6e931dec16dee0e90c98951f3328e",
+      "reference_only_cidr_count": 198,
+      "reference_only_cidrs_sha256": "25aaf1a970540d08e715a15226e876b6292608e62b6aebb487c3cb7f772a4e25",
       "reference_only_cidrs_truncated": true,
       "reference_only_cidrs": [
         "1.18.128.0/24",
@@ -127,7 +127,6 @@
         "2.58.242.0/24",
         "2.59.151.0/24",
         "5.181.219.0/24",
-        "8.39.54.0/23",
         "14.226.104.0/21",
         "14.226.168.0/21",
         "14.227.96.0/20",
@@ -221,7 +220,8 @@
         "117.134.214.0/23",
         "117.134.216.0/23",
         "117.134.220.0/23",
-        "117.134.224.0/21"
+        "117.134.224.0/21",
+        "125.93.24.0/22"
       ]
     },
     "ipv6": {
@@ -267,7 +267,7 @@
     "reference": {
       "cn_ipv4_reference": {
         "url": "https://raw.githubusercontent.com/misakaio/chnroutes2/master/chnroutes.txt",
-        "sha256": "affc415409596dcfa2e3c7fb45d834458ae6242b321dfce2a63bbfba2a8cd962",
+        "sha256": "1211931c83b8e3dae149bbe99e2b3ce40d84ced8309f9d955b644c648a1dca1d",
         "license": "CC-BY-SA-4.0"
       }
     }

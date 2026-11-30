@@ -9,7 +9,7 @@
   "sources": {
     "v2fly": {
       "repository": "https://github.com/v2fly/domain-list-community.git",
-      "revision": "a8727b99c31d7868243010ebdafb65fbfb6d19d6"
+      "revision": "cca061b259b3da310271813086ec11da7b38ef0d"
     },
     "telegram_cidr": {
       "url": "https://core.telegram.org/resources/cidr.txt",
@@ -17,7 +17,7 @@
     },
     "cn_ipv4_reference": {
       "url": "https://raw.githubusercontent.com/misakaio/chnroutes2/master/chnroutes.txt",
-      "sha256": "affc415409596dcfa2e3c7fb45d834458ae6242b321dfce2a63bbfba2a8cd962",
+      "sha256": "1211931c83b8e3dae149bbe99e2b3ce40d84ced8309f9d955b644c648a1dca1d",
       "license": "CC-BY-SA-4.0"
     },
     "apple_cn": {
@@ -347,26 +347,26 @@
     {
       "id": "china",
       "policy": "DIRECT",
-      "rules": 8571,
+      "rules": 8574,
       "kinds": {
-        "domain": 8499,
+        "domain": 8502,
         "full": 69,
         "regexp": 3
       },
       "exact_duplicates_removed": 0,
       "redundancy_audit": {
-        "within_parent_suffix_candidates": 2281,
+        "within_parent_suffix_candidates": 2283,
         "previous_ruleset_exact_candidates": 1,
         "previous_ruleset_parent_suffix_candidates": 1,
-        "total_candidates": 2283
+        "total_candidates": 2285
       }
     },
     {
       "id": "proxy",
       "policy": "Final",
-      "rules": 26060,
+      "rules": 26061,
       "kinds": {
-        "domain": 24463,
+        "domain": 24464,
         "full": 1439,
         "regexp": 158
       },
@@ -421,10 +421,10 @@
   },
   "redundancy_audit": {
     "mode": "report-only",
-    "within_parent_suffix_candidates": 4919,
+    "within_parent_suffix_candidates": 4921,
     "previous_ruleset_exact_candidates": 5903,
     "previous_ruleset_parent_suffix_candidates": 363,
-    "total_candidates": 11185,
+    "total_candidates": 11187,
     "note": "Candidates are retained in every published ruleset; this audit does not change routing payloads."
   },
   "cross_validation": {

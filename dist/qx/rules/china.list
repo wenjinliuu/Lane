@@ -130,8 +130,6 @@ host-suffix,123860.com,direct
 host-suffix,123912.com,direct
 host-suffix,123952.com,direct
 host-suffix,123957.com,direct
-host-suffix,123juzi.com,direct
-host-suffix,123juzi.net,direct
 host-suffix,123pan.cn,direct
 host-suffix,123pan.com,direct
 host-suffix,123panpay.com,direct
@@ -1810,6 +1808,9 @@ host-suffix,chatdrama.net,direct
 host-suffix,chatglm.cn,direct
 host-suffix,chatqidian.cn,direct
 host-suffix,chatqidian.net,direct
+host-suffix,chatterfly.cn,direct
+host-suffix,chatterfly.tencent.com,direct
+host-suffix,chatterflycdn.com,direct
 host-suffix,chattext.cn,direct
 host-suffix,chatwrite.net,direct
 host-suffix,chatxiaoxiang.com,direct
@@ -3326,6 +3327,7 @@ host-suffix,gitcode.net,direct
 host-suffix,gitdrone.cn,direct
 host-suffix,gitee.com,direct
 host-suffix,gitee.io,direct
+host-suffix,giteeusercontent.com,direct
 host-suffix,gitv.cn,direct
 host-suffix,gitv.tv,direct
 host-suffix,gjgbdszt.cn,direct
@@ -7697,6 +7699,7 @@ host-suffix,wooyun.org,direct
 host-suffix,woozooo.com,direct
 host-suffix,woread.com.cn,direct
 host-suffix,workbuddy.cn,direct
+host-suffix,workbuddy.host,direct
 host-suffix,workercn.cn,direct
 host-suffix,worktile.com,direct
 host-suffix,worldofship.cn,direct

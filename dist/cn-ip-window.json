@@ -28,15 +28,15 @@
         "reference_check": {
           "available": true,
           "role": "advisory-only",
-          "candidate_added_addresses": "1024",
+          "candidate_added_addresses": "0",
           "added_addresses_supported": "0",
-          "candidate_removed_addresses": "1280",
-          "removed_addresses_supported": "1280"
+          "candidate_removed_addresses": "0",
+          "removed_addresses_supported": "0"
         },
-        "candidate_changed_percent": 0.0006691514548777189,
+        "candidate_changed_percent": 0.0,
         "candidate_sha256": "56cc70dd3c40363b4f8258d8c39894268ce75c2a6a1c2fb4cd113acf487c7a78",
-        "published_added_addresses": "1024",
-        "published_removed_addresses": "1280",
+        "published_added_addresses": "0",
+        "published_removed_addresses": "0",
         "pending_added_addresses": "0",
         "pending_removed_addresses": "0",
         "observation_dates": [
@@ -49,8 +49,8 @@
           "2026-11-23"
         ],
         "invalid_snapshots": [],
-        "baseline_sha256": "6b373338426ee7f98539fd6e0388bd8f35c6e77083106ee942abbf7d5bb57175",
-        "baseline_revision": "694f2ff3c1517a7e4bfe8f265752afd43f815e54",
+        "baseline_sha256": "56cc70dd3c40363b4f8258d8c39894268ce75c2a6a1c2fb4cd113acf487c7a78",
+        "baseline_revision": "af583ecc626d2e5c3e763247677320314e8717ff",
         "output_sha256": "56cc70dd3c40363b4f8258d8c39894268ce75c2a6a1c2fb4cd113acf487c7a78"
       },
       "ipv6": {
@@ -60,10 +60,10 @@
           "available": false,
           "role": "advisory-only"
         },
-        "candidate_changed_percent": 2.225934366467885e-08,
+        "candidate_changed_percent": 0.0,
         "candidate_sha256": "b243d624a529885a1939431df7ed47d284d3bbfe7c93a25234bcddc0880b85fe",
         "published_added_addresses": "0",
-        "published_removed_addresses": "1208925819614629174706176",
+        "published_removed_addresses": "0",
         "pending_added_addresses": "0",
         "pending_removed_addresses": "0",
         "observation_dates": [
@@ -76,8 +76,8 @@
           "2026-11-23"
         ],
         "invalid_snapshots": [],
-        "baseline_sha256": "7faab70500dc72b75f523d19ece01b2b96360640fdf01f40b615c64d684a226e",
-        "baseline_revision": "694f2ff3c1517a7e4bfe8f265752afd43f815e54",
+        "baseline_sha256": "b243d624a529885a1939431df7ed47d284d3bbfe7c93a25234bcddc0880b85fe",
+        "baseline_revision": "af583ecc626d2e5c3e763247677320314e8717ff",
         "output_sha256": "b243d624a529885a1939431df7ed47d284d3bbfe7c93a25234bcddc0880b85fe"
       }
     }
