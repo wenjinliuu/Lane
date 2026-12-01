@@ -23,7 +23,6 @@ host,app-site-association.cdn-apple.com,Apple
 host,appldnld.apple.com,Apple
 host,appldnld.g.aaplimg.com,Apple
 host,apple-tv-plus-press.apple.com,Apple
-host,apple.com.akadns.net,Apple
 host,appleid.cdn-apple.com,Apple
 host,appleworldwidedeveloper.hb-api.omtrdc.net,Apple
 host,appleworldwidedeveloper.sc.omtrdc.net,Apple
@@ -68,7 +67,6 @@ host,clientflow.apple.com.akadns.net,Apple
 host,cma.itunes.apple.com,Apple
 host,cn-smp-paymentservices.apple.com,Apple
 host,communities.apple.com,Apple
-host,configuration-lb.ls-apple.com.akadns.net,Apple
 host,configuration.apple.com,Apple
 host,configuration.apple.com.akadns.net,Apple
 host,configuration.ls.apple.com,Apple
@@ -184,7 +182,6 @@ host,podcasts.itunes.apple.com,Apple
 host,probe.siri.apple.com,Apple
 host,prod-support.apple-support.akadns.net,Apple
 host,publicassets.cdn-apple.com,Apple
-host,push-apple.com.akadns.net,Apple
 host,radio.itunes.apple.com,Apple
 host,s.mzstatic.com,Apple
 host,s1.mzstatic.com,Apple
@@ -249,7 +246,6 @@ host,weather-data.apple.com.akadns.net,Apple
 host,weather-map.apple.com,Apple
 host,weather-map2.apple.com,Apple
 host,weatherkit.apple.com,Apple
-host,www-cdn.icloud.com.akadns.net,Apple
 host,www.apple.com,Apple
 host,www.apple.com.edgekey.net.globalredir.akadns.net,Apple
 host,www.support.apple.com,Apple
@@ -348,6 +344,7 @@ host-suffix,apple-store.cn,Apple
 host-suffix,apple-store.net,Apple
 host-suffix,apple-store.wang,Apple
 host-suffix,apple-studies.com,Apple
+host-suffix,apple-support.akadns.net,Apple
 host-suffix,apple-usa.net,Apple
 host-suffix,apple-watch.com.ru,Apple
 host-suffix,apple.ae,Apple
@@ -371,6 +368,7 @@ host-suffix,apple.co.th,Apple
 host-suffix,apple.co.uk,Apple
 host-suffix,apple.com,Apple
 host-suffix,apple.com.af,Apple
+host-suffix,apple.com.akadns.net,Apple
 host-suffix,apple.com.au,Apple
 host-suffix,apple.com.bo,Apple
 host-suffix,apple.com.br,Apple
@@ -378,6 +376,7 @@ host-suffix,apple.com.cn,Apple
 host-suffix,apple.com.co,Apple
 host-suffix,apple.com.de,Apple
 host-suffix,apple.com.do,Apple
+host-suffix,apple.com.edgekey.net,Apple
 host-suffix,apple.com.gr,Apple
 host-suffix,apple.com.gy,Apple
 host-suffix,apple.com.jm,Apple
@@ -980,6 +979,7 @@ host-suffix,casquemonsterbeatsbydre2013.com,Apple
 host-suffix,casquesbeatsaudio.com,Apple
 host-suffix,catalina.hk,Apple
 host-suffix,cdn-apple.com,Apple
+host-suffix,cdn-apple.com.akadns.net,Apple
 host-suffix,cheap-beats-by-dre.net,Apple
 host-suffix,cheap-beatsbydre.com,Apple
 host-suffix,cheapbagshoes.com,Apple
@@ -1206,7 +1206,9 @@ host-suffix,icloud-isupport.com,Apple
 host-suffix,icloud-sandbox.com,Apple
 host-suffix,icloud.ch,Apple
 host-suffix,icloud.com,Apple
+host-suffix,icloud.com.akadns.net,Apple
 host-suffix,icloud.com.cn,Apple
+host-suffix,icloud.com.edgekey.net,Apple
 host-suffix,icloud.de,Apple
 host-suffix,icloud.ee,Apple
 host-suffix,icloud.fi,Apple
@@ -1435,6 +1437,7 @@ host-suffix,livephotos.tv,Apple
 host-suffix,lojaiphone.com.br,Apple
 host-suffix,lovebeatsdr.com,Apple
 host-suffix,lovemarca.com,Apple
+host-suffix,ls-apple.com.akadns.net,Apple
 host-suffix,mac-mini.com,Apple
 host-suffix,mac.com,Apple
 host-suffix,mac.com.au,Apple
@@ -1586,6 +1589,7 @@ host-suffix,onlineapplestore.com,Apple
 host-suffix,onlinemonsterbeatsonsale.com,Apple
 host-suffix,onlyiphone5case.com,Apple
 host-suffix,onsalekey.com,Apple
+host-suffix,origin-apple.com.akadns.net,Apple
 host-suffix,oscdn.apple.com,Apple
 host-suffix,osrecovery.apple.com,Apple
 host-suffix,outletbeatsshop.com,Apple
@@ -1601,6 +1605,7 @@ host-suffix,powerbook.eu,Apple
 host-suffix,promonsterbeatsbydre.com,Apple
 host-suffix,prostudiobeatscybersale.com,Apple
 host-suffix,pullstring.net,Apple
+host-suffix,push-apple.com.akadns.net,Apple
 host-suffix,quatrowireless.com,Apple
 host-suffix,quicktime.cc,Apple
 host-suffix,quicktime.com,Apple

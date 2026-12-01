@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "status": "updated",
+  "status": "partial",
   "source": {
     "id": "cn_ip_primary",
     "repository": "https://github.com/gaoyifan/china-operator-ip.git",
@@ -28,44 +28,35 @@
         "reference_check": {
           "available": true,
           "role": "advisory-only",
-          "candidate_added_addresses": "0",
-          "added_addresses_supported": "0",
-          "candidate_removed_addresses": "0",
-          "removed_addresses_supported": "0"
+          "candidate_added_addresses": "256",
+          "added_addresses_supported": "256",
+          "candidate_removed_addresses": "256",
+          "removed_addresses_supported": "256"
         },
-        "candidate_changed_percent": 0.0,
-        "candidate_sha256": "56cc70dd3c40363b4f8258d8c39894268ce75c2a6a1c2fb4cd113acf487c7a78",
-        "published_added_addresses": "0",
-        "published_removed_addresses": "0",
+        "candidate_changed_percent": 0.00014870043386517272,
+        "candidate_sha256": "ff52bb2a82ca439a035581066beed26382c5100de015a9175faac86bc1741c97",
+        "published_added_addresses": "256",
+        "published_removed_addresses": "256",
         "pending_added_addresses": "0",
         "pending_removed_addresses": "0",
         "observation_dates": [
+          "2026-12-01",
           "2026-11-29",
           "2026-11-28",
           "2026-11-27",
           "2026-11-26",
           "2026-11-25",
-          "2026-11-24",
-          "2026-11-23"
+          "2026-11-24"
         ],
         "invalid_snapshots": [],
         "baseline_sha256": "56cc70dd3c40363b4f8258d8c39894268ce75c2a6a1c2fb4cd113acf487c7a78",
         "baseline_revision": "af583ecc626d2e5c3e763247677320314e8717ff",
-        "output_sha256": "56cc70dd3c40363b4f8258d8c39894268ce75c2a6a1c2fb4cd113acf487c7a78"
+        "output_sha256": "ff52bb2a82ca439a035581066beed26382c5100de015a9175faac86bc1741c97"
       },
       "ipv6": {
-        "status": "normal",
+        "status": "retained",
+        "reason": "Latest snapshot is invalid: coverage below completeness floor",
         "threshold_exceeded": false,
-        "reference_check": {
-          "available": false,
-          "role": "advisory-only"
-        },
-        "candidate_changed_percent": 0.0,
-        "candidate_sha256": "b243d624a529885a1939431df7ed47d284d3bbfe7c93a25234bcddc0880b85fe",
-        "published_added_addresses": "0",
-        "published_removed_addresses": "0",
-        "pending_added_addresses": "0",
-        "pending_removed_addresses": "0",
         "observation_dates": [
           "2026-11-29",
           "2026-11-28",
@@ -75,7 +66,12 @@
           "2026-11-24",
           "2026-11-23"
         ],
-        "invalid_snapshots": [],
+        "invalid_snapshots": [
+          {
+            "date": "2026-12-01",
+            "reason": "coverage below completeness floor"
+          }
+        ],
         "baseline_sha256": "b243d624a529885a1939431df7ed47d284d3bbfe7c93a25234bcddc0880b85fe",
         "baseline_revision": "af583ecc626d2e5c3e763247677320314e8717ff",
         "output_sha256": "b243d624a529885a1939431df7ed47d284d3bbfe7c93a25234bcddc0880b85fe"
@@ -83,6 +79,23 @@
     }
   },
   "snapshots": [
+    {
+      "date": "2026-12-01",
+      "revision": "63510e44d2f60f35202783282a9d643c92ad99b6",
+      "committed_at": "2026-12-01T20:01:57Z",
+      "files": {
+        "ipv4": {
+          "path": "china.txt",
+          "sha256": "20941d04928560aafaf581b75b2ea23e74a68bcaedd9846c175c17c55cefd721",
+          "rules": 4133,
+          "addresses": "285230845"
+        },
+        "ipv6": {
+          "path": "china6.txt",
+          "error": "coverage below completeness floor"
+        }
+      }
+    },
     {
       "date": "2026-11-29",
       "revision": "af583ecc626d2e5c3e763247677320314e8717ff",
@@ -218,10 +231,10 @@
     }
   ],
   "output": {
-    "sha256": "e4ce7ebf9d5ef3699475e22257e0c5e23f0eaaad1622c205b61e2d1df33f9698",
+    "sha256": "8c9badfd71870a8da5c7b7830e42c8c307098c9256518dfba8547b0b3926d43b",
     "coverage": {
       "ipv4": {
-        "rule_count": 6235,
+        "rule_count": 6226,
         "addresses": "344316413"
       },
       "ipv6": {

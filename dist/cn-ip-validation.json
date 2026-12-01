@@ -8,13 +8,13 @@
     "ipv4": {
       "reference_available": true,
       "equal_coverage": false,
-      "primary_rule_count": 6235,
-      "reference_rule_count": 3877,
+      "primary_rule_count": 6226,
+      "reference_rule_count": 3874,
       "primary_addresses": "344316413",
-      "reference_addresses": "282340096",
-      "common_addresses": "281817085",
-      "primary_only_cidr_count": 6686,
-      "primary_only_cidrs_sha256": "05abef32dfaef239ff5327e8b5921ccfa18a5045c419b42fec3a0871e6799055",
+      "reference_addresses": "282330112",
+      "common_addresses": "281816317",
+      "primary_only_cidr_count": 6688,
+      "primary_only_cidrs_sha256": "332e153a0d629b721b3f1b91cc7143db8814b391428c95c716306ad195497c32",
       "primary_only_cidrs_truncated": true,
       "primary_only_cidrs": [
         "1.0.1.0/24",
@@ -118,8 +118,8 @@
         "36.0.0.0/22",
         "36.0.8.0/21"
       ],
-      "reference_only_cidr_count": 198,
-      "reference_only_cidrs_sha256": "25aaf1a970540d08e715a15226e876b6292608e62b6aebb487c3cb7f772a4e25",
+      "reference_only_cidr_count": 195,
+      "reference_only_cidrs_sha256": "b5679cb9c9746712dfade4a55b59266793d47208ded8fde9e96dc87e48575a7c",
       "reference_only_cidrs_truncated": true,
       "reference_only_cidrs": [
         "1.18.128.0/24",
@@ -209,11 +209,10 @@
         "107.148.6.0/24",
         "107.151.212.0/24",
         "107.190.229.0/24",
-        "110.42.17.0/24",
+        "108.165.28.0/22",
         "110.52.202.232/32",
         "110.79.78.0/24",
         "111.223.8.0/22",
-        "112.73.96.0/19",
         "116.90.192.0/20",
         "117.134.192.0/20",
         "117.134.208.0/22",
@@ -221,6 +220,7 @@
         "117.134.216.0/23",
         "117.134.220.0/23",
         "117.134.224.0/21",
+        "123.49.195.0/24",
         "125.93.24.0/22"
       ]
     },
@@ -242,8 +242,8 @@
       "cn_ip_primary": {
         "repository": "https://github.com/gaoyifan/china-operator-ip.git",
         "ref": "ip-lists",
-        "revision": "af583ecc626d2e5c3e763247677320314e8717ff",
-        "sha256": "e4ce7ebf9d5ef3699475e22257e0c5e23f0eaaad1622c205b61e2d1df33f9698",
+        "revision": "63510e44d2f60f35202783282a9d643c92ad99b6",
+        "sha256": "8c9badfd71870a8da5c7b7830e42c8c307098c9256518dfba8547b0b3926d43b",
         "license": "MIT",
         "window_days": 5,
         "minimum_presence_days": 3,
@@ -252,6 +252,7 @@
         "maximum_snapshot_age_days": 3,
         "minimum_coverage_ratio": 0.5,
         "snapshot_dates": [
+          "2026-12-01",
           "2026-11-29",
           "2026-11-28",
           "2026-11-27",
@@ -261,13 +262,13 @@
           "2026-11-23"
         ],
         "window_report": "cn-ip-window.json",
-        "update_status": "updated"
+        "update_status": "partial"
       }
     },
     "reference": {
       "cn_ipv4_reference": {
         "url": "https://raw.githubusercontent.com/misakaio/chnroutes2/master/chnroutes.txt",
-        "sha256": "1211931c83b8e3dae149bbe99e2b3ce40d84ced8309f9d955b644c648a1dca1d",
+        "sha256": "6566af09cad0167fe4a0d559b78b4687164fde087f6d0ea698d33189c96c7980",
         "license": "CC-BY-SA-4.0"
       }
     }

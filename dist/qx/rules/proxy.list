@@ -148,7 +148,6 @@ host,app-site-association.cdn-apple.com,Final
 host,appldnld.apple.com,Final
 host,appldnld.g.aaplimg.com,Final
 host,apple-tv-plus-press.apple.com,Final
-host,apple.com.akadns.net,Final
 host,appleid.cdn-apple.com,Final
 host,appleworldwidedeveloper.hb-api.omtrdc.net,Final
 host,appleworldwidedeveloper.sc.omtrdc.net,Final
@@ -281,7 +280,6 @@ host,cn.windowssearch.com,Final
 host,collaborate.download.prss.microsoft.com,Final
 host,collaborateppe.download.prss.microsoft.com,Final
 host,communities.apple.com,Final
-host,configuration-lb.ls-apple.com.akadns.net,Final
 host,configuration.apple.com,Final
 host,configuration.apple.com.akadns.net,Final
 host,configuration.ls.apple.com,Final
@@ -892,7 +890,6 @@ host,pubg1.battleye.com,Final
 host,public-us-pingsx.api.clonoth.com,Final
 host,publicassets.cdn-apple.com,Final
 host,publicca.googleapis.com,Final
-host,push-apple.com.akadns.net,Final
 host,pvr-hamivideo.cdn.hinet.net,Final
 host,q676790b.pmhcjk.com,Final
 host,qiao-cn.com,Final
@@ -1407,7 +1404,6 @@ host,wwis-dubc1-vip96.adobe.com,Final
 host,wwis-dubc1-vip97.adobe.com,Final
 host,wwis-dubc1-vip98.adobe.com,Final
 host,wwis-dubc1-vip99.adobe.com,Final
-host,www-cdn.icloud.com.akadns.net,Final
 host,www-google-analytics.l.google.com,Final
 host,www-googletagmanager.l.google.com,Final
 host,www.apple.com,Final
@@ -3296,6 +3292,7 @@ host-suffix,apple-store.cn,Final
 host-suffix,apple-store.net,Final
 host-suffix,apple-store.wang,Final
 host-suffix,apple-studies.com,Final
+host-suffix,apple-support.akadns.net,Final
 host-suffix,apple-usa.net,Final
 host-suffix,apple-watch.com.ru,Final
 host-suffix,apple.ae,Final
@@ -3319,6 +3316,7 @@ host-suffix,apple.co.th,Final
 host-suffix,apple.co.uk,Final
 host-suffix,apple.com,Final
 host-suffix,apple.com.af,Final
+host-suffix,apple.com.akadns.net,Final
 host-suffix,apple.com.au,Final
 host-suffix,apple.com.bo,Final
 host-suffix,apple.com.br,Final
@@ -3326,6 +3324,7 @@ host-suffix,apple.com.cn,Final
 host-suffix,apple.com.co,Final
 host-suffix,apple.com.de,Final
 host-suffix,apple.com.do,Final
+host-suffix,apple.com.edgekey.net,Final
 host-suffix,apple.com.gr,Final
 host-suffix,apple.com.gy,Final
 host-suffix,apple.com.jm,Final
@@ -6372,6 +6371,7 @@ host-suffix,ccstatic.org,Final
 host-suffix,cdkworkshop.com,Final
 host-suffix,cdmatech.com,Final
 host-suffix,cdn-apple.com,Final
+host-suffix,cdn-apple.com.akadns.net,Final
 host-suffix,cdn-cookieyes.com,Final
 host-suffix,cdn-telegram.org,Final
 host-suffix,cdn-terapeak.com,Final
@@ -12586,7 +12586,9 @@ host-suffix,icloud-isupport.com,Final
 host-suffix,icloud-sandbox.com,Final
 host-suffix,icloud.ch,Final
 host-suffix,icloud.com,Final
+host-suffix,icloud.com.akadns.net,Final
 host-suffix,icloud.com.cn,Final
+host-suffix,icloud.com.edgekey.net,Final
 host-suffix,icloud.de,Final
 host-suffix,icloud.ee,Final
 host-suffix,icloud.fi,Final
@@ -14804,6 +14806,7 @@ host-suffix,lputil.com,Final
 host-suffix,lqpjw.cyou,Final
 host-suffix,lrfdsoftware.com,Final
 host-suffix,lrysgee.xyz,Final
+host-suffix,ls-apple.com.akadns.net,Final
 host-suffix,lsawards.com,Final
 host-suffix,lsj2.shop,Final
 host-suffix,lsj40.xyz,Final
@@ -17896,6 +17899,7 @@ host-suffix,orgc3-crl.verisign.com,Final
 host-suffix,orgypornonly.com,Final
 host-suffix,orgyxxxhub.com,Final
 host-suffix,orientalasianporn.com,Final
+host-suffix,origin-apple.com.akadns.net,Final
 host-suffix,origin.com,Final
 host-suffix,origin.tv,Final
 host-suffix,originalhulu.com,Final
@@ -19304,6 +19308,7 @@ host-suffix,puretaboo.com,Final
 host-suffix,purextc.com,Final
 host-suffix,puripuriunkomura.com,Final
 host-suffix,pururin.to,Final
+host-suffix,push-apple.com.akadns.net,Final
 host-suffix,pushgrow.io,Final
 host-suffix,pussy-pics.net,Final
 host-suffix,pussy3dporn.com,Final

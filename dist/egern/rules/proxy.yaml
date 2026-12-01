@@ -149,7 +149,6 @@ domain_set:
 - appldnld.apple.com
 - appldnld.g.aaplimg.com
 - apple-tv-plus-press.apple.com
-- apple.com.akadns.net
 - appleid.cdn-apple.com
 - appleworldwidedeveloper.hb-api.omtrdc.net
 - appleworldwidedeveloper.sc.omtrdc.net
@@ -282,7 +281,6 @@ domain_set:
 - collaborate.download.prss.microsoft.com
 - collaborateppe.download.prss.microsoft.com
 - communities.apple.com
-- configuration-lb.ls-apple.com.akadns.net
 - configuration.apple.com
 - configuration.apple.com.akadns.net
 - configuration.ls.apple.com
@@ -893,7 +891,6 @@ domain_set:
 - public-us-pingsx.api.clonoth.com
 - publicassets.cdn-apple.com
 - publicca.googleapis.com
-- push-apple.com.akadns.net
 - pvr-hamivideo.cdn.hinet.net
 - q676790b.pmhcjk.com
 - qiao-cn.com
@@ -1408,7 +1405,6 @@ domain_set:
 - wwis-dubc1-vip97.adobe.com
 - wwis-dubc1-vip98.adobe.com
 - wwis-dubc1-vip99.adobe.com
-- www-cdn.icloud.com.akadns.net
 - www-google-analytics.l.google.com
 - www-googletagmanager.l.google.com
 - www.apple.com
@@ -3298,6 +3294,7 @@ domain_suffix_set:
 - apple-store.net
 - apple-store.wang
 - apple-studies.com
+- apple-support.akadns.net
 - apple-usa.net
 - apple-watch.com.ru
 - apple.ae
@@ -3321,6 +3318,7 @@ domain_suffix_set:
 - apple.co.uk
 - apple.com
 - apple.com.af
+- apple.com.akadns.net
 - apple.com.au
 - apple.com.bo
 - apple.com.br
@@ -3328,6 +3326,7 @@ domain_suffix_set:
 - apple.com.co
 - apple.com.de
 - apple.com.do
+- apple.com.edgekey.net
 - apple.com.gr
 - apple.com.gy
 - apple.com.jm
@@ -6374,6 +6373,7 @@ domain_suffix_set:
 - cdkworkshop.com
 - cdmatech.com
 - cdn-apple.com
+- cdn-apple.com.akadns.net
 - cdn-cookieyes.com
 - cdn-telegram.org
 - cdn-terapeak.com
@@ -12588,7 +12588,9 @@ domain_suffix_set:
 - icloud-sandbox.com
 - icloud.ch
 - icloud.com
+- icloud.com.akadns.net
 - icloud.com.cn
+- icloud.com.edgekey.net
 - icloud.de
 - icloud.ee
 - icloud.fi
@@ -14806,6 +14808,7 @@ domain_suffix_set:
 - lqpjw.cyou
 - lrfdsoftware.com
 - lrysgee.xyz
+- ls-apple.com.akadns.net
 - lsawards.com
 - lsj2.shop
 - lsj40.xyz
@@ -17898,6 +17901,7 @@ domain_suffix_set:
 - orgypornonly.com
 - orgyxxxhub.com
 - orientalasianporn.com
+- origin-apple.com.akadns.net
 - origin.com
 - origin.tv
 - originalhulu.com
@@ -19306,6 +19310,7 @@ domain_suffix_set:
 - purextc.com
 - puripuriunkomura.com
 - pururin.to
+- push-apple.com.akadns.net
 - pushgrow.io
 - pussy-pics.net
 - pussy3dporn.com
