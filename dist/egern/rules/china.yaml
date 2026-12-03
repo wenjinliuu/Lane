@@ -1297,6 +1297,7 @@ domain_suffix_set:
 - bjd.com.cn
 - bjinfobank.com
 - bjnews.com.cn
+- bjsubway.com
 - bjyouth.gov.cn
 - bjyouth.net
 - bkapigw.com
@@ -2364,6 +2365,7 @@ domain_suffix_set:
 - ctripteam.com
 - ctsbw.com
 - ctsec.com
+- cttic.cn
 - ctvpost.com
 - ctwcdn.cn
 - ctxcdn.cn
@@ -3301,6 +3303,7 @@ domain_suffix_set:
 - gdctyiptv.cn
 - gdjdxy.com
 - gdliontech.com
+- gdpass.com
 - gdrc.com
 - gdt.qq.com
 - gdtimg.com
@@ -3509,6 +3512,10 @@ domain_suffix_set:
 - gzctyiptv.cn
 - gzjkoa.com
 - gzlzfm.com
+- gzmtr.cc
+- gzmtr.cn
+- gzmtr.com
+- gzmtrticket.com
 - gztv.com
 - gzurl.cn
 - gzwanju.com
@@ -4948,6 +4955,7 @@ domain_suffix_set:
 - lingkou.xyz
 - linglong.space
 - linglonglife.com
+- lingnanpass.com
 - lingshoujia.com
 - lingxigames.com
 - lingxing.com
@@ -6390,6 +6398,7 @@ domain_suffix_set:
 - shenjing.com
 - shenmayouxi.com
 - shenzhenair.com
+- shenzhenmc.com
 - shenzhentong.com
 - sheui.com
 - shfft.com
@@ -6694,6 +6703,7 @@ domain_suffix_set:
 - szhk.com
 - szjlc.cn
 - szlcsc.com
+- szmc.net
 - sznews.com
 - szpgm.com
 - szse.cn
@@ -8271,6 +8281,7 @@ domain_suffix_set:
 - youzu.com
 - yowhale.com
 - yoyojie.com
+- yoyoticket.com
 - yoyou.com
 - ypppt.com
 - yqb.com

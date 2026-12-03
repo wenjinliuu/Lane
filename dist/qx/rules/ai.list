@@ -37,9 +37,11 @@ host,production-openaicom-storage.azureedge.net,AI
 host,servd-anthropic-website.b-cdn.net,AI
 host,webchannel-alkalimakersuite-pa.clients6.google.com,AI
 host-suffix,agentclientprotocol.com,AI
+host-suffix,ai.meta.com,AI
 host-suffix,ai.studio,AI
 host-suffix,aicode.googleapis.com,AI
 host-suffix,aida.googleapis.com,AI
+host-suffix,aidemos.meta.com,AI
 host-suffix,aisandbox-pa.googleapis.com,AI
 host-suffix,aistudio.google.com,AI
 host-suffix,ant.dev,AI
@@ -152,6 +154,7 @@ host-suffix,labs.google.com,AI
 host-suffix,labstailwind.pa.googleapis.com,AI
 host-suffix,langchain.com,AI
 host-suffix,liveperson.net,AI
+host-suffix,llama.com,AI
 host-suffix,lmstudio.ai,AI
 host-suffix,lovart.ai,AI
 host-suffix,lpsnmedia.net,AI
@@ -212,6 +215,7 @@ host-suffix,trae.ai,AI
 host-suffix,tripo3d.ai,AI
 host-suffix,turn.livekit.cloud,AI
 host-suffix,typesafe.ai,AI
+host-suffix,vibes.ai,AI
 host-suffix,windsurf.build,AI
 host-suffix,windsurf.com,AI
 host-suffix,x.ai,AI

@@ -9,7 +9,7 @@
   "sources": {
     "v2fly": {
       "repository": "https://github.com/v2fly/domain-list-community.git",
-      "revision": "5e6ae993cf0ccdf1db43514d7feae56e75cb1542"
+      "revision": "f3813aaebe12433cbbe0489cdc0fdec72e677aa7"
     },
     "telegram_cidr": {
       "url": "https://core.telegram.org/resources/cidr.txt",
@@ -17,7 +17,7 @@
     },
     "cn_ipv4_reference": {
       "url": "https://raw.githubusercontent.com/misakaio/chnroutes2/master/chnroutes.txt",
-      "sha256": "6566af09cad0167fe4a0d559b78b4687164fde087f6d0ea698d33189c96c7980",
+      "sha256": "37e3f03534137cf45e7575e8f6e6c2866bb5a3d8e71ec21096f475c1b2eca8d8",
       "license": "CC-BY-SA-4.0"
     },
     "apple_cn": {
@@ -28,7 +28,7 @@
     "cn_ip_primary": {
       "repository": "https://github.com/gaoyifan/china-operator-ip.git",
       "ref": "ip-lists",
-      "revision": "63510e44d2f60f35202783282a9d643c92ad99b6",
+      "revision": "b67c53bcbd7baf5677aadebe917501afa22e0ff1",
       "sha256": "8c9badfd71870a8da5c7b7830e42c8c307098c9256518dfba8547b0b3926d43b",
       "license": "MIT",
       "window_days": 5,
@@ -38,6 +38,7 @@
       "maximum_snapshot_age_days": 3,
       "minimum_coverage_ratio": 0.5,
       "snapshot_dates": [
+        "2026-12-03",
         "2026-12-01",
         "2026-11-29",
         "2026-11-28",
@@ -90,9 +91,9 @@
     {
       "id": "ai",
       "policy": "AI",
-      "rules": 220,
+      "rules": 224,
       "kinds": {
-        "domain": 182,
+        "domain": 186,
         "full": 37,
         "regexp": 1
       },
@@ -348,35 +349,35 @@
     {
       "id": "china",
       "policy": "DIRECT",
-      "rules": 8656,
+      "rules": 8667,
       "kinds": {
-        "domain": 8584,
+        "domain": 8595,
         "full": 69,
         "regexp": 3
       },
       "exact_duplicates_removed": 0,
       "redundancy_audit": {
-        "within_parent_suffix_candidates": 2306,
+        "within_parent_suffix_candidates": 2308,
         "previous_ruleset_exact_candidates": 1,
         "previous_ruleset_parent_suffix_candidates": 1,
-        "total_candidates": 2308
+        "total_candidates": 2310
       }
     },
     {
       "id": "proxy",
       "policy": "Final",
-      "rules": 26066,
+      "rules": 26070,
       "kinds": {
-        "domain": 24473,
+        "domain": 24477,
         "full": 1435,
         "regexp": 158
       },
       "exact_duplicates_removed": 3,
       "redundancy_audit": {
-        "within_parent_suffix_candidates": 1685,
-        "previous_ruleset_exact_candidates": 5441,
+        "within_parent_suffix_candidates": 1687,
+        "previous_ruleset_exact_candidates": 5443,
         "previous_ruleset_parent_suffix_candidates": 322,
-        "total_candidates": 7448
+        "total_candidates": 7452
       }
     },
     {
@@ -422,10 +423,10 @@
   },
   "redundancy_audit": {
     "mode": "report-only",
-    "within_parent_suffix_candidates": 4982,
-    "previous_ruleset_exact_candidates": 5899,
+    "within_parent_suffix_candidates": 4986,
+    "previous_ruleset_exact_candidates": 5901,
     "previous_ruleset_parent_suffix_candidates": 334,
-    "total_candidates": 11215,
+    "total_candidates": 11221,
     "note": "Candidates are retained in every published ruleset; this audit does not change routing payloads."
   },
   "cross_validation": {

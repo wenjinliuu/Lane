@@ -37,9 +37,11 @@ production-openaicom-storage.azureedge.net
 servd-anthropic-website.b-cdn.net
 webchannel-alkalimakersuite-pa.clients6.google.com
 +.agentclientprotocol.com
++.ai.meta.com
 +.ai.studio
 +.aicode.googleapis.com
 +.aida.googleapis.com
++.aidemos.meta.com
 +.aisandbox-pa.googleapis.com
 +.aistudio.google.com
 +.ant.dev
@@ -152,6 +154,7 @@ webchannel-alkalimakersuite-pa.clients6.google.com
 +.labstailwind.pa.googleapis.com
 +.langchain.com
 +.liveperson.net
++.llama.com
 +.lmstudio.ai
 +.lovart.ai
 +.lpsnmedia.net
@@ -212,6 +215,7 @@ webchannel-alkalimakersuite-pa.clients6.google.com
 +.tripo3d.ai
 +.turn.livekit.cloud
 +.typesafe.ai
++.vibes.ai
 +.windsurf.build
 +.windsurf.com
 +.x.ai

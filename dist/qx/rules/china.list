@@ -1295,6 +1295,7 @@ host-suffix,bjctyiptv.cn,direct
 host-suffix,bjd.com.cn,direct
 host-suffix,bjinfobank.com,direct
 host-suffix,bjnews.com.cn,direct
+host-suffix,bjsubway.com,direct
 host-suffix,bjyouth.gov.cn,direct
 host-suffix,bjyouth.net,direct
 host-suffix,bkapigw.com,direct
@@ -2362,6 +2363,7 @@ host-suffix,ctripgslb.net,direct
 host-suffix,ctripteam.com,direct
 host-suffix,ctsbw.com,direct
 host-suffix,ctsec.com,direct
+host-suffix,cttic.cn,direct
 host-suffix,ctvpost.com,direct
 host-suffix,ctwcdn.cn,direct
 host-suffix,ctxcdn.cn,direct
@@ -3299,6 +3301,7 @@ host-suffix,gcores.com,direct
 host-suffix,gdctyiptv.cn,direct
 host-suffix,gdjdxy.com,direct
 host-suffix,gdliontech.com,direct
+host-suffix,gdpass.com,direct
 host-suffix,gdrc.com,direct
 host-suffix,gdt.qq.com,direct
 host-suffix,gdtimg.com,direct
@@ -3507,6 +3510,10 @@ host-suffix,gzcqs.com,direct
 host-suffix,gzctyiptv.cn,direct
 host-suffix,gzjkoa.com,direct
 host-suffix,gzlzfm.com,direct
+host-suffix,gzmtr.cc,direct
+host-suffix,gzmtr.cn,direct
+host-suffix,gzmtr.com,direct
+host-suffix,gzmtrticket.com,direct
 host-suffix,gztv.com,direct
 host-suffix,gzurl.cn,direct
 host-suffix,gzwanju.com,direct
@@ -4946,6 +4953,7 @@ host-suffix,lingkou.com,direct
 host-suffix,lingkou.xyz,direct
 host-suffix,linglong.space,direct
 host-suffix,linglonglife.com,direct
+host-suffix,lingnanpass.com,direct
 host-suffix,lingshoujia.com,direct
 host-suffix,lingxigames.com,direct
 host-suffix,lingxing.com,direct
@@ -6388,6 +6396,7 @@ host-suffix,shengyizhuanjia.com,direct
 host-suffix,shenjing.com,direct
 host-suffix,shenmayouxi.com,direct
 host-suffix,shenzhenair.com,direct
+host-suffix,shenzhenmc.com,direct
 host-suffix,shenzhentong.com,direct
 host-suffix,sheui.com,direct
 host-suffix,shfft.com,direct
@@ -6692,6 +6701,7 @@ host-suffix,szhdy.com,direct
 host-suffix,szhk.com,direct
 host-suffix,szjlc.cn,direct
 host-suffix,szlcsc.com,direct
+host-suffix,szmc.net,direct
 host-suffix,sznews.com,direct
 host-suffix,szpgm.com,direct
 host-suffix,szse.cn,direct
@@ -8269,6 +8279,7 @@ host-suffix,youzhiyouxing.com,direct
 host-suffix,youzu.com,direct
 host-suffix,yowhale.com,direct
 host-suffix,yoyojie.com,direct
+host-suffix,yoyoticket.com,direct
 host-suffix,yoyou.com,direct
 host-suffix,ypppt.com,direct
 host-suffix,yqb.com,direct

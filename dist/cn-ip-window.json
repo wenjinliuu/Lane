@@ -28,29 +28,29 @@
         "reference_check": {
           "available": true,
           "role": "advisory-only",
-          "candidate_added_addresses": "256",
-          "added_addresses_supported": "256",
-          "candidate_removed_addresses": "256",
-          "removed_addresses_supported": "256"
+          "candidate_added_addresses": "0",
+          "added_addresses_supported": "0",
+          "candidate_removed_addresses": "0",
+          "removed_addresses_supported": "0"
         },
-        "candidate_changed_percent": 0.00014870043386517272,
+        "candidate_changed_percent": 0.0,
         "candidate_sha256": "ff52bb2a82ca439a035581066beed26382c5100de015a9175faac86bc1741c97",
-        "published_added_addresses": "256",
-        "published_removed_addresses": "256",
+        "published_added_addresses": "0",
+        "published_removed_addresses": "0",
         "pending_added_addresses": "0",
         "pending_removed_addresses": "0",
         "observation_dates": [
+          "2026-12-03",
           "2026-12-01",
           "2026-11-29",
           "2026-11-28",
           "2026-11-27",
           "2026-11-26",
-          "2026-11-25",
-          "2026-11-24"
+          "2026-11-25"
         ],
         "invalid_snapshots": [],
-        "baseline_sha256": "56cc70dd3c40363b4f8258d8c39894268ce75c2a6a1c2fb4cd113acf487c7a78",
-        "baseline_revision": "af583ecc626d2e5c3e763247677320314e8717ff",
+        "baseline_sha256": "ff52bb2a82ca439a035581066beed26382c5100de015a9175faac86bc1741c97",
+        "baseline_revision": "63510e44d2f60f35202783282a9d643c92ad99b6",
         "output_sha256": "ff52bb2a82ca439a035581066beed26382c5100de015a9175faac86bc1741c97"
       },
       "ipv6": {
@@ -68,17 +68,38 @@
         ],
         "invalid_snapshots": [
           {
+            "date": "2026-12-03",
+            "reason": "coverage below completeness floor"
+          },
+          {
             "date": "2026-12-01",
             "reason": "coverage below completeness floor"
           }
         ],
         "baseline_sha256": "b243d624a529885a1939431df7ed47d284d3bbfe7c93a25234bcddc0880b85fe",
-        "baseline_revision": "af583ecc626d2e5c3e763247677320314e8717ff",
+        "baseline_revision": "63510e44d2f60f35202783282a9d643c92ad99b6",
         "output_sha256": "b243d624a529885a1939431df7ed47d284d3bbfe7c93a25234bcddc0880b85fe"
       }
     }
   },
   "snapshots": [
+    {
+      "date": "2026-12-03",
+      "revision": "b67c53bcbd7baf5677aadebe917501afa22e0ff1",
+      "committed_at": "2026-12-03T01:11:58Z",
+      "files": {
+        "ipv4": {
+          "path": "china.txt",
+          "sha256": "20941d04928560aafaf581b75b2ea23e74a68bcaedd9846c175c17c55cefd721",
+          "rules": 4133,
+          "addresses": "285230845"
+        },
+        "ipv6": {
+          "path": "china6.txt",
+          "error": "coverage below completeness floor"
+        }
+      }
+    },
     {
       "date": "2026-12-01",
       "revision": "63510e44d2f60f35202783282a9d643c92ad99b6",

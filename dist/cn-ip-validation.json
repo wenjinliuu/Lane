@@ -242,7 +242,7 @@
       "cn_ip_primary": {
         "repository": "https://github.com/gaoyifan/china-operator-ip.git",
         "ref": "ip-lists",
-        "revision": "63510e44d2f60f35202783282a9d643c92ad99b6",
+        "revision": "b67c53bcbd7baf5677aadebe917501afa22e0ff1",
         "sha256": "8c9badfd71870a8da5c7b7830e42c8c307098c9256518dfba8547b0b3926d43b",
         "license": "MIT",
         "window_days": 5,
@@ -252,6 +252,7 @@
         "maximum_snapshot_age_days": 3,
         "minimum_coverage_ratio": 0.5,
         "snapshot_dates": [
+          "2026-12-03",
           "2026-12-01",
           "2026-11-29",
           "2026-11-28",
@@ -268,7 +269,7 @@
     "reference": {
       "cn_ipv4_reference": {
         "url": "https://raw.githubusercontent.com/misakaio/chnroutes2/master/chnroutes.txt",
-        "sha256": "6566af09cad0167fe4a0d559b78b4687164fde087f6d0ea698d33189c96c7980",
+        "sha256": "37e3f03534137cf45e7575e8f6e6c2866bb5a3d8e71ec21096f475c1b2eca8d8",
         "license": "CC-BY-SA-4.0"
       }
     }
