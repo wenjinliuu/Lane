@@ -9,7 +9,7 @@
   "sources": {
     "v2fly": {
       "repository": "https://github.com/v2fly/domain-list-community.git",
-      "revision": "f3813aaebe12433cbbe0489cdc0fdec72e677aa7"
+      "revision": "dbc72aba07463d0fa61f5767079969983d7cd80f"
     },
     "telegram_cidr": {
       "url": "https://core.telegram.org/resources/cidr.txt",
@@ -17,7 +17,7 @@
     },
     "cn_ipv4_reference": {
       "url": "https://raw.githubusercontent.com/misakaio/chnroutes2/master/chnroutes.txt",
-      "sha256": "37e3f03534137cf45e7575e8f6e6c2866bb5a3d8e71ec21096f475c1b2eca8d8",
+      "sha256": "9710f95bc62d94163a8b5486b0327c116bf7a0bc6c735bd5f50ebd1b463ae153",
       "license": "CC-BY-SA-4.0"
     },
     "apple_cn": {
@@ -28,7 +28,7 @@
     "cn_ip_primary": {
       "repository": "https://github.com/gaoyifan/china-operator-ip.git",
       "ref": "ip-lists",
-      "revision": "b67c53bcbd7baf5677aadebe917501afa22e0ff1",
+      "revision": "8edc5ebca9343574bcd754c3ada2ee0ecfd72f0b",
       "sha256": "8c9badfd71870a8da5c7b7830e42c8c307098c9256518dfba8547b0b3926d43b",
       "license": "MIT",
       "window_days": 5,
@@ -38,6 +38,7 @@
       "maximum_snapshot_age_days": 3,
       "minimum_coverage_ratio": 0.5,
       "snapshot_dates": [
+        "2026-12-04",
         "2026-12-03",
         "2026-12-01",
         "2026-11-29",
@@ -349,26 +350,26 @@
     {
       "id": "china",
       "policy": "DIRECT",
-      "rules": 8667,
+      "rules": 8690,
       "kinds": {
-        "domain": 8595,
+        "domain": 8618,
         "full": 69,
         "regexp": 3
       },
       "exact_duplicates_removed": 0,
       "redundancy_audit": {
-        "within_parent_suffix_candidates": 2308,
+        "within_parent_suffix_candidates": 2319,
         "previous_ruleset_exact_candidates": 1,
         "previous_ruleset_parent_suffix_candidates": 1,
-        "total_candidates": 2310
+        "total_candidates": 2321
       }
     },
     {
       "id": "proxy",
       "policy": "Final",
-      "rules": 26070,
+      "rules": 26071,
       "kinds": {
-        "domain": 24477,
+        "domain": 24478,
         "full": 1435,
         "regexp": 158
       },
@@ -423,10 +424,10 @@
   },
   "redundancy_audit": {
     "mode": "report-only",
-    "within_parent_suffix_candidates": 4986,
+    "within_parent_suffix_candidates": 4997,
     "previous_ruleset_exact_candidates": 5901,
     "previous_ruleset_parent_suffix_candidates": 334,
-    "total_candidates": 11221,
+    "total_candidates": 11232,
     "note": "Candidates are retained in every published ruleset; this audit does not change routing payloads."
   },
   "cross_validation": {

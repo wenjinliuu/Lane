@@ -527,6 +527,7 @@ host-suffix,95598.cn,direct
 host-suffix,95598pay.com,direct
 host-suffix,95ykf.com,direct
 host-suffix,962.net,direct
+host-suffix,96225.com,direct
 host-suffix,9718.com,direct
 host-suffix,97973.com,direct
 host-suffix,97ting.com,direct
@@ -2407,6 +2408,8 @@ host-suffix,cxzx10086.cn,direct
 host-suffix,cy.com,direct
 host-suffix,cyagen.com,direct
 host-suffix,cybtc.com,direct
+host-suffix,cyctapp.cn,direct
+host-suffix,cyctapp.com,direct
 host-suffix,cydiabc.top,direct
 host-suffix,cyol.com,direct
 host-suffix,cyol.net,direct
@@ -2685,6 +2688,7 @@ host-suffix,dongchedi.com,direct
 host-suffix,dongchediapp.com,direct
 host-suffix,dongdianqiu.com,direct
 host-suffix,dongguantoday.com,direct
+host-suffix,dongguantong.com.cn,direct
 host-suffix,dongjiao.cc,direct
 host-suffix,dongjiaoapp.com,direct
 host-suffix,dongqiudi.com,direct
@@ -3111,6 +3115,7 @@ host-suffix,flyme.cn,direct
 host-suffix,flyme.com,direct
 host-suffix,flymeauto.com,direct
 host-suffix,fm365.com,direct
+host-suffix,fmetro.net,direct
 host-suffix,fn-mart.com,direct
 host-suffix,fnjiasu.com,direct
 host-suffix,fnnas.com,direct
@@ -3254,6 +3259,7 @@ host-suffix,fymallqa7.com,direct
 host-suffix,fymallqa9.com,direct
 host-suffix,fzaqjy.com,direct
 host-suffix,fzfinancing.com,direct
+host-suffix,fzmtr.com,direct
 host-suffix,fzwqq.com,direct
 host-suffix,g.163.com,direct
 host-suffix,g.click.taobao.com,direct
@@ -3517,6 +3523,8 @@ host-suffix,gzmtrticket.com,direct
 host-suffix,gztv.com,direct
 host-suffix,gzurl.cn,direct
 host-suffix,gzwanju.com,direct
+host-suffix,gzyct.com,direct
+host-suffix,gzyctyxgs.cn,direct
 host-suffix,gzyowin.com,direct
 host-suffix,h-adashx.ut.ele.me,direct
 host-suffix,h-adashx.ut.taobao.com,direct
@@ -3690,6 +3698,7 @@ host-suffix,hktheone.com,direct
 host-suffix,hlgdata.com,direct
 host-suffix,hlzqgs.com,direct
 host-suffix,hm.baidu.com,direct
+host-suffix,hmhpay.com,direct
 host-suffix,hmma.baidu.com,direct
 host-suffix,hmxs.cn,direct
 host-suffix,hn-cbec.com,direct
@@ -3946,6 +3955,11 @@ host-suffix,hzchengdun.com,direct
 host-suffix,hzchengdun.net,direct
 host-suffix,hzdtv.tv,direct
 host-suffix,hzman.net,direct
+host-suffix,hzmetro.cn,direct
+host-suffix,hzmetro.com,direct
+host-suffix,hzmetro.com.cn,direct
+host-suffix,hzmetro.net,direct
+host-suffix,i-amtr.com,direct
 host-suffix,i.snssdk.com,direct
 host-suffix,i2oo.cn,direct
 host-suffix,i360mall.com,direct
@@ -5403,7 +5417,9 @@ host-suffix,mti100.com,direct
 host-suffix,mtime.cn,direct
 host-suffix,mtime.com,direct
 host-suffix,mting.info,direct
+host-suffix,mtr.bj.cn,direct
 host-suffix,mtrace.qq.com,direct
+host-suffix,mtrsz.com.cn,direct
 host-suffix,mtyun.com,direct
 host-suffix,mucang.cn,direct
 host-suffix,mucfc.com,direct
@@ -6368,6 +6384,7 @@ host-suffix,sh.file.myqcloud.com,direct
 host-suffix,shanbay.com,direct
 host-suffix,shang360.com,direct
 host-suffix,shangc.net,direct
+host-suffix,shanghaipass.com.cn,direct
 host-suffix,shanghairc.com,direct
 host-suffix,shanghongbei.com,direct
 host-suffix,shangshi360.com,direct
@@ -6701,6 +6718,7 @@ host-suffix,szhdy.com,direct
 host-suffix,szhk.com,direct
 host-suffix,szjlc.cn,direct
 host-suffix,szlcsc.com,direct
+host-suffix,szlhtram.com,direct
 host-suffix,szmc.net,direct
 host-suffix,sznews.com,direct
 host-suffix,szpgm.com,direct
@@ -7979,7 +7997,6 @@ host-suffix,xiguashipin.cn,direct
 host-suffix,xiguashipin.net,direct
 host-suffix,xiguavideo.cn,direct
 host-suffix,xiguavideo.net,direct
-host-suffix,xihuan,direct
 host-suffix,xilu.com,direct
 host-suffix,ximalaya.com,direct
 host-suffix,xin.xin,direct
@@ -8028,6 +8045,10 @@ host-suffix,xkw.com,direct
 host-suffix,xlcx.cn,direct
 host-suffix,xmcdn.com,direct
 host-suffix,xmcimg.com,direct
+host-suffix,xmecard.com,direct
+host-suffix,xmgdjt.com.cn,direct
+host-suffix,xmgdjt.net,direct
+host-suffix,xmgdjt.net.cn,direct
 host-suffix,xmhouse.com,direct
 host-suffix,xmoj.tech,direct
 host-suffix,xn--1qqw23a,direct
@@ -8041,6 +8062,7 @@ host-suffix,xn--6qq986b3xl,direct
 host-suffix,xn--8y0a063a,direct
 host-suffix,xn--9et52u,direct
 host-suffix,xn--9krt00a,direct
+host-suffix,xn--ces58mzziik1c.com,direct
 host-suffix,xn--czr694b,direct
 host-suffix,xn--czrs0t,direct
 host-suffix,xn--czru2d,direct
@@ -8130,6 +8152,7 @@ host-suffix,y43f6.cn,direct
 host-suffix,yaduo.com,direct
 host-suffix,yahui.cc,direct
 host-suffix,yamibo.com,direct
+host-suffix,yangct.cn,direct
 host-suffix,yangkeduo.com,direct
 host-suffix,yangshipin.cn,direct
 host-suffix,yangtse.com,direct

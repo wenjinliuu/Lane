@@ -23,34 +23,34 @@
     "minimum_coverage_ratio": 0.5,
     "families": {
       "ipv4": {
-        "status": "normal",
-        "threshold_exceeded": false,
+        "status": "observing",
+        "threshold_exceeded": true,
         "reference_check": {
           "available": true,
           "role": "advisory-only",
-          "candidate_added_addresses": "0",
-          "added_addresses_supported": "0",
-          "candidate_removed_addresses": "0",
-          "removed_addresses_supported": "0"
+          "candidate_added_addresses": "2304",
+          "added_addresses_supported": "2304",
+          "candidate_removed_addresses": "59087872",
+          "removed_addresses_supported": "59087872"
         },
-        "candidate_changed_percent": 0.0,
-        "candidate_sha256": "ff52bb2a82ca439a035581066beed26382c5100de015a9175faac86bc1741c97",
+        "candidate_changed_percent": 17.161591422596516,
+        "candidate_sha256": "58e75dcc0769bc89b27b4f5914e2015e29cffc90c1c142f0747d5fd367ec4bae",
         "published_added_addresses": "0",
         "published_removed_addresses": "0",
-        "pending_added_addresses": "0",
-        "pending_removed_addresses": "0",
+        "pending_added_addresses": "2304",
+        "pending_removed_addresses": "59087872",
         "observation_dates": [
+          "2026-12-04",
           "2026-12-03",
           "2026-12-01",
           "2026-11-29",
           "2026-11-28",
           "2026-11-27",
-          "2026-11-26",
-          "2026-11-25"
+          "2026-11-26"
         ],
         "invalid_snapshots": [],
         "baseline_sha256": "ff52bb2a82ca439a035581066beed26382c5100de015a9175faac86bc1741c97",
-        "baseline_revision": "63510e44d2f60f35202783282a9d643c92ad99b6",
+        "baseline_revision": "b67c53bcbd7baf5677aadebe917501afa22e0ff1",
         "output_sha256": "ff52bb2a82ca439a035581066beed26382c5100de015a9175faac86bc1741c97"
       },
       "ipv6": {
@@ -68,6 +68,10 @@
         ],
         "invalid_snapshots": [
           {
+            "date": "2026-12-04",
+            "reason": "coverage below completeness floor"
+          },
+          {
             "date": "2026-12-03",
             "reason": "coverage below completeness floor"
           },
@@ -77,12 +81,29 @@
           }
         ],
         "baseline_sha256": "b243d624a529885a1939431df7ed47d284d3bbfe7c93a25234bcddc0880b85fe",
-        "baseline_revision": "63510e44d2f60f35202783282a9d643c92ad99b6",
+        "baseline_revision": "b67c53bcbd7baf5677aadebe917501afa22e0ff1",
         "output_sha256": "b243d624a529885a1939431df7ed47d284d3bbfe7c93a25234bcddc0880b85fe"
       }
     }
   },
   "snapshots": [
+    {
+      "date": "2026-12-04",
+      "revision": "8edc5ebca9343574bcd754c3ada2ee0ecfd72f0b",
+      "committed_at": "2026-12-04T03:41:24Z",
+      "files": {
+        "ipv4": {
+          "path": "china.txt",
+          "sha256": "13428782b8760cd8ed2db575eeaf756abb8744fb7642af50c45a19b50d118600",
+          "rules": 4143,
+          "addresses": "285230333"
+        },
+        "ipv6": {
+          "path": "china6.txt",
+          "error": "coverage below completeness floor"
+        }
+      }
+    },
     {
       "date": "2026-12-03",
       "revision": "b67c53bcbd7baf5677aadebe917501afa22e0ff1",
