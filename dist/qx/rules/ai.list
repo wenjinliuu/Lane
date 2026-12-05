@@ -22,6 +22,8 @@ host,http-intake.logs.us5.datadoghq.com,AI
 host,notebooklm-pa.googleapis.com,AI
 host,notebooklm.googleapis.com,AI
 host,o1158394.ingest.us.sentry.io,AI
+host,o207216.ingest.sentry.io,AI
+host,o207216.ingest.us.sentry.io,AI
 host,o33249.ingest.sentry.io,AI
 host,o33249.ingest.us.sentry.io,AI
 host,openai.qualtrics.com,AI
@@ -188,6 +190,7 @@ host-suffix,opal.google.com,AI
 host-suffix,openai.com,AI
 host-suffix,openai.com.cdn.cloudflare.net,AI
 host-suffix,openai.org,AI
+host-suffix,openaimerge.com,AI
 host-suffix,openart.ai,AI
 host-suffix,openclaw.ai,AI
 host-suffix,opencode.ai,AI
@@ -203,6 +206,7 @@ host-suffix,pplx.ai,AI
 host-suffix,proactivebackend-pa.googleapis.com,AI
 host-suffix,qoder.com,AI
 host-suffix,robinfrontend-pa.googleapis.com,AI
+host-suffix,searchgpt.com,AI
 host-suffix,sider.ai,AI
 host-suffix,sora.com,AI
 host-suffix,spicywriter.com,AI

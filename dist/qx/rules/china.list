@@ -895,7 +895,6 @@ host-suffix,amzndns-cn.com,direct
 host-suffix,amzndns-cn.net,direct
 host-suffix,analog.com,direct
 host-suffix,analytics.163.com,direct
-host-suffix,analytics.tiktok.com,direct
 host-suffix,anav.com,direct
 host-suffix,ancientbooks.cn,direct
 host-suffix,andfx.cn,direct
@@ -2750,7 +2749,6 @@ host-suffix,drmcmm.baidu.com,direct
 host-suffix,drp321.com,direct
 host-suffix,druid.vip,direct
 host-suffix,drvceo.com,direct
-host-suffix,dt.dbankcloud.ru,direct
 host-suffix,dtsbc.com.cn,direct
 host-suffix,dtstatic.com,direct
 host-suffix,du8.ltd,direct
@@ -3761,7 +3759,6 @@ host-suffix,htcases.com,direct
 host-suffix,hteacher.net,direct
 host-suffix,htjsq.com,direct
 host-suffix,htjsq.mobi,direct
-host-suffix,htrace.wetvinfo.com,direct
 host-suffix,htsc.com.cn,direct
 host-suffix,htsec.com,direct
 host-suffix,httpdns-api.aliyuncs.com,direct

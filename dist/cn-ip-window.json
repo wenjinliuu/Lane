@@ -40,17 +40,17 @@
         "pending_added_addresses": "2304",
         "pending_removed_addresses": "59087872",
         "observation_dates": [
+          "2026-12-05",
           "2026-12-04",
           "2026-12-03",
           "2026-12-01",
           "2026-11-29",
           "2026-11-28",
-          "2026-11-27",
-          "2026-11-26"
+          "2026-11-27"
         ],
         "invalid_snapshots": [],
         "baseline_sha256": "ff52bb2a82ca439a035581066beed26382c5100de015a9175faac86bc1741c97",
-        "baseline_revision": "b67c53bcbd7baf5677aadebe917501afa22e0ff1",
+        "baseline_revision": "8edc5ebca9343574bcd754c3ada2ee0ecfd72f0b",
         "output_sha256": "ff52bb2a82ca439a035581066beed26382c5100de015a9175faac86bc1741c97"
       },
       "ipv6": {
@@ -68,6 +68,10 @@
         ],
         "invalid_snapshots": [
           {
+            "date": "2026-12-05",
+            "reason": "coverage below completeness floor"
+          },
+          {
             "date": "2026-12-04",
             "reason": "coverage below completeness floor"
           },
@@ -81,12 +85,29 @@
           }
         ],
         "baseline_sha256": "b243d624a529885a1939431df7ed47d284d3bbfe7c93a25234bcddc0880b85fe",
-        "baseline_revision": "b67c53bcbd7baf5677aadebe917501afa22e0ff1",
+        "baseline_revision": "8edc5ebca9343574bcd754c3ada2ee0ecfd72f0b",
         "output_sha256": "b243d624a529885a1939431df7ed47d284d3bbfe7c93a25234bcddc0880b85fe"
       }
     }
   },
   "snapshots": [
+    {
+      "date": "2026-12-05",
+      "revision": "6814ee872bf9a2ef2a84ce4065595e5a60d65dcf",
+      "committed_at": "2026-12-05T11:18:11Z",
+      "files": {
+        "ipv4": {
+          "path": "china.txt",
+          "sha256": "5ed158975f72700b8e5ca7086cb862dd6b16d40a3f6a43582b669817bd1691f7",
+          "rules": 4150,
+          "addresses": "285233405"
+        },
+        "ipv6": {
+          "path": "china6.txt",
+          "error": "coverage below completeness floor"
+        }
+      }
+    },
     {
       "date": "2026-12-04",
       "revision": "8edc5ebca9343574bcd754c3ada2ee0ecfd72f0b",

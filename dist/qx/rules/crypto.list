@@ -49,12 +49,17 @@ host-suffix,bybit-global.com,Crypto
 host-suffix,bybit.biz,Crypto
 host-suffix,bybit.cloud,Crypto
 host-suffix,bybit.com,Crypto
+host-suffix,bybit.eu,Crypto
+host-suffix,bybit.kz,Crypto
+host-suffix,bybit.org,Crypto
 host-suffix,bybitglobal.com,Crypto
 host-suffix,bycbe.com,Crypto
 host-suffix,bycsi.com,Crypto
 host-suffix,byd3c3.com,Crypto
 host-suffix,bymj.io,Crypto
 host-suffix,bytick.com,Crypto
+host-suffix,ffbbbdc6d3c353211fe2ba39c9f744cd.com,Crypto
+host-suffix,ffe390afd658c19dcbf707e0597b846d.de,Crypto
 host-suffix,nftstatic.com,Crypto
 host-suffix,okex.com,Crypto
 host-suffix,oklink.com,Crypto
@@ -70,4 +75,5 @@ host-suffix,saasexch.co,Crypto
 host-suffix,saasexch.com,Crypto
 host-suffix,saasexch.info,Crypto
 host-suffix,saasexch.io,Crypto
+host-suffix,wsot2022.com,Crypto
 host-suffix,xlayer.tech,Crypto

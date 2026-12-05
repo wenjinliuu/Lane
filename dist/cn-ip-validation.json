@@ -9,12 +9,12 @@
       "reference_available": true,
       "equal_coverage": false,
       "primary_rule_count": 6226,
-      "reference_rule_count": 3875,
+      "reference_rule_count": 3873,
       "primary_addresses": "344316413",
-      "reference_addresses": "282330368",
-      "common_addresses": "281816317",
-      "primary_only_cidr_count": 6688,
-      "primary_only_cidrs_sha256": "332e153a0d629b721b3f1b91cc7143db8814b391428c95c716306ad195497c32",
+      "reference_addresses": "282329600",
+      "common_addresses": "281815805",
+      "primary_only_cidr_count": 6689,
+      "primary_only_cidrs_sha256": "8f92dccd0f528808ceb560c9d6c5050a2083f1b89f63a392980ed056cd0e5c67",
       "primary_only_cidrs_truncated": true,
       "primary_only_cidrs": [
         "1.0.1.0/24",
@@ -118,8 +118,8 @@
         "36.0.0.0/22",
         "36.0.8.0/21"
       ],
-      "reference_only_cidr_count": 196,
-      "reference_only_cidrs_sha256": "76c3f0a7215df90dff6b1dcc3d74c5281e329559868f5e2d48f4d1ab672cbe28",
+      "reference_only_cidr_count": 195,
+      "reference_only_cidrs_sha256": "b5679cb9c9746712dfade4a55b59266793d47208ded8fde9e96dc87e48575a7c",
       "reference_only_cidrs_truncated": true,
       "reference_only_cidrs": [
         "1.18.128.0/24",
@@ -242,7 +242,7 @@
       "cn_ip_primary": {
         "repository": "https://github.com/gaoyifan/china-operator-ip.git",
         "ref": "ip-lists",
-        "revision": "8edc5ebca9343574bcd754c3ada2ee0ecfd72f0b",
+        "revision": "6814ee872bf9a2ef2a84ce4065595e5a60d65dcf",
         "sha256": "8c9badfd71870a8da5c7b7830e42c8c307098c9256518dfba8547b0b3926d43b",
         "license": "MIT",
         "window_days": 5,
@@ -252,6 +252,7 @@
         "maximum_snapshot_age_days": 3,
         "minimum_coverage_ratio": 0.5,
         "snapshot_dates": [
+          "2026-12-05",
           "2026-12-04",
           "2026-12-03",
           "2026-12-01",
@@ -270,7 +271,7 @@
     "reference": {
       "cn_ipv4_reference": {
         "url": "https://raw.githubusercontent.com/misakaio/chnroutes2/master/chnroutes.txt",
-        "sha256": "9710f95bc62d94163a8b5486b0327c116bf7a0bc6c735bd5f50ebd1b463ae153",
+        "sha256": "9da61c91f5862ad5045b2d7e7789b01cb354d3b0722dd7e0f9761c33a7e9eb41",
         "license": "CC-BY-SA-4.0"
       }
     }

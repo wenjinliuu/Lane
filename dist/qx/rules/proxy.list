@@ -778,6 +778,8 @@ host,nvidia.custhelp.com,Final
 host,nvidia.tt.omtrdc.net,Final
 host,o.pki.goog,Final
 host,o1158394.ingest.us.sentry.io,Final
+host,o207216.ingest.sentry.io,Final
+host,o207216.ingest.us.sentry.io,Final
 host,o33249.ingest.sentry.io,Final
 host,o33249.ingest.us.sentry.io,Final
 host,o4504926511693824.ingest.sentry.io,Final
@@ -6054,6 +6056,9 @@ host-suffix,bybit-global.com,Final
 host-suffix,bybit.biz,Final
 host-suffix,bybit.cloud,Final
 host-suffix,bybit.com,Final
+host-suffix,bybit.eu,Final
+host-suffix,bybit.kz,Final
+host-suffix,bybit.org,Final
 host-suffix,bybitglobal.com,Final
 host-suffix,bycbe.com,Final
 host-suffix,bycsi.com,Final
@@ -9768,7 +9773,9 @@ host-suffix,fetishpornonly.com,Final
 host-suffix,fetishshrine.com,Final
 host-suffix,fetlife.com,Final
 host-suffix,ffacebook.com,Final
+host-suffix,ffbbbdc6d3c353211fe2ba39c9f744cd.com,Final
 host-suffix,ffddff.com,Final
+host-suffix,ffe390afd658c19dcbf707e0597b846d.de,Final
 host-suffix,fffdm.com,Final
 host-suffix,fffucked.com,Final
 host-suffix,fflick.com,Final
@@ -17822,6 +17829,7 @@ host-suffix,opal.google.com,Final
 host-suffix,openai.com,Final
 host-suffix,openai.com.cdn.cloudflare.net,Final
 host-suffix,openai.org,Final
+host-suffix,openaimerge.com,Final
 host-suffix,openamt.com,Final
 host-suffix,openapiplatform.com,Final
 host-suffix,openapiservice.com,Final
@@ -20340,6 +20348,7 @@ host-suffix,seancody.com,Final
 host-suffix,seaofsolitude.com,Final
 host-suffix,seaporn.org,Final
 host-suffix,search.xxx,Final
+host-suffix,searchgpt.com,Final
 host-suffix,searchlightpictures.com,Final
 host-suffix,seasidestory.tokyo,Final
 host-suffix,seattlespheres.com,Final
@@ -24509,6 +24518,7 @@ host-suffix,wsjmediakit.com,Final
 host-suffix,wsjplus.com,Final
 host-suffix,wsjshop.com,Final
 host-suffix,wsjwine.com,Final
+host-suffix,wsot2022.com,Final
 host-suffix,wtfpeople.com,Final
 host-suffix,wtmobile.com,Final
 host-suffix,wto.org,Final
