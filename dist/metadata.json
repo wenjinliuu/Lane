@@ -21,7 +21,7 @@
     },
     "cn_ipv4_reference": {
       "url": "https://raw.githubusercontent.com/misakaio/chnroutes2/master/chnroutes.txt",
-      "sha256": "617ad643834a8c50228e186b598e180285b70000d707a0f433ebd5b29542a3ea",
+      "sha256": "c9cf62a13865fb42f1056aaee33fed89ee18f600af93b3f289cf09934eacd07b",
       "license": "CC-BY-SA-4.0"
     },
     "apple_cn": {
