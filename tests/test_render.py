@@ -292,3 +292,47 @@ def test_update_time_is_preserved_when_content_is_unchanged(tmp_path: Path) -> N
     changed = _with_stable_update_time(path, body.replace("one", "two"))
     assert "value=two" in changed
     assert changed != first
+
+
+def test_render_and_validate_mirror_profiles(tmp_path: Path) -> None:
+    import shutil
+    from proxyrules.compiler import CompiledRuleset
+    from proxyrules.model import Rule
+    from proxyrules.render import render_mirror_profiles
+    from proxyrules.validate import _active_rule_ids, validate_mirror_profiles
+
+    shutil.copytree(ROOT / "rules", tmp_path / "rules")
+    config = load_project_config(ROOT)
+    active_ids = set(_active_rule_ids(tmp_path, config["rulesets"]["rulesets"]))
+    rulesets = [
+        CompiledRuleset(
+            id=entry["id"],
+            title=entry["title"],
+            policy=entry["policy"],
+            no_resolve=bool(entry.get("no_resolve", False)),
+            rules=(
+                (Rule("ipcidr", "10.0.0.0/8"),)
+                if entry["id"] in {"brokerage-ip", "telegram-ip", "cn-ip"}
+                else (Rule("domain", "example.com"),)
+            ),
+        )
+        for entry in config["rulesets"]["rulesets"]
+        if entry["id"] in active_ids
+    ]
+    mirror_base = "https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release"
+    written = render_mirror_profiles(
+        tmp_path,
+        config["project"],
+        config["policies"],
+        config["icons"],
+        rulesets,
+        mirror_raw_base=mirror_base,
+        mirror_dir="dist-cn",
+    )
+    assert len(written) == len(CONFIG_FILENAMES) + 1
+    validate_mirror_profiles(
+        tmp_path,
+        config,
+        mirror_raw_base=mirror_base,
+        mirror_dir="dist-cn",
+    )

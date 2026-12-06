@@ -22,17 +22,24 @@ Loon 推荐下载 `.lcf` 完整配置，配置内优先引用 `.lsr` 规则。�
   `proxy-providers → Subscription1 → url`，再通过本地配置导入；不要按系统复制三份配置。
 - sing-box 提供全套预编译 `.srs` 二进制规则集与 `Lane_sing_box.json` 参考配置；由于 sing-box 原生不拉取机场订阅，请在 `outbounds` 中替换占位节点 `请替换为你的节点`，或在 SFI / SFM / SFA / Karing / Sub-Store 中直接引用 `dist/sing-box/rules/*.srs`。
 
-## 国内访问加速（镜像替换）
+## 国内访问加速（开箱即用加速版 & 镜像替换）
 
-默认配置指向 `https://raw.githubusercontent.com/wenjinliuu/Lane/main`。如果在中国大陆直连更新规则或图标超时，可在保存本地配置后，将远程链接前缀批量替换为 jsDelivr 镜像：
+每日规则产物发布在独立单提交分支 [`release`](https://github.com/wenjinliuu/Lane/tree/release)，并同步提供两套开箱即用的配置入口：
+
+- **国内加速版（`dist-cn/`）**：所有内置规则与图标均已预编译指向 `https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release`，中国大陆网络直接导入即可，无需手动替换链接。
+- **GitHub Raw 标准版（`dist/`）**：直指 `https://raw.githubusercontent.com/wenjinliuu/Lane/release`，适合海外或全局代理环境。
+
+如果已导入标准版或想切换到备用 jsDelivr 节点，也可在本地配置中批量替换前缀：
 
 ```text
-原始前缀：https://raw.githubusercontent.com/wenjinliuu/Lane/main
-加速镜像：https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@main
-备用镜像：https://cdn.jsdelivr.net/gh/wenjinliuu/Lane@main
+GitHub Raw：https://raw.githubusercontent.com/wenjinliuu/Lane/release
+主加速镜像：https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release
+备用镜像：https://cdn.jsdelivr.net/gh/wenjinliuu/Lane@release
 ```
 
-自托管维护者也可在构建时直接指定镜像前缀：`lane build --offline --raw-base https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@main`。
+自托管维护者也可在构建时直接生成镜像版：`lane build --offline --mirror-raw-base https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release`。
+
+> 原先指向 `main/dist/` 的老链接会继续保留作为冻结兼容快照（不会 404），但每日自动更新仅推送到 `release` 分支；建议在方便时换用 `release` 分支配置。
 
 ## 添加多份订阅
 

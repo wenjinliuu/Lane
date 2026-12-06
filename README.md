@@ -6,40 +6,45 @@
 
 ## 下载配置
 
+> 每日规则产物与两套入口均发布在独立单提交分支 [`release`](https://github.com/wenjinliuu/Lane/tree/release)：
+> - **国内加速版（jsDelivr CDN）**：内置全部规则与图标均已直指 `fastly.jsdelivr.net/gh/wenjinliuu/Lane@release`，中国大陆导入即用，无需手动替换链接。
+> - **GitHub Raw 标准版**：直连 `raw.githubusercontent.com/wenjinliuu/Lane/release`（海外或代理环境零缓存延迟）。
+> - 原 `main/dist/` 旧链接保留为冻结兼容快照（不会 404），不再随每日任务更新；建议新导入或升级时切换至下表 `release` 链接。
+
 ### iOS / iPadOS
 
-| 客户端 | 配置文件 | 说明 |
-| --- | --- | --- |
-| Stash（≥ 5.1 Beta） | [Lane_stash.yaml](https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/stash/Lane_stash.yaml) | 原生 `smart` 地区组（5.1 TestFlight+）+ 共享 `.mrs` 二进制规则 |
-| Loon（≥ 3.5.3 / Build 1008+） | [Lane_loon.lcf（推荐）](https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/loon/Lane_loon.lcf) · [Lane_loon.conf（兼容）](https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/loon/Lane_loon.conf) | `.lcf`/`.lsr` 主入口，`v4-only` + `DOMAIN-WILDCARD` |
-| Shadowrocket | [Lane_shadowrocket.conf](https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/shadowrocket/Lane_shadowrocket.conf) | 跟随内置 `PROXY`，App 内管理订阅 |
-| Surge（≥ 5 / 6） | [Lane_surge.conf](https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/surge/Lane_surge.conf) | 原生 `smart` 地区组 + `exclude-simple-hostnames` |
-| Quantumult X | [Lane_qx.conf](https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/qx/Lane_qx.conf) | `geoip,cn` 末位远端兜底 + `host-wildcard` |
-| Egern（2026+） | [Lane_egern.yaml](https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/egern/Lane_egern.yaml) | 原生 `smart` 地区组 + 单次订阅加载 `flatten` |
+| 客户端 | 国内加速版（jsDelivr，推荐） | GitHub Raw 标准版 | 说明 |
+| --- | --- | --- | --- |
+| Stash（≥ 5.1 Beta） | [Lane_stash.yaml](https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/dist-cn/stash/Lane_stash.yaml) | [Lane_stash.yaml](https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/stash/Lane_stash.yaml) | 原生 `smart` 地区组（5.1 TestFlight+）+ 共享 `.mrs` 二进制规则 |
+| Loon（≥ 3.5.3 / Build 1008+） | [Lane_loon.lcf（推荐）](https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/dist-cn/loon/Lane_loon.lcf) · [`.conf`](https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/dist-cn/loon/Lane_loon.conf) | [Lane_loon.lcf（推荐）](https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/loon/Lane_loon.lcf) · [`.conf`](https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/loon/Lane_loon.conf) | `.lcf`/`.lsr` 主入口，`v4-only` + `DOMAIN-WILDCARD` |
+| Shadowrocket | [Lane_shadowrocket.conf](https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/dist-cn/shadowrocket/Lane_shadowrocket.conf) | [Lane_shadowrocket.conf](https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/shadowrocket/Lane_shadowrocket.conf) | 跟随内置 `PROXY`，App 内管理订阅 |
+| Surge（≥ 5 / 6） | [Lane_surge.conf](https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/dist-cn/surge/Lane_surge.conf) | [Lane_surge.conf](https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/surge/Lane_surge.conf) | 原生 `smart` 地区组 + `exclude-simple-hostnames` |
+| Quantumult X | [Lane_qx.conf](https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/dist-cn/qx/Lane_qx.conf) | [Lane_qx.conf](https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/qx/Lane_qx.conf) | `geoip,cn` 末位远端兜底 + `host-wildcard` |
+| Egern（2026+） | [Lane_egern.yaml](https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/dist-cn/egern/Lane_egern.yaml) | [Lane_egern.yaml](https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/egern/Lane_egern.yaml) | 原生 `smart` 地区组 + 单次订阅加载 `flatten` |
 
 ### Android
 
-| 客户端 | 配置文件 | 说明 |
-| --- | --- | --- |
-| [FlClash](https://github.com/concord-net/FlClash) | [Lane_flclash.yaml](https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/flclash/Lane_flclash.yaml) | 原生 Mihomo YAML + 共享 `.mrs` + 防污染 DNS & Sniffer |
+| 客户端 | 国内加速版（jsDelivr，推荐） | GitHub Raw 标准版 | 说明 |
+| --- | --- | --- | --- |
+| [FlClash](https://github.com/concord-net/FlClash) | [Lane_flclash.yaml](https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/dist-cn/flclash/Lane_flclash.yaml) | [Lane_flclash.yaml](https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/flclash/Lane_flclash.yaml) | 原生 Mihomo YAML + 共享 `.mrs` + 防污染 DNS & Sniffer |
 
 ### Windows / macOS / Linux
 
-| 客户端 | 支持系统 | 配置文件 |
-| --- | --- | --- |
-| [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev) | Windows · macOS · Linux | [Lane_clash_verge_rev.yaml](https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/clash-verge-rev/Lane_clash_verge_rev.yaml) |
+| 客户端 | 支持系统 | 国内加速版（jsDelivr，推荐） | GitHub Raw 标准版 |
+| --- | --- | --- | --- |
+| [Clash Verge Rev](https://github.com/clash-verge-rev/clash-verge-rev) | Windows · macOS · Linux | [Lane_clash_verge_rev.yaml](https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/dist-cn/clash-verge-rev/Lane_clash_verge_rev.yaml) | [Lane_clash_verge_rev.yaml](https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/clash-verge-rev/Lane_clash_verge_rev.yaml) |
 
 ### sing-box（全平台 / 路由器）
 
-| 客户端 | 配置文件 / 规则目录 | 说明 |
-| --- | --- | --- |
-| [sing-box](https://github.com/SagerNet/sing-box)（≥ 1.12） | [Lane_sing_box.json](https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/sing-box/Lane_sing_box.json) · [`.srs` 规则集](dist/sing-box/rules/) | 全套编译 `.srs` 二进制规则集与 `v1.14` 校验通过的参考模板 |
+| 客户端 | 国内加速版（jsDelivr，推荐） | GitHub Raw 标准版 | 说明 |
+| --- | --- | --- | --- |
+| [sing-box](https://github.com/SagerNet/sing-box)（≥ 1.12） | [Lane_sing_box.json](https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/dist-cn/sing-box/Lane_sing_box.json) | [Lane_sing_box.json](https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/sing-box/Lane_sing_box.json) · [`.srs` 规则集](https://github.com/wenjinliuu/Lane/tree/release/dist/sing-box/rules) | 全套编译 `.srs` 二进制规则集与 `v1.14` 校验通过的参考模板 |
 
 > 导入前请先保存为本地配置。不要把已经填入私人订阅地址的配置上传到公开仓库。
 > Loon 现主推原生 `.lcf` 配置与 `.lsr` 规则；旧 `.conf` / `.list` 地址继续兼容。
 > FlClash 请下载 YAML 后用文本编辑器替换订阅占位，再作为本地配置导入。
 > Clash Verge Rev 三个桌面系统共用同一份 YAML；无需按系统下载不同配置。
-> 国内直连 `raw.githubusercontent.com` 不稳定时，可将规则/图标基础链接替换为 jsDelivr 镜像，见 [使用指南](docs/usage.md)。
+> 更多镜像切换与自托管构建说明见 [使用指南](docs/usage.md)。
 
 ## 首次使用
 

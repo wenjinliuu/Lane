@@ -171,7 +171,7 @@ def test_mihomo_clients_use_shared_mrs_providers_and_keep_compat_lists(
             "type": "http",
             "behavior": "domain",
             "format": "mrs",
-            "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/mihomo/rules/sample-domain.mrs",
+            "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/mihomo/rules/sample-domain.mrs",
             "path": "./rule_providers/sample-domain.mrs",
             "interval": interval,
         },
@@ -179,7 +179,7 @@ def test_mihomo_clients_use_shared_mrs_providers_and_keep_compat_lists(
             "type": "http",
             "behavior": "ipcidr",
             "format": "mrs",
-            "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/mihomo/rules/sample-ipcidr.mrs",
+            "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/mihomo/rules/sample-ipcidr.mrs",
             "path": "./rule_providers/sample-ipcidr.mrs",
             "interval": interval,
         },
@@ -187,7 +187,7 @@ def test_mihomo_clients_use_shared_mrs_providers_and_keep_compat_lists(
             "type": "http",
             "behavior": "classical",
             "format": "text",
-            "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/mihomo/rules/sample-classical.list",
+            "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/mihomo/rules/sample-classical.list",
             "path": "./rule_providers/sample-classical.list",
             "interval": interval,
         },
@@ -422,7 +422,7 @@ def test_surge_expands_subscription_members_instead_of_selected_node():
     )
     assert groups[1].endswith(
         ",icon-url=https://raw.githubusercontent.com/"
-        "wenjinliuu/Lane/main/assets/icons/third-party/qure/Rocket.png"
+        "wenjinliuu/Lane/release/assets/icons/third-party/qure/Rocket.png"
     )
     assert groups[2].startswith(
         f"{BASE_GROUP_NAME} = select,{NODE_GROUP_NAME},US Auto Smart,JP Auto Smart,"

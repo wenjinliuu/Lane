@@ -1143,3 +1143,53 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
         expected_reference = version == 4 and comparison.get("status") != "unavailable"
         if family.get("reference_available") is not expected_reference:
             raise ValidationError(f"Invalid CN IPv{version} reference availability")
+
+
+def validate_mirror_profiles(
+    root: Path,
+    config: dict[str, Any],
+    *,
+    mirror_raw_base: str,
+    mirror_dir: str = "dist-cn",
+) -> None:
+    """Validate profile-only CDN mirror outputs under root/<mirror_dir>."""
+
+    cleaned_base = mirror_raw_base.rstrip("/")
+    mirror_root = root / mirror_dir
+    if not mirror_root.is_dir():
+        raise ValidationError(f"Missing mirror directory: {mirror_root}")
+
+    expected_rule_ids = _active_rule_ids(root, config["rulesets"]["rulesets"])
+    for target, filename in CONFIG_FILENAMES.items():
+        path = mirror_root / target / filename
+        if not path.is_file():
+            raise ValidationError(f"Missing mirror profile: {path}")
+        text = path.read_text(encoding="utf-8")
+        if "raw.githubusercontent.com" in text:
+            raise ValidationError(f"Mirror profile {path} must not reference raw.githubusercontent.com")
+        if cleaned_base not in text:
+            raise ValidationError(f"Mirror profile {path} must reference {cleaned_base}")
+        for compat in CONFIG_COMPAT_FILENAMES.get(target, ()):
+            compat_path = mirror_root / target / compat
+            if not compat_path.is_file():
+                raise ValidationError(f"Missing mirror compatibility profile: {compat_path}")
+            if compat_path.read_text(encoding="utf-8") != text:
+                raise ValidationError(f"Mirror compatibility profile {compat_path} differs from {path}")
+
+    shadowrocket_text = (
+        mirror_root / "shadowrocket" / CONFIG_FILENAMES["shadowrocket"]
+    ).read_text(encoding="utf-8")
+    expected_update = f"update-url = {cleaned_base}/{mirror_dir}/shadowrocket/{CONFIG_FILENAMES['shadowrocket']}"
+    if expected_update not in shadowrocket_text:
+        raise ValidationError("Shadowrocket mirror update-url must point to the mirror profile")
+
+    sing_box_data = json.loads(
+        (mirror_root / "sing-box" / CONFIG_FILENAMES["sing-box"]).read_text(encoding="utf-8")
+    )
+    expected_srs_urls = [
+        f"{cleaned_base}/dist/sing-box/{RULES_DIR}/{rule_id}.srs"
+        for rule_id in expected_rule_ids
+    ]
+    actual_srs_urls = [item.get("url") for item in sing_box_data.get("route", {}).get("rule_set", [])]
+    if actual_srs_urls != expected_srs_urls:
+        raise ValidationError("sing-box mirror profile rule_set URLs do not match mirror_raw_base")

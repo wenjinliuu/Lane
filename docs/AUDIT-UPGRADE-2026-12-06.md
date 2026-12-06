@@ -52,3 +52,9 @@
 | Loon | `v3.5.3`（Build 1008+） | 官方文档确认 `DOMAIN-WILDCARD`（Build 1008+）、`ip-mode = v4-only`、`ipv6-vif = off`、`sni-sniffing = true` 与负向前瞻 `^(?!...)` 合规 | ① 导入 `Lane_loon.lcf` 无解析报错；② 节点列表确认“剩余流量/到期/官网”等公告条已被过滤；③ 查看 `ai.lsr` / `streaming.lsr` 中 `DOMAIN-WILDCARD` 规则正常加载 |
 | Egern | `v2.21.0` | 官方文档确认 `smart` + `flatten: true` + `filter`、`dns.forward[].domain_wildcard`、`dns.proxy_nameservers`、`bypass_tunnel_proxy` 全部合规 | ① 导入 `Lane_egern.yaml` 无 schema 告警；② 填入订阅后确认 `US/JP/HK/TW/SG Auto` 均展示 `smart` 且已滤除信息节点；③ 局域网地址直连正常、国内外网站解析无回环 |
 | Stash | `v5.0.0`（正式版） / `5.1+ Beta` | `stash.wiki` 确认 `format: mrs`（`domain`/`ipcidr`）、`classical` `DOMAIN-REGEX`、单正则 `filter`/`exclude-filter` 均合规；**注意 `type: smart` 与 `exclude-filter` 在文档中仍标注为 `Beta 5.1+`** | ① 若使用 5.1 TestFlight：导入 `Lane_stash.yaml` 确认 `.mrs` 正常拉取、`smart` 地区组与 `exclude-filter` 生效；② 若停留在 App Store 5.0 正式版，需等 5.1 转正或在本地将地区组改回 `url-test` |
+
+## 6. 后续运维与发布架构升级（同日完成）
+
+- **工具链自动化巡检**：新增 `.github/dependabot.yml`（每周检查 Actions 与 Python 依赖）及 `.github/workflows/check-compilers.yml`（每周核对 `mihomo` / `sing-box` 稳定版发布并自动开/关 `[Toolchain]` Issue）。
+- **上游反哺减负**：已向 `v2fly/domain-list-community` 提交 [PR #4373](https://github.com/v2fly/domain-list-community/pull/4373) 补充 `Lovable`（`lovable.dev`/`lovable.app`）、`Suno`（`suno.com`/`suno.ai`）、`v0`（`v0.dev`/`v0.app`）和 `bolt.new`，同时补齐本地 `rules/custom/ai.list` 跳转域名待上游合入后清理。
+- **国内加速入口与 `release` 分支解耦**：将 `config/project.yaml` 指向独立单提交 orphan 产物分支 `release`；新增 `lane build --mirror-raw-base` / `dist-cn/` 输出开箱即用的 `fastly.jsdelivr.net/gh/wenjinliuu/Lane@release` 国内加速配置；`update.yml` 改为从 `origin/release` 衔接 CN-IP 基线并仅向 `release` 推送每日产物，彻底停止每日 bot 向 `main` 提交，`main/dist/` 保留冻结兼容快照确保旧链接零 404。

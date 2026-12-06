@@ -7,6 +7,7 @@ on:
       - "src/**"
       - "config/**"
       - "rules/**"
+      - "assets/**"
       - ".github/workflows/update.yml"
   schedule:
     - cron: "23 4 * * *"
@@ -50,11 +51,25 @@ jobs:
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Install
         run: python -m pip install -e '.[dev]'
+      - name: Restore previous release baseline
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git ls-remote --exit-code --heads origin release >/dev/null 2>&1; then
+            git fetch --depth=1 origin release
+            rm -rf dist dist-cn
+            git archive origin/release dist dist-cn 2>/dev/null | tar -x || git archive origin/release dist | tar -x
+            echo "Restored previous dist/ baseline from origin/release."
+          else
+            echo "No origin/release branch yet; using main/dist as initial baseline."
+          fi
       - name: Build from current upstreams
         shell: bash
         run: |
           set +e
-          lane build --refresh > lane-build.log 2>&1
+          lane build --refresh \
+            --mirror-raw-base https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release \
+            --mirror-dir dist-cn > lane-build.log 2>&1
           status=$?
           cat lane-build.log
           exit "$status"
@@ -62,7 +77,12 @@ jobs:
         shell: bash
         run: |
           set +e
-          { python -m pytest && lane check && sing-box check -c dist/sing-box/Lane_sing_box.json; } > lane-test.log 2>&1
+          {
+            python -m pytest &&
+            lane check --mirror-raw-base https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release --mirror-dir dist-cn &&
+            sing-box check -c dist/sing-box/Lane_sing_box.json &&
+            sing-box check -c dist-cn/sing-box/Lane_sing_box.json
+          } > lane-test.log 2>&1
           status=$?
           cat lane-test.log
           exit "$status"
@@ -204,15 +224,46 @@ jobs:
           include-hidden-files: true
           if-no-files-found: warn
           retention-days: 30
-      - name: Commit changed outputs
+      - name: Publish generated artifacts to orphan release branch
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         shell: bash
         run: |
-          if git diff --quiet -- dist; then
-            echo "No upstream changes."
-            exit 0
+          set -euo pipefail
+          stage="$(mktemp -d)"
+          trap 'rm -rf "$stage"' EXIT
+
+          cp -a dist "$stage/dist"
+          cp -a dist-cn "$stage/dist-cn"
+          cp -a assets "$stage/assets"
+          cat > "$stage/README.md" <<'EOF'
+          # Lane Release Artifacts
+
+          This is an auto-generated, single-commit orphan branch published daily by GitHub Actions.
+          Do not open PRs against this branch — source code, configuration, and documentation live on [`main`](https://github.com/wenjinliuu/Lane).
+
+          - `dist/` — Nine-client profiles and rulesets referencing GitHub Raw (`release` branch)
+          - `dist-cn/` — Out-of-the-box China CDN accelerated profiles referencing `fastly.jsdelivr.net/gh/wenjinliuu/Lane@release`
+          - `assets/` — Self-hosted strategy group icons
+          EOF
+
+          prev_tree=""
+          if git rev-parse --verify origin/release >/dev/null 2>&1; then
+            prev_tree="$(git rev-parse 'origin/release^{tree}')"
           fi
+
+          pushd "$stage" >/dev/null
+          git init -q -b release
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add dist
-          git commit -m "chore: update generated rules"
-          git push
+          git add -A
+          git commit -q -m "chore(release): publish generated rules"
+          new_tree="$(git rev-parse 'HEAD^{tree}')"
+          if [[ -n "$prev_tree" && "$new_tree" == "$prev_tree" ]]; then
+            echo "No artifact changes for release branch."
+            popd >/dev/null
+            exit 0
+          fi
+          git push --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/release
+          popd >/dev/null
+          echo "Published updated artifacts to orphan release branch."

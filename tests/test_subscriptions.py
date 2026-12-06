@@ -177,7 +177,7 @@ def test_surge_hidden_subscriptions_are_expanded_through_node_group():
         'include-all-proxies=true,policy-regex-filter='
     )
     assert parsed[NODE_GROUP_NAME].endswith(
-        ',icon-url=https://raw.githubusercontent.com/wenjinliuu/Lane/main/assets/icons/third-party/qure/Rocket.png'
+        ',icon-url=https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/third-party/qure/Rocket.png'
     )
     assert "policy-path=" not in parsed[NODE_GROUP_NAME]
     policies = load_project_config(ROOT)["policies"]

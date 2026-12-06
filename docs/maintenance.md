@@ -140,16 +140,24 @@ AppleCN 保留，因为其大陆 CDN 例外具有独立路由意义。
 - `.github/workflows/update.yml` 内置健康守望：任一地址族连续 `retained` ≥ 3 个无效快照、过期或出现 ≥ 10% 大幅口径变动时，自动创建/更新 `[CN-IP Alert]` GitHub Issue，并在恢复 `updated` 后自动关闭。
 - 仅在经人工核验确认上游发生永久口径变更时，才可由维护者显式执行 `lane build --refresh --reset-cn-ip-baseline` 重建基线，严禁在无人值守定时任务中使用该参数。
 
+## 发布分支、国内镜像与工具链巡检
+
+- **产物分支解耦**：每日定时更新与源码变更触发的构建产物（`dist/` + 国内加速版 `dist-cn/` + `assets/`）以单提交 orphan 分支形式发布至 `release`，彻底避免每日规则提交污染 `main` 历史或造成 `.git` 膨胀。
+- **向后兼容**：`main/dist/` 作为冻结兼容基线与 CI 静态校验样本保留（仅随源码/配置改动手工更新，不再由每日 bot 提交），原有 `main/dist/...` 链接不会 404。
+- **CN-IP 基线衔接**：`update.yml` 每次运行前会先从 `origin/release` 还原上一版 `dist/`（含 `cn-ip-window.json`、`stash/rules/cn-ip.list`、`metadata.json`）与 `dist-cn/`，确保 7 日确认窗连续、未变更文件不抖动时间戳。
+- **工具链自动巡检**：`.github/dependabot.yml` 每周检查 GitHub Actions 与 Python 依赖更新；`.github/workflows/check-compilers.yml` 每周检查 `MetaCubeX/mihomo` 与 `SagerNet/sing-box` 稳定版发布并在发现新版或配置漂移时自动开/关 `[Toolchain]` Issue。
+
 ## 验证命令
 
 需要 Python 3.11+、Git、`mihomo` 与 `sing-box` 二进制：
 
 ```bash
 python -m pip install -e '.[dev]'
-lane build --refresh
+lane build --refresh --mirror-raw-base https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release --mirror-dir dist-cn
 python -m pytest
-lane check
+lane check --mirror-raw-base https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release --mirror-dir dist-cn
 sing-box check -c dist/sing-box/Lane_sing_box.json
+sing-box check -c dist-cn/sing-box/Lane_sing_box.json
 ```
 
 提交前必须确保全部生成物（含 `.mrs` / `.srs`）与源一致、`pytest`（含真实内核校验）与 `lane check` 全绿，并检查 `git diff --check`。

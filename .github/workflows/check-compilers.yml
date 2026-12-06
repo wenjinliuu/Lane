@@ -1,0 +1,134 @@
+name: Check compiler versions
+
+on:
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Check upstream mihomo and sing-box stable releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import re
+          import subprocess
+          from pathlib import Path
+
+          workflows = [
+              Path(".github/workflows/ci.yml"),
+              Path(".github/workflows/update.yml"),
+          ]
+
+          def extract_env(path: Path, key: str) -> str:
+              text = path.read_text(encoding="utf-8")
+              match = re.search(rf"^\s*{re.escape(key)}:\s*([^\s#]+)", text, re.MULTILINE)
+              if not match:
+                  raise SystemExit(f"Missing {key} in {path}")
+              return match.group(1).strip().strip('"').strip("'")
+
+          def latest_stable_tag(repo: str) -> tuple[str, str]:
+              raw = subprocess.check_output(
+                  ["gh", "api", f"repos/{repo}/releases/latest", "--jq", "{tag: .tag_name, url: .html_url}"],
+                  text=True,
+              )
+              data = json.loads(raw)
+              return data["tag"], data["url"]
+
+          def normalize_version(value: str) -> str:
+              return value.lstrip("v")
+
+          pinned = {
+              wf.name: {
+                  "mihomo": extract_env(wf, "MIHOMO_VERSION"),
+                  "sing-box": extract_env(wf, "SING_BOX_VERSION"),
+              }
+              for wf in workflows
+          }
+
+          latest_mihomo, mihomo_url = latest_stable_tag("MetaCubeX/mihomo")
+          latest_sing_box, sing_box_url = latest_stable_tag("SagerNet/sing-box")
+
+          findings: list[str] = []
+          mihomo_pins = {v["mihomo"] for v in pinned.values()}
+          sing_box_pins = {v["sing-box"] for v in pinned.values()}
+
+          if len(mihomo_pins) > 1:
+              findings.append(f"- `MIHOMO_VERSION` drifted between workflows: {pinned}")
+          if len(sing_box_pins) > 1:
+              findings.append(f"- `SING_BOX_VERSION` drifted between workflows: {pinned}")
+
+          current_mihomo = next(iter(mihomo_pins))
+          current_sing_box = next(iter(sing_box_pins))
+
+          if normalize_version(current_mihomo) != normalize_version(latest_mihomo):
+              findings.append(
+                  f"- **mihomo**: pinned `{current_mihomo}` -> latest stable [`{latest_mihomo}`]({mihomo_url})"
+              )
+          if normalize_version(current_sing_box) != normalize_version(latest_sing_box):
+              findings.append(
+                  f"- **sing-box**: pinned `{current_sing_box}` -> latest stable [`{latest_sing_box}`]({sing_box_url})"
+              )
+
+          title = "[Toolchain] Newer compiler release available"
+          existing = json.loads(
+              subprocess.check_output(
+                  ["gh", "issue", "list", "--state", "open", "--search", f'"{title}" in:title', "--json", "number,title"],
+                  text=True,
+              )
+          )
+          matched = [issue for issue in existing if issue["title"] == title]
+
+          summary_lines = [
+              "## Compiler version check",
+              f"- mihomo: pinned `{current_mihomo}`, latest `{latest_mihomo}`",
+              f"- sing-box: pinned `{current_sing_box}`, latest `{latest_sing_box}`",
+          ]
+
+          if findings:
+              body = "\n".join([
+                  "Weekly toolchain check detected newer stable compiler releases or workflow version drift:",
+                  "",
+                  *findings,
+                  "",
+                  "### Next steps",
+                  "- Update `MIHOMO_VERSION` / `SING_BOX_VERSION` in `.github/workflows/ci.yml` and `.github/workflows/update.yml`.",
+                  "- Run `pytest`, `lane check`, and `sing-box check` locally or via PR to verify `.mrs` / `.srs` compatibility.",
+                  "",
+                  f"- Workflow run: {os.environ['RUN_URL']}",
+              ])
+              if matched:
+                  subprocess.run(["gh", "issue", "edit", str(matched[0]["number"]), "--body", body], check=True)
+              else:
+                  subprocess.run(["gh", "issue", "create", "--title", title, "--body", body], check=True)
+              summary_lines.append("- Action: opened/updated toolchain issue.")
+          elif matched:
+              subprocess.run(
+                  [
+                      "gh", "issue", "close", str(matched[0]["number"]),
+                      "--comment", f"Pinned compilers match latest stable releases in {os.environ['RUN_URL']}.",
+                  ],
+                  check=True,
+              )
+              summary_lines.append("- Action: closed resolved toolchain issue.")
+          else:
+              summary_lines.append("- Status: up to date.")
+
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as handle:
+              handle.write("\n".join(summary_lines) + "\n")
+          PY

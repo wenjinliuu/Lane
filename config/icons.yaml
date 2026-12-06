@@ -1,4 +1,4 @@
-base: https://raw.githubusercontent.com/wenjinliuu/Lane/main/assets/icons
+base: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons
 
 icons:
   Proxy: third-party/qure/Proxy.png

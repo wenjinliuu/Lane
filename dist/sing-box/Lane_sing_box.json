@@ -565,7 +565,7 @@
         "tag": "lan",
         "type": "remote",
         "format": "binary",
-        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/sing-box/rules/lan.srs",
+        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/sing-box/rules/lan.srs",
         "download_detour": "Proxy",
         "update_interval": "24h"
       },
@@ -573,7 +573,7 @@
         "tag": "apple-cn",
         "type": "remote",
         "format": "binary",
-        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/sing-box/rules/apple-cn.srs",
+        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/sing-box/rules/apple-cn.srs",
         "download_detour": "Proxy",
         "update_interval": "24h"
       },
@@ -581,7 +581,7 @@
         "tag": "ai",
         "type": "remote",
         "format": "binary",
-        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/sing-box/rules/ai.srs",
+        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/sing-box/rules/ai.srs",
         "download_detour": "Proxy",
         "update_interval": "24h"
       },
@@ -589,7 +589,7 @@
         "tag": "schwab",
         "type": "remote",
         "format": "binary",
-        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/sing-box/rules/schwab.srs",
+        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/sing-box/rules/schwab.srs",
         "download_detour": "Proxy",
         "update_interval": "24h"
       },
@@ -597,7 +597,7 @@
         "tag": "brokerage",
         "type": "remote",
         "format": "binary",
-        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/sing-box/rules/brokerage.srs",
+        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/sing-box/rules/brokerage.srs",
         "download_detour": "Proxy",
         "update_interval": "24h"
       },
@@ -605,7 +605,7 @@
         "tag": "crypto",
         "type": "remote",
         "format": "binary",
-        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/sing-box/rules/crypto.srs",
+        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/sing-box/rules/crypto.srs",
         "download_detour": "Proxy",
         "update_interval": "24h"
       },
@@ -613,7 +613,7 @@
         "tag": "youtube",
         "type": "remote",
         "format": "binary",
-        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/sing-box/rules/youtube.srs",
+        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/sing-box/rules/youtube.srs",
         "download_detour": "Proxy",
         "update_interval": "24h"
       },
@@ -621,7 +621,7 @@
         "tag": "tiktok",
         "type": "remote",
         "format": "binary",
-        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/sing-box/rules/tiktok.srs",
+        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/sing-box/rules/tiktok.srs",
         "download_detour": "Proxy",
         "update_interval": "24h"
       },
@@ -629,7 +629,7 @@
         "tag": "emby",
         "type": "remote",
         "format": "binary",
-        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/sing-box/rules/emby.srs",
+        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/sing-box/rules/emby.srs",
         "download_detour": "Proxy",
         "update_interval": "24h"
       },
@@ -637,7 +637,7 @@
         "tag": "streaming",
         "type": "remote",
         "format": "binary",
-        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/sing-box/rules/streaming.srs",
+        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/sing-box/rules/streaming.srs",
         "download_detour": "Proxy",
         "update_interval": "24h"
       },
@@ -645,7 +645,7 @@
         "tag": "gaming",
         "type": "remote",
         "format": "binary",
-        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/sing-box/rules/gaming.srs",
+        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/sing-box/rules/gaming.srs",
         "download_detour": "Proxy",
         "update_interval": "24h"
       },
@@ -653,7 +653,7 @@
         "tag": "telegram",
         "type": "remote",
         "format": "binary",
-        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/sing-box/rules/telegram.srs",
+        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/sing-box/rules/telegram.srs",
         "download_detour": "Proxy",
         "update_interval": "24h"
       },
@@ -661,7 +661,7 @@
         "tag": "social",
         "type": "remote",
         "format": "binary",
-        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/sing-box/rules/social.srs",
+        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/sing-box/rules/social.srs",
         "download_detour": "Proxy",
         "update_interval": "24h"
       },
@@ -669,7 +669,7 @@
         "tag": "developer",
         "type": "remote",
         "format": "binary",
-        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/sing-box/rules/developer.srs",
+        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/sing-box/rules/developer.srs",
         "download_detour": "Proxy",
         "update_interval": "24h"
       },
@@ -677,7 +677,7 @@
         "tag": "google",
         "type": "remote",
         "format": "binary",
-        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/sing-box/rules/google.srs",
+        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/sing-box/rules/google.srs",
         "download_detour": "Proxy",
         "update_interval": "24h"
       },
@@ -685,7 +685,7 @@
         "tag": "microsoft",
         "type": "remote",
         "format": "binary",
-        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/sing-box/rules/microsoft.srs",
+        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/sing-box/rules/microsoft.srs",
         "download_detour": "Proxy",
         "update_interval": "24h"
       },
@@ -693,7 +693,7 @@
         "tag": "apple",
         "type": "remote",
         "format": "binary",
-        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/sing-box/rules/apple.srs",
+        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/sing-box/rules/apple.srs",
         "download_detour": "Proxy",
         "update_interval": "24h"
       },
@@ -701,7 +701,7 @@
         "tag": "brokerage-ip",
         "type": "remote",
         "format": "binary",
-        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/sing-box/rules/brokerage-ip.srs",
+        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/sing-box/rules/brokerage-ip.srs",
         "download_detour": "Proxy",
         "update_interval": "24h"
       },
@@ -709,7 +709,7 @@
         "tag": "china",
         "type": "remote",
         "format": "binary",
-        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/sing-box/rules/china.srs",
+        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/sing-box/rules/china.srs",
         "download_detour": "Proxy",
         "update_interval": "24h"
       },
@@ -717,7 +717,7 @@
         "tag": "proxy",
         "type": "remote",
         "format": "binary",
-        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/sing-box/rules/proxy.srs",
+        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/sing-box/rules/proxy.srs",
         "download_detour": "Proxy",
         "update_interval": "24h"
       },
@@ -725,7 +725,7 @@
         "tag": "telegram-ip",
         "type": "remote",
         "format": "binary",
-        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/sing-box/rules/telegram-ip.srs",
+        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/sing-box/rules/telegram-ip.srs",
         "download_detour": "Proxy",
         "update_interval": "24h"
       },
@@ -733,7 +733,7 @@
         "tag": "cn-ip",
         "type": "remote",
         "format": "binary",
-        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/sing-box/rules/cn-ip.srs",
+        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/sing-box/rules/cn-ip.srs",
         "download_detour": "Proxy",
         "update_interval": "24h"
       }

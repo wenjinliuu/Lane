@@ -1,5 +1,10 @@
 # Minimal AI platforms not yet covered by v2fly category-ai-!cn.
+# Upstream PR submitted: https://github.com/v2fly/domain-list-community/pull/4373
+# Clear matching entries here once merged into v2fly/domain-list-community.
 domain:bolt.new
+domain:lovable.app
 domain:lovable.dev
+domain:suno.ai
 domain:suno.com
+domain:v0.app
 domain:v0.dev

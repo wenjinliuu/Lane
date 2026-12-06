@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import json
 import re
 from datetime import datetime
@@ -810,12 +811,15 @@ def shadowrocket_options(policies: dict[str, Any]) -> list[str]:
 
 
 def _shadowrocket_config(
-    project: dict[str, Any], policies: dict[str, Any]
+    project: dict[str, Any],
+    policies: dict[str, Any],
+    *,
+    profile_dir: str = "dist",
 ) -> str:
     benchmark = project["benchmark"]
     raw_base = project["project"]["raw_base"].rstrip("/")
     filters = build_filters(policies)
-    config_url = f"{raw_base}/dist/shadowrocket/{CONFIG_FILENAMES['shadowrocket']}"
+    config_url = f"{raw_base}/{profile_dir}/shadowrocket/{CONFIG_FILENAMES['shadowrocket']}"
     lines = [
         PROFILE_HEADER.rstrip(),
         SERVICE_GROUP_NOTICE.rstrip(),
@@ -1588,3 +1592,51 @@ def render_all(
         "unsupported_rules": skipped,
         "notes": dict(CLIENT_NOTES),
     }
+
+
+def render_mirror_profiles(
+    root: Path,
+    project: dict[str, Any],
+    policies: dict[str, Any],
+    icons: dict[str, Any],
+    rulesets: list[CompiledRuleset],
+    *,
+    mirror_raw_base: str,
+    mirror_dir: str = "dist-cn",
+) -> list[Path]:
+    """Render profile-only mirror copies (e.g. jsDelivr CDN) referencing shared dist/ rules."""
+
+    cleaned_base = mirror_raw_base.rstrip("/")
+    mirror_project = copy.deepcopy(project)
+    mirror_project["project"]["raw_base"] = cleaned_base
+    mirror_icons = copy.deepcopy(icons)
+    mirror_icons["base"] = f"{cleaned_base}/assets/icons"
+
+    render_policies = dict(policies)
+    render_policies["_compiled_rulesets"] = rulesets
+    render_policies["_stash_provider_parts"] = {
+        ruleset.id: [behavior for behavior, _ in stash_provider_parts(ruleset)]
+        for ruleset in rulesets
+    }
+    renderers = {
+        "stash": _stash_config, "loon": _loon_config, "surge": _surge_config,
+        "qx": _qx_config, "egern": _egern_config, "flclash": _flclash_config,
+        "clash-verge-rev": _clash_verge_rev_config, "sing-box": _sing_box_config,
+    }
+    output_dir = root / mirror_dir
+    written: list[Path] = []
+    for target in TARGETS:
+        content = (
+            _shadowrocket_config(mirror_project, render_policies, profile_dir=mirror_dir)
+            if target == "shadowrocket"
+            else renderers[target](mirror_project, render_policies, mirror_icons)
+        )
+        path = output_dir / target / CONFIG_FILENAMES[target]
+        rendered = content if target == "sing-box" else _with_stable_update_time(path, content)
+        write_if_changed(path, rendered)
+        written.append(path)
+        for compatibility_name in CONFIG_COMPAT_FILENAMES.get(target, ()):
+            compat_path = output_dir / target / compatibility_name
+            write_if_changed(compat_path, rendered)
+            written.append(compat_path)
+    return written

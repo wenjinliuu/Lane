@@ -11,7 +11,7 @@ from .compiler import CompiledRuleset, audit_rule_redundancy, compile_rulesets
 from .cn_validation import compare_cn_coverage
 from .config import load_project_config, validate_config
 from .model import Rule
-from .render import render_all, write_json_if_changed
+from .render import render_all, render_mirror_profiles, write_json_if_changed
 from .text_sources import parse_text_source, text_source_ids
 from .upstream import (
     PreparedHistorySource,
@@ -22,7 +22,7 @@ from .upstream import (
     prepare_git_source,
     read_git_revision,
 )
-from .validate import validate_generated
+from .validate import validate_generated, validate_mirror_profiles
 from .v2fly import DomainListRepository, parse_cidr_text
 
 
@@ -87,6 +87,8 @@ def build_project(
     offline: bool = False,
     reset_cn_ip_baseline: bool = False,
     raw_base: str | None = None,
+    mirror_raw_base: str | None = None,
+    mirror_dir: str = "dist-cn",
 ) -> dict[str, Any]:
     root = root.resolve()
     cache_dir = (cache_dir or root / ".cache").resolve()
@@ -321,6 +323,22 @@ def build_project(
     write_json_if_changed(root / "dist" / "metadata.json", metadata)
     write_json_if_changed(root / "dist" / "report.json", render_report)
     validate_generated(root, config)
+    if mirror_raw_base:
+        render_mirror_profiles(
+            root,
+            config["project"],
+            config["policies"],
+            config["icons"],
+            rulesets,
+            mirror_raw_base=mirror_raw_base,
+            mirror_dir=mirror_dir,
+        )
+        validate_mirror_profiles(
+            root,
+            config,
+            mirror_raw_base=mirror_raw_base,
+            mirror_dir=mirror_dir,
+        )
     for prepared in prepared_history_sources:
         commit_history_source_cache(prepared)
     return {"metadata": metadata, "report": render_report}

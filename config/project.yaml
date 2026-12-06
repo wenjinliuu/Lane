@@ -1,8 +1,10 @@
 project:
   name: Lane
   repository: wenjinliuu/Lane
-  branch: main
-  raw_base: https://raw.githubusercontent.com/wenjinliuu/Lane/main
+  branch: release
+  raw_base: https://raw.githubusercontent.com/wenjinliuu/Lane/release
+  mirror_raw_base: https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release
+  mirror_dir: dist-cn
 
 benchmark:
   url: http://cp.cloudflare.com/generate_204

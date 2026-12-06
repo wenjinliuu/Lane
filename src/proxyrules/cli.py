@@ -6,7 +6,7 @@ from pathlib import Path
 
 from .build import build_project
 from .config import load_project_config, validate_config
-from .validate import validate_generated
+from .validate import validate_generated, validate_mirror_profiles
 
 
 def _default_root() -> Path:
@@ -39,8 +39,30 @@ def _parser() -> argparse.ArgumentParser:
         type=str,
         help="Optional override for the published raw/CDN base URL.",
     )
+    build.add_argument(
+        "--mirror-raw-base",
+        type=str,
+        help="Optional CDN base URL for rendering profile-only mirror copies (e.g. jsDelivr).",
+    )
+    build.add_argument(
+        "--mirror-dir",
+        type=str,
+        default="dist-cn",
+        help="Output directory for profile-only mirror copies (default: dist-cn).",
+    )
 
-    commands.add_parser("check", help="Validate the manifest and generated files")
+    check = commands.add_parser("check", help="Validate the manifest and generated files")
+    check.add_argument(
+        "--mirror-raw-base",
+        type=str,
+        help="Optional CDN base URL to also validate profile-only mirror outputs.",
+    )
+    check.add_argument(
+        "--mirror-dir",
+        type=str,
+        default="dist-cn",
+        help="Directory for profile-only mirror outputs (default: dist-cn).",
+    )
     return parser
 
 
@@ -56,6 +78,8 @@ def main(argv: list[str] | None = None) -> int:
             offline=args.offline,
             reset_cn_ip_baseline=args.reset_cn_ip_baseline,
             raw_base=args.raw_base,
+            mirror_raw_base=args.mirror_raw_base,
+            mirror_dir=args.mirror_dir,
         )
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0
@@ -63,5 +87,12 @@ def main(argv: list[str] | None = None) -> int:
     config = load_project_config(root)
     validate_config(config)
     validate_generated(root, config)
+    if args.mirror_raw_base:
+        validate_mirror_profiles(
+            root,
+            config,
+            mirror_raw_base=args.mirror_raw_base,
+            mirror_dir=args.mirror_dir,
+        )
     print("Lane configuration and generated outputs are valid.")
     return 0
