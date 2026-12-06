@@ -15,7 +15,7 @@
 
 | 客户端 | 国内加速版（jsDelivr，推荐） | GitHub Raw 标准版 | 说明 |
 | --- | --- | --- | --- |
-| Stash（≥ 5.1 Beta） | [Lane_stash.yaml](https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/dist-cn/stash/Lane_stash.yaml) | [Lane_stash.yaml](https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/stash/Lane_stash.yaml) | 原生 `smart` 地区组（5.1 TestFlight+）+ 共享 `.mrs` 二进制规则 |
+| Stash | [Lane_stash.yaml](https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/dist-cn/stash/Lane_stash.yaml) | [Lane_stash.yaml](https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/stash/Lane_stash.yaml) | 兼容 App Store 正式版（`url-test` + 共享 `.mrs` 二进制规则） |
 | Loon（≥ 3.5.3 / Build 1008+） | [Lane_loon.lcf（推荐）](https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/dist-cn/loon/Lane_loon.lcf) · [`.conf`](https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/dist-cn/loon/Lane_loon.conf) | [Lane_loon.lcf（推荐）](https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/loon/Lane_loon.lcf) · [`.conf`](https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/loon/Lane_loon.conf) | `.lcf`/`.lsr` 主入口，`v4-only` + `DOMAIN-WILDCARD` |
 | Shadowrocket | [Lane_shadowrocket.conf](https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/dist-cn/shadowrocket/Lane_shadowrocket.conf) | [Lane_shadowrocket.conf](https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/shadowrocket/Lane_shadowrocket.conf) | 跟随内置 `PROXY`，App 内管理订阅 |
 | Surge（≥ 5 / 6） | [Lane_surge.conf](https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/dist-cn/surge/Lane_surge.conf) | [Lane_surge.conf](https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/surge/Lane_surge.conf) | 原生 `smart` 地区组 + `exclude-simple-hostnames` |
@@ -69,7 +69,7 @@
 
 ## 主要功能
 
-- 地区策略：美国、日本、香港、台湾、新加坡，均提供 Auto（Surge / Stash / Egern 采用原生 `smart`）和 Manual，并自动过滤机场流量/到期/官网等信息条目。
+- 地区策略：美国、日本、香港、台湾、新加坡，均提供 Auto（Surge / Egern 采用原生 `smart`，其余采用测速自动选点）和 Manual；除 Stash（待 5.1 转正）外均自动过滤机场流量/到期/官网等信息条目。
 - 服务策略：AI、Brokerage、Crypto、YouTube、TikTok、Emby、Streaming、Gaming、
   Telegram、Social、Developer、Google、Microsoft、Apple 和 Final。
 - 中国分流：AppleCN 与中国域名优先直连，并使用纯 BGP 中国 IPv4/IPv6 数据和客户端 GeoIP

@@ -24,7 +24,7 @@
 
 - **共享 `.mrs` 二进制规则集**：在 `dist/mihomo/rules/` 通过 `mihomo v1.19.34` 编译全部 `domain` / `ipcidr` 规则为 `.mrs`（总量 ~416 KB，相较纯文本缩减 57%～75%），供 **Stash / FlClash / Clash Verge Rev** 三端共用，同时保留各自原 `rules/*.list` 路径确保旧配置零 404。
 - **新增第 9 端 `sing-box`（`.srs`）**：在 `dist/sing-box/rules/` 发布 `version: 2` JSON 与 `sing-box v1.14.8` 编译的 `.srs` 二进制规则集，并提供通过 `sing-box check` 零警告校验的 `Lane_sing_box.json`。
-- **Stash 5.1+**：地区自动组升级为原生 `type: smart`；`rule-providers` 切换为共享 `.mrs`；修正 `STASH_REAL_IP_DOMAINS` 为统一 `+.` 语法。
+- **Stash**：`rule-providers` 切换为共享 `.mrs`；修正 `STASH_REAL_IP_DOMAINS` 为统一 `+.` 语法；核验发现 App Store 正式版当前为 `v5.0.0` 而 `smart` / `exclude-filter` 仍为 `5.1+ Beta`，因此地区自动组保持 `url-test` 并暂缓 `exclude-filter` 以确保正式版开箱兼容。
 - **Egern 2026+**：修正 `dns.forward` 已弃用的 `wildcard` 为官方 `domain_wildcard`；补充 `proxy_nameservers` 与 `bypass_tunnel_proxy`；地区自动组升级为原生 `smart`。
 - **Loon 3.5+**：修正 `ip-mode = ipv4-only` 为官方标准 `ip-mode = v4-only`；补齐 `ipv6-vif = off`、`dns-server = system`、`sni-sniffing = true`、`interface-mode = auto`、`skip-proxy`、`internet-test-url`。
 - **Surge 6**：补齐 `exclude-simple-hostnames = true`、`skip-proxy`、`internet-test-url`。
@@ -51,7 +51,7 @@
 | Quantumult X | `v1.9.0` | 官方 `filter.snippet` 确认 `[filter_remote]` 支持 `geoip, cn, direct`；`host-wildcard` 合规；`[filter_local]` 仅剩 `final,Final` | ① 规则资源页确认 `cn-region.list` 正常拉取无报错；② 访问富途 IP 或纯 IP 请求（如 `1.14.242.1`）确认命中 `Brokerage` / `cn-ip.list` 而非被提前截胡 |
 | Loon | `v3.5.3`（Build 1008+） | 官方文档确认 `DOMAIN-WILDCARD`（Build 1008+）、`ip-mode = v4-only`、`ipv6-vif = off`、`sni-sniffing = true` 与负向前瞻 `^(?!...)` 合规 | ① 导入 `Lane_loon.lcf` 无解析报错；② 节点列表确认“剩余流量/到期/官网”等公告条已被过滤；③ 查看 `ai.lsr` / `streaming.lsr` 中 `DOMAIN-WILDCARD` 规则正常加载 |
 | Egern | `v2.21.0` | 官方文档确认 `smart` + `flatten: true` + `filter`、`dns.forward[].domain_wildcard`、`dns.proxy_nameservers`、`bypass_tunnel_proxy` 全部合规 | ① 导入 `Lane_egern.yaml` 无 schema 告警；② 填入订阅后确认 `US/JP/HK/TW/SG Auto` 均展示 `smart` 且已滤除信息节点；③ 局域网地址直连正常、国内外网站解析无回环 |
-| Stash | `v5.0.0`（正式版） / `5.1+ Beta` | `stash.wiki` 确认 `format: mrs`（`domain`/`ipcidr`）、`classical` `DOMAIN-REGEX`、单正则 `filter`/`exclude-filter` 均合规；**注意 `type: smart` 与 `exclude-filter` 在文档中仍标注为 `Beta 5.1+`** | ① 若使用 5.1 TestFlight：导入 `Lane_stash.yaml` 确认 `.mrs` 正常拉取、`smart` 地区组与 `exclude-filter` 生效；② 若停留在 App Store 5.0 正式版，需等 5.1 转正或在本地将地区组改回 `url-test` |
+| Stash | `v5.0.0`（正式版） | `stash.wiki` 确认 `format: mrs`（`domain`/`ipcidr`）、`classical` `DOMAIN-REGEX`、单正则 `filter`、`url-test` 全部兼容正式版；已回退 5.1 Beta 专属的 `smart` 与 `exclude-filter` | ① 导入 `Lane_stash.yaml` 确认 5.0 正式版无解析报错；② 规则集页确认 `.mrs` 正常拉取、地区 `url-test` 组测速切换正常 |
 
 ## 6. 后续运维与发布架构升级（同日完成）
 

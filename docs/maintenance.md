@@ -74,11 +74,11 @@ AppleCN 保留，因为其大陆 CDN 例外具有独立路由意义。
 
 ## 客户端约束
 
-### Stash（≥ 5.1 Beta）
+### Stash
 
-- `我的节点` 使用 `include-all` + `exclude-filter` 汇总全部真实节点（`smart` 与 `exclude-filter` 截至 `2026-12` 在官方 wiki 中仍标注为 `5.1+ Beta`；App Store 当前正式版为 `5.0.0`）。
-- `Proxy` 先列 `我的节点`，再列五个地区 `smart` 自动组。
-- 地区自动组采用 Stash 5.1+ 原生 `type: smart`（不写无效的 `interval` / `tolerance` / `lazy`），并配 `exclude-filter`。
+- `我的节点` 使用 `include-all` 汇总全部真实节点。
+- `Proxy` 先列 `我的节点`，再列五个地区 `url-test` 自动组。
+- 为兼容当前 App Store 5.0 正式版，地区自动组保持 `type: url-test`（带 `interval` / `tolerance` / `lazy`），暂不使用仍处于 `5.1+ Beta` 的 `type: smart` 与 `exclude-filter`，待 5.1 正式上架后再评估切换。
 - 主配置引用共享 `dist/mihomo/rules/` 的 `format: mrs`（`domain` / `ipcidr`）与 `format: text`（`classical`）；`dist/stash/rules/` 继续保留传统 `.list` 审计与兼容文件。
 - `dns.fake-ip-filter` 统一使用 `+.` 多级通配语义。
 
@@ -130,7 +130,7 @@ AppleCN 保留，因为其大陆 CDN 例外具有独立路由意义。
 ## 节点过滤与图标
 
 - 地区只保留 US、JP、HK、TW、SG，规则正向项保持国旗、中文全称、英文全称与带边界代码（新加坡含 `狮`/`獅`）。
-- 信息节点过滤统一声明在 `config/policies.yaml` 的 `exclude_pattern`（不含逗号，确保 Surge 无引号语法安全）：Mihomo / Stash 使用原生 `exclude-filter`（Go RE2 安全）；Loon / Surge / Egern / QX / Shadowrocket 使用负向前瞻 `(?!...)`。
+- 信息节点过滤统一声明在 `config/policies.yaml` 的 `exclude_pattern`（不含逗号，确保 Surge 无引号语法安全）：Mihomo（FlClash / Clash Verge Rev）使用原生 `exclude-filter`（Go RE2 安全）；Loon / Surge / Egern / QX / Shadowrocket 使用负向前瞻 `(?!...)`；Stash 暂不写入 5.1 Beta 专属的 `exclude-filter` 以兼容 5.0 正式版。
 - 策略图标统一自托管于 `assets/icons/third-party/qure/`（固定 Qure 提交原文件，不纳入 MIT 许可）。
 
 ## CN-IP 无人值守更新与告警

@@ -11,7 +11,7 @@
 Loon 推荐下载 `.lcf` 完整配置，配置内优先引用 `.lsr` 规则。原有 `.conf` 完整配置和
 `.list` 规则地址仍会同步发布且内容一致，旧用户无需为了后缀变化重新导入。
 
-- Stash（5.1+ Beta）使用原生 `smart` 地区组、`exclude-filter` 与共享二进制 `.mrs` 规则集；若仍停留在 App Store 5.0 正式版，需升级到 5.1 TestFlight / 5.1 正式版，或将本地配置中的地区组 `type: smart` 手动改回 `type: url-test`。原有 `dist/stash/rules/*.list` 地址继续保留更新，旧配置不会失效。
+- Stash 兼容当前 App Store 正式版，使用 `url-test` 地区组与共享二进制 `.mrs` 规则集（待 Stash 5.1 的 `smart` 与 `exclude-filter` 结束 TestFlight Beta 后再升级）；原有 `dist/stash/rules/*.list` 地址继续保留更新，旧配置不会失效。
 - Loon 重新导入时，应选择保留已有节点或订阅。
 - Surge 托管配置需要先创建普通本地副本，再填写 `policy-path`。
 - Quantumult X 的 `[server_remote]` 故意保持为空，订阅从 App 的节点资源页面添加。
@@ -63,7 +63,7 @@ Clash Verge Rev 的 `我的节点` 与地区组会通过 `include-all-providers`
 
 - `我的节点`：查看并手动选择全部真实节点（已自动过滤“剩余流量”“到期时间”“官网”等非节点公告条目）；QX 和 Shadowrocket 不显示此组。
 - `Proxy`：默认代理入口，可选择全部节点或地区自动组；QX 中显示为 `代理选择`。
-- `XX Auto`：自动选择该地区表现最佳的节点；Surge（`XX Auto Smart`）、Stash（5.1+ Beta）与 Egern 均采用原生 `smart` 智能选路，其余客户端使用 `url-test` / 测速组。
+- `XX Auto`：自动选择该地区表现最佳的节点；Surge（`XX Auto Smart`）与 Egern 采用原生 `smart` 智能选路，其余客户端（含兼容正式版的 Stash）使用 `url-test` / 测速组。
 - `XX Manual`：手动选择该地区节点。
 - 服务组：默认跟随基础代理入口，也可单独选择 `DIRECT`、地区 Auto 或 Manual。
 

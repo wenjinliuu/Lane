@@ -1,5 +1,5 @@
 # Lane | Local profile template
-# Last updated: 2026-12-06 15:32:04 (Asia/Shanghai)
+# Last updated: 2026-12-06 15:49:29 (Asia/Shanghai)
 # Lane 不提供节点；导入启用前，将你的订阅地址替换为本客户端支持的完整订阅链接。
 # 建议复制/保存为本地配置，不跟随远程整份更新；节点与远程规则仍独立更新。
 # 换用新版完整配置前，请备份并重新填入订阅地址及个人修改。
@@ -37,7 +37,7 @@ dns:
   - +.stun.playstation.net
   - xbox.*.*.microsoft.com
   - +.xboxlive.com
-# Stash 5.1+：在下面的 url 填写 Stash / Clash 格式节点订阅；第一份默认启用。
+# 在下面的 url 填写 Stash / Clash 格式节点订阅；第一份默认启用。
 proxy-providers:
   Subscription1:
     url: 你的订阅地址
@@ -53,13 +53,12 @@ proxy-providers:
   #   benchmark-url: http://cp.cloudflare.com/generate_204
   #   benchmark-timeout: 5
 
-# 我的节点 排在 Proxy 前；Proxy 通过它进入全部单节点，地区自动组采用 Stash 原生 smart。
+# 我的节点 排在 Proxy 前；Proxy 通过它进入全部单节点，地区自动组使用 url-test 兼容 Stash 正式版。
 # Base, service, and region strategy groups.
 proxy-groups:
 - name: 我的节点
   type: select
   include-all: true
-  exclude-filter: (?i)(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset)
   icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/third-party/qure/Rocket.png
 - name: Proxy
   type: select
@@ -312,64 +311,69 @@ proxy-groups:
   - SG Manual
   icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/third-party/qure/Global.png
 - name: US Auto
-  type: smart
+  type: url-test
   include-all: true
   filter: (?i)^.*(?:(?:🇺🇸|美国|United\s*States|(?:^|[^A-Za-z])(?:US|USA)(?:[0-9]+)?(?:$|[^A-Za-z]))).*$
-  exclude-filter: (?i)(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset)
+  interval: 600
+  tolerance: 50
+  lazy: true
   icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/third-party/qure/United_States.png
 - name: US Manual
   type: select
   include-all: true
   filter: (?i)^.*(?:(?:🇺🇸|美国|United\s*States|(?:^|[^A-Za-z])(?:US|USA)(?:[0-9]+)?(?:$|[^A-Za-z]))).*$
-  exclude-filter: (?i)(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset)
   icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/third-party/qure/United_States.png
 - name: JP Auto
-  type: smart
+  type: url-test
   include-all: true
   filter: (?i)^.*(?:(?:🇯🇵|日本|Japan|(?:^|[^A-Za-z])JP(?:[0-9]+)?(?:$|[^A-Za-z]))).*$
-  exclude-filter: (?i)(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset)
+  interval: 600
+  tolerance: 50
+  lazy: true
   icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/third-party/qure/Japan.png
 - name: JP Manual
   type: select
   include-all: true
   filter: (?i)^.*(?:(?:🇯🇵|日本|Japan|(?:^|[^A-Za-z])JP(?:[0-9]+)?(?:$|[^A-Za-z]))).*$
-  exclude-filter: (?i)(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset)
   icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/third-party/qure/Japan.png
 - name: HK Auto
-  type: smart
+  type: url-test
   include-all: true
   filter: (?i)^.*(?:(?:🇭🇰|香港|Hong\s*Kong|(?:^|[^A-Za-z])HK(?:[0-9]+)?(?:$|[^A-Za-z]))).*$
-  exclude-filter: (?i)(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset)
+  interval: 600
+  tolerance: 50
+  lazy: true
   icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/third-party/qure/Hong_Kong.png
 - name: HK Manual
   type: select
   include-all: true
   filter: (?i)^.*(?:(?:🇭🇰|香港|Hong\s*Kong|(?:^|[^A-Za-z])HK(?:[0-9]+)?(?:$|[^A-Za-z]))).*$
-  exclude-filter: (?i)(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset)
   icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/third-party/qure/Hong_Kong.png
 - name: TW Auto
-  type: smart
+  type: url-test
   include-all: true
   filter: (?i)^.*(?:(?:🇹🇼|台湾|臺灣|Taiwan|(?:^|[^A-Za-z])TW(?:[0-9]+)?(?:$|[^A-Za-z]))).*$
-  exclude-filter: (?i)(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset)
+  interval: 600
+  tolerance: 50
+  lazy: true
   icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/third-party/qure/China.png
 - name: TW Manual
   type: select
   include-all: true
   filter: (?i)^.*(?:(?:🇹🇼|台湾|臺灣|Taiwan|(?:^|[^A-Za-z])TW(?:[0-9]+)?(?:$|[^A-Za-z]))).*$
-  exclude-filter: (?i)(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset)
   icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/third-party/qure/China.png
 - name: SG Auto
-  type: smart
+  type: url-test
   include-all: true
   filter: (?i)^.*(?:(?:🇸🇬|新加坡|狮|獅|Singapore|(?:^|[^A-Za-z])SG(?:[0-9]+)?(?:$|[^A-Za-z]))).*$
-  exclude-filter: (?i)(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset)
+  interval: 600
+  tolerance: 50
+  lazy: true
   icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/third-party/qure/Singapore.png
 - name: SG Manual
   type: select
   include-all: true
   filter: (?i)^.*(?:(?:🇸🇬|新加坡|狮|獅|Singapore|(?:^|[^A-Za-z])SG(?:[0-9]+)?(?:$|[^A-Za-z]))).*$
-  exclude-filter: (?i)(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset)
   icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/third-party/qure/Singapore.png
 # Remote MRS binary rule sets (and classical text for regex sets) generated from the shared manifest.
 rule-providers:

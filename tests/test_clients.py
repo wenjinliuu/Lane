@@ -745,7 +745,7 @@ def test_shadowrocket_service_groups_follow_the_built_in_proxy_policy():
      "tun-excluded-routes"),
     ("egern", "domain_wildcard:", "wildcard:", "domain_wildcard"),
     ("egern", "- smart:\n    name: US Auto", "- auto_test:\n    name: US Auto", "native smart"),
-    ("stash", "type: smart\n", "type: url-test\n", "Invalid Stash region group"),
+    ("stash", "type: url-test\n", "type: smart\n", "Invalid Stash region group"),
 ])
 def test_validator_rejects_client_capability_regressions(tmp_path, target, old, new, error):
     shutil.copytree(ROOT / "dist", tmp_path / "dist")

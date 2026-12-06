@@ -25,7 +25,8 @@ validator, tests, and checked-in `dist/` artifacts as one atomic system.
   behavior documented in `docs/maintenance.md`.
 - Never add private subscription URLs, credentials, sample live nodes, MitM hosts, certificates,
   remote scripts, or rewrites to generated profiles.
-- Shadowrocket uses built-in `PROXY`; Surge, Stash (5.1+) and Egern use native `smart` region groups;
+- Shadowrocket uses built-in `PROXY`; Surge and Egern use native `smart` region groups;
+  Stash stays on `url-test` without `exclude-filter` for App Store 5.0 stable compatibility until 5.1 ships;
   Egern uses `domain_wildcard` DNS forwarding and single-load `我的节点` with `flatten`.
 - Stash, FlClash, and Clash Verge Rev share compiled `.mrs` binary `domain`/`ipcidr` rule-providers
   (with classical `.list` only for regex sets) under `dist/mihomo/rules/`, while keeping legacy `.list`
