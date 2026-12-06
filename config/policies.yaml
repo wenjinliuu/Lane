@@ -2,6 +2,10 @@ base_groups:
   - name: Proxy
     type: select
 
+# Exclude non-node informational entries (quota, expiration, website notices)
+# from node pools and regional Auto/Manual groups.
+exclude_pattern: '(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset)'
+
 # Region patterns intentionally use flags, full country/region names and bounded
 # Latin codes only. City names and one-character abbreviations are too ambiguous
 # across providers. Singapore additionally accepts 狮/獅 as the settled exception.

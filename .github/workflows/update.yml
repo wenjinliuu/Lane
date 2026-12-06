@@ -6,6 +6,7 @@ on:
     paths:
       - "src/**"
       - "config/**"
+      - "rules/**"
       - ".github/workflows/update.yml"
   schedule:
     - cron: "23 4 * * *"
@@ -13,10 +14,15 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
 concurrency:
   group: lane-update
   cancel-in-progress: false
+
+env:
+  MIHOMO_VERSION: v1.19.34
+  SING_BOX_VERSION: 1.14.8
 
 jobs:
   update:
@@ -28,6 +34,20 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
+      - name: Install mihomo and sing-box compilers
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.local/bin"
+          curl -fsSL "https://github.com/MetaCubeX/mihomo/releases/download/${MIHOMO_VERSION}/mihomo-linux-amd64-compatible-${MIHOMO_VERSION}.gz" \
+            | gunzip > "$HOME/.local/bin/mihomo"
+          chmod +x "$HOME/.local/bin/mihomo"
+          curl -fsSL "https://github.com/SagerNet/sing-box/releases/download/v${SING_BOX_VERSION}/sing-box-${SING_BOX_VERSION}-linux-amd64.tar.gz" \
+            -o /tmp/sing-box.tar.gz
+          tar -xzf /tmp/sing-box.tar.gz -C /tmp
+          mv "/tmp/sing-box-${SING_BOX_VERSION}-linux-amd64/sing-box" "$HOME/.local/bin/sing-box"
+          chmod +x "$HOME/.local/bin/sing-box"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Install
         run: python -m pip install -e '.[dev]'
       - name: Build from current upstreams
@@ -42,7 +62,7 @@ jobs:
         shell: bash
         run: |
           set +e
-          { python -m pytest && lane check; } > lane-test.log 2>&1
+          { python -m pytest && lane check && sing-box check -c dist/sing-box/Lane_sing_box.json; } > lane-test.log 2>&1
           status=$?
           cat lane-test.log
           exit "$status"
@@ -71,6 +91,70 @@ jobs:
                   "workflow_run": "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}",
                   "log_tail": "\n\n".join(logs),
               }, ensure_ascii=False, indent=2) + "\n")
+          PY
+      - name: Alert on prolonged CN-IP degradation
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        shell: bash
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          import subprocess
+          from pathlib import Path
+
+          window_path = Path("dist/cn-ip-window.json")
+          if not window_path.exists():
+              raise SystemExit(0)
+          window = json.loads(window_path.read_text(encoding="utf-8"))
+          families = window.get("recovery", {}).get("families", {})
+          degraded = []
+          for name, item in families.items():
+              status = item.get("status")
+              invalid_count = len(item.get("invalid_snapshots", []))
+              if status == "retained" and (invalid_count >= 3 or "stale" in (item.get("reason") or "")):
+                  degraded.append(
+                      f"- `{name}`: **retained** ({item.get('reason')}); invalid snapshots: {invalid_count}"
+                  )
+              elif status == "observing" and float(item.get("candidate_changed_percent") or 0) >= 10.0:
+                  degraded.append(
+                      f"- `{name}`: **observing** large regime shift ({item.get('candidate_changed_percent'):.2f}%); "
+                      f"pending +{item.get('pending_added_addresses')} / -{item.get('pending_removed_addresses')}"
+                  )
+
+          title = "[CN-IP Alert] Upstream CN-IP requires attention"
+          existing = json.loads(
+              subprocess.check_output(
+                  ["gh", "issue", "list", "--state", "open", "--search", f'"{title}" in:title', "--json", "number,title"],
+                  text=True,
+              )
+          )
+          matched = [issue for issue in existing if issue["title"] == title]
+
+          if degraded:
+              body = "\n".join([
+                  "Automated CN-IP watchdog detected prolonged degradation or a large upstream shift.",
+                  "",
+                  *degraded,
+                  "",
+                  f"- Workflow run: {os.environ['RUN_URL']}",
+                  "- Inspect `dist/cn-ip-window.json` and upstream `gaoyifan/china-operator-ip`.",
+                  "- If this is a confirmed upstream regime change, run `lane build --refresh --reset-cn-ip-baseline`.",
+              ])
+              if matched:
+                  subprocess.run(["gh", "issue", "edit", str(matched[0]["number"]), "--body", body], check=True)
+              else:
+                  subprocess.run(["gh", "issue", "create", "--title", title, "--body", body], check=True)
+          elif window.get("status") == "updated" and matched:
+              subprocess.run(
+                  [
+                      "gh", "issue", "close", str(matched[0]["number"]),
+                      "--comment", f"CN-IP returned to `updated` state cleanly in {os.environ['RUN_URL']}.",
+                  ],
+                  check=True,
+              )
           PY
       - name: Write update summary
         if: always()

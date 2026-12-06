@@ -56,7 +56,23 @@ def test_region_filters_do_not_exclude_multiplier_or_status_words() -> None:
     assert re.fullmatch(pattern, "US 维护")
 
 
-def test_manual_keeps_every_imported_node() -> None:
-    pattern = _filters()["manual"]
-    assert re.fullmatch(pattern, "剩余流量 100 GB")
-    assert re.fullmatch(pattern, "官网订阅信息")
+def test_filters_exclude_subscription_info_nodes() -> None:
+    filters = _filters()
+    manual = filters["manual"]
+    exclude = filters["exclude"]
+    assert re.fullmatch(manual, "🇭🇰 香港 01 | IEPL")
+    assert re.fullmatch(manual, "🇺🇸 US 10x")
+    for junk in (
+        "剩余流量 100 GB",
+        "官网订阅信息",
+        "到期时间：2027-01-01",
+        "🇺🇸 过期时间：2027-01-01",
+        "HK-官网-测试",
+        "Traffic Reset: 15 days",
+    ):
+        assert not re.fullmatch(manual, junk), junk
+        assert re.search(exclude, junk), junk
+    assert not re.fullmatch(filters["regions"]["United States"], "🇺🇸 过期时间：2027-01-01")
+    assert not re.fullmatch(filters["regions"]["Hong Kong"], "HK-官网-测试")
+    for positive in filters["regions_positive"].values():
+        assert "(?!" not in positive

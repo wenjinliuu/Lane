@@ -1,5 +1,5 @@
 # Lane | Local profile template
-# Last updated: 2026-09-14 11:18:04 (Asia/Shanghai)
+# Last updated: 2026-12-06 14:44:29 (Asia/Shanghai)
 # Lane 不提供节点；导入启用前，将你的订阅地址替换为本客户端支持的完整订阅链接。
 # 建议复制/保存为本地配置，不跟随远程整份更新；节点与远程规则仍独立更新。
 # 换用新版完整配置前，请备份并重新填入订阅地址及个人修改。
@@ -11,7 +11,7 @@
 # LAN：私有网段与本地域名直连，位于全部规则之前，带 no-resolve。
 # China：已知中国域名先直连；General Proxy 随后保护已知境外域名，避免被后续 IP 判断误导。
 # General Proxy 策略同为 Final，不是另一个出口；它仍位于业务 IP / CN IP / GEOIP 之前。
-# CN IP：gaoyifan IPv4+IPv6 五次三次共识窗直连兜底，位于精细规则之后、GEOIP / Final 之前。
+# CN IP：gaoyifan 纯 BGP IPv4+IPv6 五次三次共识窗直连兜底，位于精细规则之后、GEOIP / Final 之前。
 
 mode: rule
 log-level: warning
@@ -19,33 +19,84 @@ ipv6: false
 allow-lan: false
 unified-delay: true
 tcp-concurrent: true
+geodata-mode: false
+geo-auto-update: true
+geo-update-interval: 24
 profile:
   store-selected: true
   store-fake-ip: true
+sniffer:
+  enable: true
+  force-dns-mapping: true
+  parse-pure-ip: true
+  override-destination: false
+  sniff:
+    HTTP:
+      ports:
+      - 80
+      - 8080-8880
+      override-destination: true
+    TLS:
+      ports:
+      - 443
+      - 8443
+    QUIC:
+      ports:
+      - 443
+      - 8443
+  skip-domain:
+  - Mijia Cloud
+  - +.push.apple.com
 dns:
   enable: true
   ipv6: false
+  cache-algorithm: arc
+  respect-rules: true
   enhanced-mode: fake-ip
   fake-ip-range: 198.18.0.1/16
   fake-ip-filter:
-  - '*.stun.*.*'
-  - '*.stun.*.*.*'
-  - '*.stun.*.*.*.*'
-  - '*.stun.*.*.*.*.*'
-  - '*.n.n.srv.nintendo.net'
-  - '*.stun.playstation.net'
+  - +.lan
+  - +.local
+  - +.msftconnecttest.com
+  - +.msftncsi.com
+  - captive.apple.com
+  - +.ntp.*
+  - +.pool.ntp.org
+  - time.*.com
+  - time.*.gov
+  - time.*.apple.com
+  - localhost.ptlogin2.qq.com
+  - +.stun.*.*
+  - +.stun.*.*.*
+  - +.stun.*.*.*.*
+  - +.stun.*.*.*.*.*
+  - +.n.n.srv.nintendo.net
+  - +.stun.playstation.net
   - xbox.*.*.microsoft.com
-  - '*.*.xboxlive.com'
-  - '*.msftncsi.com'
-  - '*.msftconnecttest.com'
-  - '*.lan'
-  - '*.local'
+  - +.xboxlive.com
   default-nameserver:
   - 223.5.5.5
   - 119.29.29.29
+  proxy-server-nameserver:
+  - https://dns.alidns.com/dns-query
+  - https://doh.pub/dns-query
+  direct-nameserver:
+  - https://dns.alidns.com/dns-query
+  - https://doh.pub/dns-query
   nameserver:
   - https://dns.alidns.com/dns-query
   - https://doh.pub/dns-query
+  fallback:
+  - https://cloudflare-dns.com/dns-query
+  - https://dns.google/dns-query
+  fallback-filter:
+    geoip: true
+    geoip-code: CN
+    ipcidr:
+    - 240.0.0.0/4
+    - 0.0.0.0/32
+    - 127.0.0.1/32
+    - 100.64.0.0/10
 # Clash Verge Rev（Windows / macOS / Linux 共用）：在下面的 url 填写机场提供的 Clash / Mihomo 节点订阅；第一份默认启用。
 proxy-providers:
   Subscription1:
@@ -78,6 +129,7 @@ proxy-groups:
 - name: 我的节点
   type: select
   include-all-providers: true
+  exclude-filter: (?i)(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset)
   icon: https://raw.githubusercontent.com/wenjinliuu/Lane/main/assets/icons/third-party/qure/Rocket.png
 - name: Proxy
   type: select
@@ -338,11 +390,13 @@ proxy-groups:
   tolerance: 50
   lazy: true
   timeout: 5000
+  exclude-filter: (?i)(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset)
   icon: https://raw.githubusercontent.com/wenjinliuu/Lane/main/assets/icons/third-party/qure/United_States.png
 - name: US Manual
   type: select
   include-all-providers: true
   filter: (?i)^.*(?:(?:🇺🇸|美国|United\s*States|(?:^|[^A-Za-z])(?:US|USA)(?:[0-9]+)?(?:$|[^A-Za-z]))).*$
+  exclude-filter: (?i)(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset)
   icon: https://raw.githubusercontent.com/wenjinliuu/Lane/main/assets/icons/third-party/qure/United_States.png
 - name: JP Auto
   type: url-test
@@ -353,11 +407,13 @@ proxy-groups:
   tolerance: 50
   lazy: true
   timeout: 5000
+  exclude-filter: (?i)(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset)
   icon: https://raw.githubusercontent.com/wenjinliuu/Lane/main/assets/icons/third-party/qure/Japan.png
 - name: JP Manual
   type: select
   include-all-providers: true
   filter: (?i)^.*(?:(?:🇯🇵|日本|Japan|(?:^|[^A-Za-z])JP(?:[0-9]+)?(?:$|[^A-Za-z]))).*$
+  exclude-filter: (?i)(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset)
   icon: https://raw.githubusercontent.com/wenjinliuu/Lane/main/assets/icons/third-party/qure/Japan.png
 - name: HK Auto
   type: url-test
@@ -368,11 +424,13 @@ proxy-groups:
   tolerance: 50
   lazy: true
   timeout: 5000
+  exclude-filter: (?i)(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset)
   icon: https://raw.githubusercontent.com/wenjinliuu/Lane/main/assets/icons/third-party/qure/Hong_Kong.png
 - name: HK Manual
   type: select
   include-all-providers: true
   filter: (?i)^.*(?:(?:🇭🇰|香港|Hong\s*Kong|(?:^|[^A-Za-z])HK(?:[0-9]+)?(?:$|[^A-Za-z]))).*$
+  exclude-filter: (?i)(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset)
   icon: https://raw.githubusercontent.com/wenjinliuu/Lane/main/assets/icons/third-party/qure/Hong_Kong.png
 - name: TW Auto
   type: url-test
@@ -383,11 +441,13 @@ proxy-groups:
   tolerance: 50
   lazy: true
   timeout: 5000
+  exclude-filter: (?i)(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset)
   icon: https://raw.githubusercontent.com/wenjinliuu/Lane/main/assets/icons/third-party/qure/China.png
 - name: TW Manual
   type: select
   include-all-providers: true
   filter: (?i)^.*(?:(?:🇹🇼|台湾|臺灣|Taiwan|(?:^|[^A-Za-z])TW(?:[0-9]+)?(?:$|[^A-Za-z]))).*$
+  exclude-filter: (?i)(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset)
   icon: https://raw.githubusercontent.com/wenjinliuu/Lane/main/assets/icons/third-party/qure/China.png
 - name: SG Auto
   type: url-test
@@ -398,191 +458,265 @@ proxy-groups:
   tolerance: 50
   lazy: true
   timeout: 5000
+  exclude-filter: (?i)(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset)
   icon: https://raw.githubusercontent.com/wenjinliuu/Lane/main/assets/icons/third-party/qure/Singapore.png
 - name: SG Manual
   type: select
   include-all-providers: true
   filter: (?i)^.*(?:(?:🇸🇬|新加坡|狮|獅|Singapore|(?:^|[^A-Za-z])SG(?:[0-9]+)?(?:$|[^A-Za-z]))).*$
+  exclude-filter: (?i)(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset)
   icon: https://raw.githubusercontent.com/wenjinliuu/Lane/main/assets/icons/third-party/qure/Singapore.png
-# Lane 远程规则：同一逻辑规则集的 Domain 与 IP 使用 classical 格式写在一起。
+# Lane 远程规则：Domain 与 IP 使用共享二进制 .mrs 规则集，仅含正则的集合保留轻量 classical 文本。
 rule-providers:
-  lan:
+  lan-domain:
     type: http
-    behavior: classical
-    format: text
-    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/clash-verge-rev/rules/lan.list
-    path: ./rule_providers/lan.list
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/mihomo/rules/lan-domain.mrs
+    path: ./rule_providers/lan-domain.mrs
     interval: 86400
-  apple-cn:
+  lan-ipcidr:
     type: http
-    behavior: classical
-    format: text
-    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/clash-verge-rev/rules/apple-cn.list
-    path: ./rule_providers/apple-cn.list
+    behavior: ipcidr
+    format: mrs
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/mihomo/rules/lan-ipcidr.mrs
+    path: ./rule_providers/lan-ipcidr.mrs
     interval: 86400
-  ai:
+  lan-classical:
     type: http
     behavior: classical
     format: text
-    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/clash-verge-rev/rules/ai.list
-    path: ./rule_providers/ai.list
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/mihomo/rules/lan-classical.list
+    path: ./rule_providers/lan-classical.list
     interval: 86400
-  schwab:
+  apple-cn-domain:
     type: http
-    behavior: classical
-    format: text
-    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/clash-verge-rev/rules/schwab.list
-    path: ./rule_providers/schwab.list
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/mihomo/rules/apple-cn-domain.mrs
+    path: ./rule_providers/apple-cn-domain.mrs
     interval: 86400
-  brokerage:
+  ai-domain:
     type: http
-    behavior: classical
-    format: text
-    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/clash-verge-rev/rules/brokerage.list
-    path: ./rule_providers/brokerage.list
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/mihomo/rules/ai-domain.mrs
+    path: ./rule_providers/ai-domain.mrs
     interval: 86400
-  crypto:
+  ai-classical:
     type: http
     behavior: classical
     format: text
-    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/clash-verge-rev/rules/crypto.list
-    path: ./rule_providers/crypto.list
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/mihomo/rules/ai-classical.list
+    path: ./rule_providers/ai-classical.list
     interval: 86400
-  youtube:
+  schwab-domain:
     type: http
-    behavior: classical
-    format: text
-    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/clash-verge-rev/rules/youtube.list
-    path: ./rule_providers/youtube.list
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/mihomo/rules/schwab-domain.mrs
+    path: ./rule_providers/schwab-domain.mrs
     interval: 86400
-  tiktok:
+  brokerage-domain:
     type: http
-    behavior: classical
-    format: text
-    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/clash-verge-rev/rules/tiktok.list
-    path: ./rule_providers/tiktok.list
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/mihomo/rules/brokerage-domain.mrs
+    path: ./rule_providers/brokerage-domain.mrs
     interval: 86400
-  emby:
+  crypto-domain:
     type: http
-    behavior: classical
-    format: text
-    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/clash-verge-rev/rules/emby.list
-    path: ./rule_providers/emby.list
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/mihomo/rules/crypto-domain.mrs
+    path: ./rule_providers/crypto-domain.mrs
     interval: 86400
-  streaming:
+  youtube-domain:
     type: http
-    behavior: classical
-    format: text
-    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/clash-verge-rev/rules/streaming.list
-    path: ./rule_providers/streaming.list
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/mihomo/rules/youtube-domain.mrs
+    path: ./rule_providers/youtube-domain.mrs
     interval: 86400
-  gaming:
+  tiktok-domain:
     type: http
-    behavior: classical
-    format: text
-    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/clash-verge-rev/rules/gaming.list
-    path: ./rule_providers/gaming.list
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/mihomo/rules/tiktok-domain.mrs
+    path: ./rule_providers/tiktok-domain.mrs
     interval: 86400
-  telegram:
+  emby-domain:
     type: http
-    behavior: classical
-    format: text
-    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/clash-verge-rev/rules/telegram.list
-    path: ./rule_providers/telegram.list
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/mihomo/rules/emby-domain.mrs
+    path: ./rule_providers/emby-domain.mrs
     interval: 86400
-  social:
+  streaming-domain:
     type: http
-    behavior: classical
-    format: text
-    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/clash-verge-rev/rules/social.list
-    path: ./rule_providers/social.list
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/mihomo/rules/streaming-domain.mrs
+    path: ./rule_providers/streaming-domain.mrs
     interval: 86400
-  developer:
+  streaming-classical:
     type: http
     behavior: classical
     format: text
-    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/clash-verge-rev/rules/developer.list
-    path: ./rule_providers/developer.list
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/mihomo/rules/streaming-classical.list
+    path: ./rule_providers/streaming-classical.list
     interval: 86400
-  google:
+  gaming-domain:
     type: http
-    behavior: classical
-    format: text
-    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/clash-verge-rev/rules/google.list
-    path: ./rule_providers/google.list
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/mihomo/rules/gaming-domain.mrs
+    path: ./rule_providers/gaming-domain.mrs
     interval: 86400
-  microsoft:
+  gaming-classical:
     type: http
     behavior: classical
     format: text
-    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/clash-verge-rev/rules/microsoft.list
-    path: ./rule_providers/microsoft.list
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/mihomo/rules/gaming-classical.list
+    path: ./rule_providers/gaming-classical.list
     interval: 86400
-  apple:
+  telegram-domain:
     type: http
-    behavior: classical
-    format: text
-    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/clash-verge-rev/rules/apple.list
-    path: ./rule_providers/apple.list
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/mihomo/rules/telegram-domain.mrs
+    path: ./rule_providers/telegram-domain.mrs
     interval: 86400
-  brokerage-ip:
+  social-domain:
     type: http
-    behavior: classical
-    format: text
-    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/clash-verge-rev/rules/brokerage-ip.list
-    path: ./rule_providers/brokerage-ip.list
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/mihomo/rules/social-domain.mrs
+    path: ./rule_providers/social-domain.mrs
     interval: 86400
-  china:
+  developer-domain:
     type: http
-    behavior: classical
-    format: text
-    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/clash-verge-rev/rules/china.list
-    path: ./rule_providers/china.list
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/mihomo/rules/developer-domain.mrs
+    path: ./rule_providers/developer-domain.mrs
     interval: 86400
-  proxy:
+  developer-classical:
     type: http
     behavior: classical
     format: text
-    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/clash-verge-rev/rules/proxy.list
-    path: ./rule_providers/proxy.list
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/mihomo/rules/developer-classical.list
+    path: ./rule_providers/developer-classical.list
     interval: 86400
-  telegram-ip:
+  google-domain:
     type: http
-    behavior: classical
-    format: text
-    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/clash-verge-rev/rules/telegram-ip.list
-    path: ./rule_providers/telegram-ip.list
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/mihomo/rules/google-domain.mrs
+    path: ./rule_providers/google-domain.mrs
     interval: 86400
-  cn-ip:
+  google-classical:
     type: http
     behavior: classical
     format: text
-    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/clash-verge-rev/rules/cn-ip.list
-    path: ./rule_providers/cn-ip.list
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/mihomo/rules/google-classical.list
+    path: ./rule_providers/google-classical.list
+    interval: 86400
+  microsoft-domain:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/mihomo/rules/microsoft-domain.mrs
+    path: ./rule_providers/microsoft-domain.mrs
+    interval: 86400
+  apple-domain:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/mihomo/rules/apple-domain.mrs
+    path: ./rule_providers/apple-domain.mrs
+    interval: 86400
+  brokerage-ip-ipcidr:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/mihomo/rules/brokerage-ip-ipcidr.mrs
+    path: ./rule_providers/brokerage-ip-ipcidr.mrs
+    interval: 86400
+  china-domain:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/mihomo/rules/china-domain.mrs
+    path: ./rule_providers/china-domain.mrs
+    interval: 86400
+  china-classical:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/mihomo/rules/china-classical.list
+    path: ./rule_providers/china-classical.list
+    interval: 86400
+  proxy-domain:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/mihomo/rules/proxy-domain.mrs
+    path: ./rule_providers/proxy-domain.mrs
+    interval: 86400
+  proxy-classical:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/mihomo/rules/proxy-classical.list
+    path: ./rule_providers/proxy-classical.list
+    interval: 86400
+  telegram-ip-ipcidr:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/mihomo/rules/telegram-ip-ipcidr.mrs
+    path: ./rule_providers/telegram-ip-ipcidr.mrs
+    interval: 86400
+  cn-ip-ipcidr:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/mihomo/rules/cn-ip-ipcidr.mrs
+    path: ./rule_providers/cn-ip-ipcidr.mrs
     interval: 86400
 # 从上到下首匹配；CN IP 不使用 no-resolve，随后由本地 GEOIP,CN 故障兜底。
 rules:
-- RULE-SET,lan,DIRECT,no-resolve
-- RULE-SET,apple-cn,DIRECT
-- RULE-SET,ai,AI
-- RULE-SET,schwab,Brokerage
-- RULE-SET,brokerage,Brokerage
-- RULE-SET,crypto,Crypto
-- RULE-SET,youtube,YouTube
-- RULE-SET,tiktok,TikTok
-- RULE-SET,emby,Emby
-- RULE-SET,streaming,Streaming
-- RULE-SET,gaming,Gaming
-- RULE-SET,telegram,Telegram
-- RULE-SET,social,Social
-- RULE-SET,developer,Developer
-- RULE-SET,google,Google
-- RULE-SET,microsoft,Microsoft
-- RULE-SET,apple,Apple
-- RULE-SET,brokerage-ip,Brokerage,no-resolve
-- RULE-SET,china,DIRECT
-- RULE-SET,proxy,Final
-- RULE-SET,telegram-ip,Telegram,no-resolve
-- RULE-SET,cn-ip,DIRECT
+- RULE-SET,lan-domain,DIRECT
+- RULE-SET,lan-ipcidr,DIRECT,no-resolve
+- RULE-SET,lan-classical,DIRECT
+- RULE-SET,apple-cn-domain,DIRECT
+- RULE-SET,ai-domain,AI
+- RULE-SET,ai-classical,AI
+- RULE-SET,schwab-domain,Brokerage
+- RULE-SET,brokerage-domain,Brokerage
+- RULE-SET,crypto-domain,Crypto
+- RULE-SET,youtube-domain,YouTube
+- RULE-SET,tiktok-domain,TikTok
+- RULE-SET,emby-domain,Emby
+- RULE-SET,streaming-domain,Streaming
+- RULE-SET,streaming-classical,Streaming
+- RULE-SET,gaming-domain,Gaming
+- RULE-SET,gaming-classical,Gaming
+- RULE-SET,telegram-domain,Telegram
+- RULE-SET,social-domain,Social
+- RULE-SET,developer-domain,Developer
+- RULE-SET,developer-classical,Developer
+- RULE-SET,google-domain,Google
+- RULE-SET,google-classical,Google
+- RULE-SET,microsoft-domain,Microsoft
+- RULE-SET,apple-domain,Apple
+- RULE-SET,brokerage-ip-ipcidr,Brokerage,no-resolve
+- RULE-SET,china-domain,DIRECT
+- RULE-SET,china-classical,DIRECT
+- RULE-SET,proxy-domain,Final
+- RULE-SET,proxy-classical,Final
+- RULE-SET,telegram-ip-ipcidr,Telegram,no-resolve
+- RULE-SET,cn-ip-ipcidr,DIRECT
 - GEOIP,CN,DIRECT
 - MATCH,Final

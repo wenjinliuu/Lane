@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from pathlib import Path, PurePosixPath
+import re
 from typing import Any
 
 import yaml
@@ -53,6 +54,14 @@ def validate_config(config: dict[str, Any]) -> None:
     expected_smart_names = [f"{item['code']} Auto Smart" for item in regions]
     if [item.get("surge_smart_name") for item in regions] != expected_smart_names:
         raise ConfigError("Surge Smart groups must use '<region> Auto Smart' names")
+
+    exclude_pattern = policies.get("exclude_pattern")
+    if not isinstance(exclude_pattern, str) or not exclude_pattern or "," in exclude_pattern:
+        raise ConfigError("policies.exclude_pattern must be a non-empty comma-free regex")
+    try:
+        re.compile(exclude_pattern)
+    except re.error as exc:
+        raise ConfigError(f"Invalid policies.exclude_pattern: {exc}") from exc
 
     base_names = [entry.get("name") for entry in policies.get("base_groups", [])]
     if base_names != ["Proxy"]:

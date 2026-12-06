@@ -38,6 +38,7 @@ rulesets:
     title: AI
     policy: AI
     v2fly: [category-ai-!cn]
+    custom: rules/custom/ai.list
 
   - id: schwab
     title: Schwab
@@ -76,7 +77,7 @@ rulesets:
   - id: streaming
     title: Streaming
     policy: Streaming
-    v2fly: [netflix, disney, hbo, primevideo, hulu, spotify, twitch, apple-tvplus, apple-music]
+    v2fly: [netflix, disney, hbo, primevideo, hulu, spotify, twitch, apple-tvplus, apple-music, bahamut, dazn, niconico, abema, tver, viu, mytvsuper, soundcloud, tidal]
 
   - id: gaming
     title: Gaming

@@ -25922,3 +25922,13 @@ host-suffix,zzdh808.com,Final
 host-suffix,zzdh99.com,Final
 host-suffix,zzgays.com,Final
 host-suffix,zzycdz.com,Final
+host-wildcard,apiproxy-device-prod-nlb-*.amazonaws.com,Final
+host-wildcard,apiproxy-website-nlb-prod-*.amazonaws.com,Final
+host-wildcard,dualstack.apiproxy-*.amazonaws.com,Final
+host-wildcard,dualstack.ichnaea-web-*.amazonaws.com,Final
+host-wildcard,*.awsdns-cn-??.cn,Final
+host-wildcard,*.dkr.ecr.*.amazonaws.com,Final
+host-wildcard,cdn?-epicgames-*.file.myqcloud.com,Final
+host-wildcard,chatgpt-async-webps-prod-*-*.webpubsub.azure.com,Final
+host-wildcard,epicgames-download?-*.file.myqcloud.com,Final
+host-wildcard,epicgames-download?.akamaized.net,Final

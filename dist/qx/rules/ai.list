@@ -56,6 +56,7 @@ host-suffix,anythingllm.com,AI
 host-suffix,arena.ai,AI
 host-suffix,artificialanalysis.ai,AI
 host-suffix,bard.google.com,AI
+host-suffix,bolt.new,AI
 host-suffix,cerebras.ai,AI
 host-suffix,chat.com,AI
 host-suffix,chatbotclaude.com,AI
@@ -158,6 +159,7 @@ host-suffix,langchain.com,AI
 host-suffix,liveperson.net,AI
 host-suffix,llama.com,AI
 host-suffix,lmstudio.ai,AI
+host-suffix,lovable.dev,AI
 host-suffix,lovart.ai,AI
 host-suffix,lpsnmedia.net,AI
 host-suffix,magnific.com,AI
@@ -211,6 +213,7 @@ host-suffix,sider.ai,AI
 host-suffix,sora.com,AI
 host-suffix,spicywriter.com,AI
 host-suffix,stitch.withgoogle.com,AI
+host-suffix,suno.com,AI
 host-suffix,syntx.ai,AI
 host-suffix,talkai.info,AI
 host-suffix,tapnow.ai,AI
@@ -219,6 +222,7 @@ host-suffix,trae.ai,AI
 host-suffix,tripo3d.ai,AI
 host-suffix,turn.livekit.cloud,AI
 host-suffix,typesafe.ai,AI
+host-suffix,v0.dev,AI
 host-suffix,vibes.ai,AI
 host-suffix,windsurf.build,AI
 host-suffix,windsurf.com,AI
@@ -226,3 +230,4 @@ host-suffix,x.ai,AI
 host-suffix,youmind.ai,AI
 host-suffix,youmind.com,AI
 host-suffix,youmind.site,AI
+host-wildcard,chatgpt-async-webps-prod-*-*.webpubsub.azure.com,AI

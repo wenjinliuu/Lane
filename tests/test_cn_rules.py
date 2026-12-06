@@ -223,6 +223,14 @@ def test_manifest_rejects_cn_policy_source_and_order_regressions(change):
 
 @pytest.mark.parametrize("target", TARGETS)
 def test_generated_cn_rules_are_dual_stack_and_direct(target):
+    if target == "sing-box":
+        path = ROOT / "dist" / target / RULES_DIR / "cn-ip.json"
+        data = json.loads(path.read_text())
+        cidrs = data["rules"][0]["ip_cidr"]
+        assert any(":" not in item for item in cidrs)
+        assert any(":" in item for item in cidrs)
+        assert (ROOT / "dist" / target / RULES_DIR / "cn-ip.srs").stat().st_size > 0
+        return
     path = ROOT / "dist" / target / RULES_DIR / rule_filename(target, "cn-ip")
     text = path.read_text()
     assert "gaoyifan/china-operator-ip/tree/ip-lists" in text
@@ -250,8 +258,7 @@ def _domain_policy(domain):
         if provider["behavior"] == "ipcidr":
             continue
         for line in (
-            ROOT / "dist/stash" / RULES_DIR
-            / provider["url"].rsplit("/", 1)[-1]
+            ROOT / "dist/mihomo" / RULES_DIR / f"{provider_id}.list"
         ).read_text().splitlines():
             if not line or line.startswith("#"):
                 continue
@@ -332,8 +339,7 @@ def test_cn_ip_does_not_override_brokerage_ip():
         if provider["behavior"] != "ipcidr":
             continue
         for line in (
-            ROOT / "dist/stash" / RULES_DIR
-            / provider["url"].rsplit("/", 1)[-1]
+            ROOT / "dist/mihomo" / RULES_DIR / f"{provider_id}.list"
         ).read_text().splitlines():
             if (line and not line.startswith("#")
                     and address in ipaddress.ip_network(line)):
@@ -350,16 +356,17 @@ def test_validator_rejects_wrong_cn_policy(target, tmp_path):
     shutil.copytree(ROOT / "assets/icons", tmp_path / "assets/icons")
     path = tmp_path / "dist" / target / CONFIG_FILENAMES[target]
     text = path.read_text()
-    if target == "stash":
+    if target in {"stash", *MIHOMO_TARGETS}:
         text = text.replace(
             "RULE-SET,apple-cn-domain,DIRECT",
             "RULE-SET,apple-cn-domain,Proxy",
         )
-    elif target in MIHOMO_TARGETS:
-        text = text.replace(
-            "RULE-SET,apple-cn,DIRECT",
-            "RULE-SET,apple-cn,Proxy",
-        )
+    elif target == "sing-box":
+        data = json.loads(text)
+        for rule in data["route"]["rules"]:
+            if rule.get("rule_set") == "apple-cn":
+                rule["outbound"] = "Proxy"
+        text = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
     elif target == "egern":
         # Preserve the required header/notice strings when mutating just the rule.
         original = next(rule for rule in text.splitlines() if "apple-cn.yaml" in rule)
@@ -401,19 +408,19 @@ def test_validator_rejects_cn_ip_before_service_rules(target, tmp_path):
     text = path.read_text()
     # Swap only the resource URLs; both rules use DIRECT, so policy checking
     # alone cannot detect the priority regression.
-    if target == "stash":
+    if target in {"stash", *MIHOMO_TARGETS}:
         text = (
             text.replace(
-                "/rules/apple-cn-domain.list",
-                "/rules/priority-test.list",
+                "/rules/apple-cn-domain.mrs",
+                "/rules/priority-test.mrs",
             )
             .replace(
-                "/rules/cn-ip-ipcidr.list",
-                "/rules/apple-cn-domain.list",
+                "/rules/cn-ip-ipcidr.mrs",
+                "/rules/apple-cn-domain.mrs",
             )
             .replace(
-                "/rules/priority-test.list",
-                "/rules/cn-ip-ipcidr.list",
+                "/rules/priority-test.mrs",
+                "/rules/cn-ip-ipcidr.mrs",
             )
         )
     else:
@@ -425,7 +432,7 @@ def test_validator_rejects_cn_ip_before_service_rules(target, tmp_path):
         (tmp_path / "dist/loon/Lane_loon.conf").write_text(text)
     expected_error = (
         "rule-provider settings|URLs or order"
-        if target == "stash" or target in MIHOMO_TARGETS
+        if target in {"stash", *MIHOMO_TARGETS}
         else "URLs or order"
     )
     with pytest.raises(ValidationError, match=expected_error):
@@ -454,12 +461,13 @@ def test_validator_binds_window_digest_to_published_cn_ip(tmp_path):
     canonical.write_text(
         text.replace("IP-CIDR,1.12.0.0/14", "IP-CIDR,1.12.0.0/15", 1)
     )
-    specialized = (
-        tmp_path / "dist/stash" / RULES_DIR / "cn-ip-ipcidr.list"
-    )
-    payload = specialized.read_text()
-    assert "1.12.0.0/14" in payload
-    specialized.write_text(payload.replace("1.12.0.0/14", "1.12.0.0/15", 1))
+    for specialized in (
+        tmp_path / "dist/stash" / RULES_DIR / "cn-ip-ipcidr.list",
+        tmp_path / "dist/mihomo" / RULES_DIR / "cn-ip-ipcidr.list",
+    ):
+        payload = specialized.read_text()
+        assert "1.12.0.0/14" in payload
+        specialized.write_text(payload.replace("1.12.0.0/14", "1.12.0.0/15", 1))
     with pytest.raises(ValidationError, match="stable-window"):
         validate_generated(tmp_path, load_project_config(ROOT))
 

@@ -886,3 +886,6 @@ host-suffix,zenlesszonezero.com,Gaming
 host-suffix,zynga.com,Gaming
 host-suffix,zyngaplayersupport.com,Gaming
 host-suffix,zyngapoker.com,Gaming
+host-wildcard,cdn?-epicgames-*.file.myqcloud.com,Gaming
+host-wildcard,epicgames-download?-*.file.myqcloud.com,Gaming
+host-wildcard,epicgames-download?.akamaized.net,Gaming

@@ -9,7 +9,7 @@ import subprocess
 import pytest
 
 from proxyrules.build import _previous_cn_window_rules
-from proxyrules.cn_window import coverage_change, stable_window_rules, select_family_update
+from proxyrules.cn_window import stable_window_rules, select_family_update
 from proxyrules.text_sources import parse_text_source
 from proxyrules.upstream import (
     UpstreamError,
@@ -79,21 +79,43 @@ def test_august_cn_ip_incident_waits_for_third_of_five_snapshots() -> None:
 
 
 def test_breaker_uses_symmetric_address_space_difference() -> None:
-    previous = _rules("10.0.0.0/24", "2001:db8::/120")
-    equivalent = _rules(
-        "10.0.0.0/25",
-        "10.0.0.128/25",
-        "2001:db8::/121",
-        "2001:db8::80/121",
-    )
-    assert coverage_change(previous, equivalent, 1)["exceeded"] is False
-    assert coverage_change(previous, equivalent, 1)["families"]["ipv4"]["changed_percent"] == 0.0
+    previous_v4 = _v4("10.0.0.0/24")
+    equivalent_v4 = _v4("10.0.0.0/25", "10.0.0.128/25")
+    _, eq_report = select_family_update(previous_v4, [equivalent_v4] * 5, version=4, source="cn")
+    assert eq_report["threshold_exceeded"] is False
+    assert eq_report["candidate_changed_percent"] == 0.0
 
-    replacement = _rules("10.0.1.0/24", "2001:db8:1::/120")
-    report = coverage_change(previous, replacement, 1)
-    assert report["exceeded"] is True
-    assert report["families"]["ipv4"]["changed_percent"] == 200.0
-    assert report["families"]["ipv6"]["changed_percent"] == 200.0
+    replacement_v4 = _v4("10.0.1.0/24")
+    _, rep_report = select_family_update(previous_v4, [replacement_v4] * 5, version=4, source="cn")
+    assert rep_report["threshold_exceeded"] is True
+    assert rep_report["candidate_changed_percent"] == 200.0
+
+
+def test_reset_baseline_recovers_from_legitimate_regime_shift(tmp_path: Path) -> None:
+    repository = tmp_path / "upstream"
+    _history_repository(repository)
+    # Simulate an upstream regime shift > 50% smaller than the prior baseline
+    # (like gaoyifan PR #68 switching from RIR-inclusive to BGP-only).
+    for day in range(8, 15):
+        _append_snapshot(repository, day, "10.0.0.0/26", "2001:db8::/122")
+    old_baseline = tuple(_rules("10.0.0.0/24", "2001:db8::/120"))
+    retained = prepare_cidr_history_source(
+        "cn_ip_primary", _source(repository), tmp_path / "cache-retained", True, False,
+        previous_rules=old_baseline, today=date(2026, 8, 14),
+    )
+    assert retained.report["status"] == "partial"
+    assert retained.report["recovery"]["families"]["ipv6"]["status"] == "retained"
+
+    reset = prepare_cidr_history_source(
+        "cn_ip_primary", _source(repository), tmp_path / "cache-reset", True, False,
+        previous_rules=None, today=date(2026, 8, 14),
+    )
+    assert reset.report["status"] == "updated"
+    assert reset.report["recovery"]["families"]["ipv4"]["status"] == "normal"
+    assert reset.report["recovery"]["families"]["ipv6"]["status"] == "normal"
+    assert {r.value for r in _rules(*reset.content.splitlines())} == {
+        "10.0.0.0/26", "2001:db8::/122",
+    }
 
 
 def test_checked_in_cn_ip_is_initial_migration_baseline(tmp_path: Path) -> None:

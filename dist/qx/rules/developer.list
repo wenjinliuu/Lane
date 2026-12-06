@@ -703,3 +703,4 @@ host-suffix,yogalayout.com,Developer
 host-suffix,youtrack.cloud,Developer
 host-suffix,ziglang.org,Developer
 host-suffix,zsh.org,Developer
+host-wildcard,*.dkr.ecr.*.amazonaws.com,Developer

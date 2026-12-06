@@ -13,8 +13,9 @@ from proxyrules.render import (
     BASE_GROUP_NAME, CONFIG_COMPAT_FILENAMES, CONFIG_FILENAMES,
     EGERN_RULE_FIELDS, GENERATED_HEADER,
     LOON_CN_REGION_RULE_CONTENT, LOON_CN_REGION_RULE_ID,
-    MIHOMO_TARGETS, NODE_GROUP_NAME, QX_BASE_GROUP_NAME, RULES_DIR, QX_REQUIRED_EMPTY_SECTIONS,
-    QX_REQUIRED_SECTIONS,
+    MIHOMO_TARGETS, NODE_GROUP_NAME, QX_BASE_GROUP_NAME,
+    QX_CN_REGION_RULE_CONTENT, QX_CN_REGION_RULE_ID,
+    RULES_DIR, QX_REQUIRED_EMPTY_SECTIONS, QX_REQUIRED_SECTIONS,
     STASH_PROVIDER_NAME, SUBSCRIPTION_PLACEHOLDER, TARGETS,
     render_all, render_egern_ruleset, render_rule, rule_filename, rule_filenames,
 )
@@ -103,11 +104,17 @@ def test_stash_uses_specialized_payloads_without_changing_rule_semantics(tmp_pat
         profile["rule-providers"][provider]["behavior"]
         for provider in profile["rule-providers"]
     ] == ["domain", "ipcidr", "classical"]
+    assert [
+        profile["rule-providers"][provider]["format"]
+        for provider in profile["rule-providers"]
+    ] == ["mrs", "mrs", "text"]
     assert profile["rules"][:3] == [
         "RULE-SET,sample-domain,Manual",
         "RULE-SET,sample-ipcidr,Manual,no-resolve",
         "RULE-SET,sample-classical,Manual",
     ]
+    assert (tmp_path / "dist/mihomo/rules/sample-domain.mrs").stat().st_size > 0
+    assert (tmp_path / "dist/mihomo/rules/sample-ipcidr.mrs").stat().st_size > 0
 
     def payload(name):
         return [
@@ -132,7 +139,7 @@ def test_stash_uses_specialized_payloads_without_changing_rule_semantics(tmp_pat
 
 
 @pytest.mark.parametrize("target", MIHOMO_TARGETS)
-def test_mihomo_clients_keep_domain_and_ip_in_one_classical_provider(
+def test_mihomo_clients_use_shared_mrs_providers_and_keep_compat_lists(
     tmp_path, target
 ):
     config = load_project_config(ROOT)
@@ -158,24 +165,41 @@ def test_mihomo_clients_keep_domain_and_ip_in_one_classical_provider(
     profile = yaml.safe_load(
         (tmp_path / "dist" / target / CONFIG_FILENAMES[target]).read_text()
     )
+    interval = config["project"]["updates"]["rule_interval"]
     assert profile["rule-providers"] == {
-        "sample": {
+        "sample-domain": {
+            "type": "http",
+            "behavior": "domain",
+            "format": "mrs",
+            "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/mihomo/rules/sample-domain.mrs",
+            "path": "./rule_providers/sample-domain.mrs",
+            "interval": interval,
+        },
+        "sample-ipcidr": {
+            "type": "http",
+            "behavior": "ipcidr",
+            "format": "mrs",
+            "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/mihomo/rules/sample-ipcidr.mrs",
+            "path": "./rule_providers/sample-ipcidr.mrs",
+            "interval": interval,
+        },
+        "sample-classical": {
             "type": "http",
             "behavior": "classical",
             "format": "text",
-            "url": (
-                "https://raw.githubusercontent.com/wenjinliuu/Lane/main/"
-                f"dist/{target}/rules/sample.list"
-            ),
-            "path": "./rule_providers/sample.list",
-            "interval": config["project"]["updates"]["rule_interval"],
-        }
+            "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/mihomo/rules/sample-classical.list",
+            "path": "./rule_providers/sample-classical.list",
+            "interval": interval,
+        },
     }
     assert profile["rules"] == [
-        "RULE-SET,sample,Brokerage,no-resolve",
+        "RULE-SET,sample-domain,Brokerage",
+        "RULE-SET,sample-ipcidr,Brokerage,no-resolve",
+        "RULE-SET,sample-classical,Brokerage",
         "GEOIP,CN,DIRECT",
         "MATCH,Final",
     ]
+    # Legacy classical .list remains published for existing profiles.
     payload = [
         line
         for line in (
@@ -215,15 +239,27 @@ def test_generated_rule_counts_agree_with_capability_report():
     report = json.loads((ROOT / "dist/report.json").read_text())
     for target in TARGETS:
         for entry in metadata["rulesets"]:
-            path = ROOT / "dist" / target / RULES_DIR / rule_filename(
-                target, entry["id"]
-            )
-            if target == "egern":
+            if target == "sing-box":
+                path = ROOT / "dist" / target / RULES_DIR / f"{entry['id']}.json"
+                parsed = json.loads(path.read_text())
+                count = sum(
+                    len(values)
+                    for rule_obj in parsed["rules"]
+                    for values in rule_obj.values()
+                    if isinstance(values, list)
+                )
+            elif target == "egern":
+                path = ROOT / "dist" / target / RULES_DIR / rule_filename(
+                    target, entry["id"]
+                )
                 parsed = yaml.safe_load(path.read_text())
                 count = sum(
                     len(values) for values in parsed.values() if isinstance(values, list)
                 )
             else:
+                path = ROOT / "dist" / target / RULES_DIR / rule_filename(
+                    target, entry["id"]
+                )
                 count = sum(
                     1 for line in path.read_text().splitlines()
                     if line and not line.startswith("#")
@@ -238,7 +274,7 @@ def test_generated_rule_counts_agree_with_capability_report():
 def test_subscription_templates_and_local_update_guidance():
     for target, filename in CONFIG_FILENAMES.items():
         text = (ROOT / "dist" / target / filename).read_text()
-        if target in {"shadowrocket", "qx"}:
+        if target in {"shadowrocket", "qx", "sing-box"}:
             assert SUBSCRIPTION_PLACEHOLDER not in text
             if target == "qx":
                 for section in QX_REQUIRED_SECTIONS:
@@ -315,8 +351,8 @@ def test_proxy_exposes_regional_auto_groups_and_node_pool_on_supported_clients()
         if line.startswith(f"static = {QX_BASE_GROUP_NAME},")
     )
     assert [part.strip() for part in qx_proxy.split("=", 1)[1].split(",")][1:6] == auto_names
-    assert [part.strip() for part in qx_proxy.split("=", 1)[1].split(",")][6] == (
-        "server-tag-regex=.+"
+    assert [part.strip() for part in qx_proxy.split("=", 1)[1].split(",")][6].startswith(
+        "server-tag-regex=(?i)^(?!.*"
     )
     assert f"static = {BASE_GROUP_NAME}," not in _section(
         (ROOT / "dist/qx/Lane_qx.conf").read_text(), "policy"
@@ -356,20 +392,23 @@ def test_brokerage_keeps_tiger_and_longbridge_to_tested_minimums():
         assert f"DOMAIN-SUFFIX,{broad_domain}" not in rules
 
 
-def test_region_groups_match_only_positive_terms_even_with_high_multiplier():
+def test_region_groups_match_positive_terms_and_exclude_info_nodes():
     text = (ROOT / "dist/egern/Lane_egern.yaml").read_text()
     groups = yaml.safe_load(text)["policy_groups"]
-    regional = {next(iter(group.values()))["name"]: next(iter(group.values())) for group in groups[-10:]}
+    regional = {next(iter(group.values()))["name"]: group for group in groups[-10:]}
     for code, label in (("US", "美国"), ("JP", "日本"), ("HK", "香港"), ("TW", "台湾"), ("SG", "新加坡")):
-        for mode in ("Auto", "Manual"):
-            group = regional[f"{code} {mode}"]
+        for mode, expected_kind in (("Auto", "smart"), ("Manual", "select")):
+            entry = regional[f"{code} {mode}"]
+            assert expected_kind in entry
+            group = entry[expected_kind]
             expression = group["filter"]
             assert group["flatten"] is True
             assert re.search(expression, f"{label} 10x 高倍率")
             assert re.search(expression, f"{code.lower()} 01")
             assert re.search(expression, f"S1-{code.lower()} 01")
             assert not re.search(expression, "韩国 KR 01")
-            assert "(?!" not in expression
+            assert not re.search(expression, f"{label} 剩余流量：100GB")
+            assert not re.search(expression, f"{code}-官网-测试")
 
 
 def test_surge_expands_subscription_members_instead_of_selected_node():
@@ -377,9 +416,12 @@ def test_surge_expands_subscription_members_instead_of_selected_node():
     assert "policy-path=" in groups[0]
     assert groups[0].startswith("Subscription1 = select,")
     assert groups[0].endswith(",hidden=true")
-    assert groups[1] == (
+    assert groups[1].startswith(
         f"{NODE_GROUP_NAME} = select,include-other-group=Subscription1,"
-        "include-all-proxies=true,icon-url=https://raw.githubusercontent.com/"
+        "include-all-proxies=true,policy-regex-filter="
+    )
+    assert groups[1].endswith(
+        ",icon-url=https://raw.githubusercontent.com/"
         "wenjinliuu/Lane/main/assets/icons/third-party/qure/Rocket.png"
     )
     assert groups[2].startswith(
@@ -424,6 +466,8 @@ def test_stale_generated_rule_files_are_removed(tmp_path):
         expected = (
             {f"{LOON_CN_REGION_RULE_ID}.lsr", f"{LOON_CN_REGION_RULE_ID}.list"}
             if target == "loon"
+            else {f"{QX_CN_REGION_RULE_ID}.list"}
+            if target == "qx"
             else set()
         )
         assert path.is_dir()
@@ -472,7 +516,8 @@ def test_validator_rejects_broken_remote_rule_reference(tmp_path):
 def test_canonical_names_and_new_repository_urls():
     expected = {"Lane_stash.yaml", "Lane_loon.lcf", "Lane_shadowrocket.conf",
                 "Lane_surge.conf", "Lane_qx.conf", "Lane_egern.yaml",
-                "Lane_flclash.yaml", "Lane_clash_verge_rev.yaml"}
+                "Lane_flclash.yaml", "Lane_clash_verge_rev.yaml",
+                "Lane_sing_box.json"}
     assert set(CONFIG_FILENAMES.values()) == expected
     config = load_project_config(ROOT)
     assert config["project"]["project"]["name"] == "Lane"
@@ -505,10 +550,6 @@ def test_clash_verge_rev_and_flclash_share_the_mihomo_schema():
     clash_verge = yaml.safe_load(
         (ROOT / "dist/clash-verge-rev/Lane_clash_verge_rev.yaml").read_text()
     )
-    for provider in clash_verge["rule-providers"].values():
-        provider["url"] = provider["url"].replace(
-            "/clash-verge-rev/", "/flclash/"
-        )
     assert clash_verge == flclash
 
 
@@ -546,6 +587,31 @@ def test_loon_geoip_fallback_is_the_last_remote_rule_before_final():
     assert compatibility.read_bytes() == preferred.read_bytes()
 
 
+def test_qx_geoip_fallback_is_the_last_remote_rule_before_final():
+    profile = (ROOT / "dist/qx/Lane_qx.conf").read_text()
+    remote_rules = _section(profile, "filter_remote")
+    assert "/cn-ip.list," in remote_rules[-2]
+    assert (
+        f"/{QX_CN_REGION_RULE_ID}.list, tag={QX_CN_REGION_RULE_ID}, "
+        "force-policy=direct,"
+    ) in remote_rules[-1]
+    assert _section(profile, "filter_local") == ["final,Final"]
+    cn_region = ROOT / "dist/qx/rules" / f"{QX_CN_REGION_RULE_ID}.list"
+    assert cn_region.read_text() == QX_CN_REGION_RULE_CONTENT
+
+
+def test_validator_rejects_local_qx_geoip_fallback(tmp_path):
+    shutil.copytree(ROOT / "dist", tmp_path / "dist")
+    shutil.copytree(ROOT / "rules", tmp_path / "rules")
+    shutil.copytree(ROOT / "assets/icons", tmp_path / "assets/icons")
+    path = tmp_path / "dist/qx/Lane_qx.conf"
+    path.write_text(path.read_text().replace(
+        "final,Final", "geoip,cn,direct\nfinal,Final"
+    ))
+    with pytest.raises(ValidationError, match="geoip,cn belongs"):
+        validate_generated(tmp_path, load_project_config(ROOT))
+
+
 def test_readme_exposes_both_loon_profile_downloads_with_preferred_first():
     readme = (ROOT / "README.md").read_text()
     preferred = "dist/loon/Lane_loon.lcf"
@@ -561,8 +627,7 @@ def test_readme_explains_cn_ip_updates_and_rule_layout():
         "新增地址连续 7 个不同 UTC 日期都存在才加入",
         "无需人工放行",
         "Domain 和 IP 为什么有时分开",
-        "Stash 为使用低占用的 `domain`、`ipcidr`、`classical` provider",
-        "为什么 Loon 的 `GEOIP,CN` 不写在本地",
+        "为什么 Loon / Quantumult X 的 `GEOIP,CN` 不写在本地",
         "`CN IP → GEOIP,CN → Final`",
     ):
         assert statement in readme
@@ -678,6 +743,9 @@ def test_shadowrocket_service_groups_follow_the_built_in_proxy_policy():
     ("surge", "tun-excluded-routes = 224.0.0.0/4, 239.255.255.250/32",
      "tun-excluded-routes = 224.0.0.0/4, 239.255.255.250/32, ff02::fb/128",
      "tun-excluded-routes"),
+    ("egern", "domain_wildcard:", "wildcard:", "domain_wildcard"),
+    ("egern", "- smart:\n    name: US Auto", "- auto_test:\n    name: US Auto", "native smart"),
+    ("stash", "type: smart\n", "type: url-test\n", "Invalid Stash region group"),
 ])
 def test_validator_rejects_client_capability_regressions(tmp_path, target, old, new, error):
     shutil.copytree(ROOT / "dist", tmp_path / "dist")
@@ -697,7 +765,7 @@ def test_no_profile_decrypts_https():
     for target, filename in CONFIG_FILENAMES.items():
         text = (ROOT / "dist" / target / filename).read_text()
         assert "[MITM]" not in text
-        assert "hostname" not in text
+        assert not re.search(r"(?m)^\s*hostname\s*=", text)
         if target == "qx":
             assert _section(text, "mitm") == []
             for section in QX_REQUIRED_EMPTY_SECTIONS:

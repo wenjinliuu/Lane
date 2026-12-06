@@ -25922,3 +25922,13 @@ DOMAIN-SUFFIX,zzdh808.com
 DOMAIN-SUFFIX,zzdh99.com
 DOMAIN-SUFFIX,zzgays.com
 DOMAIN-SUFFIX,zzycdz.com
+DOMAIN-WILDCARD,apiproxy-device-prod-nlb-*.amazonaws.com
+DOMAIN-WILDCARD,apiproxy-website-nlb-prod-*.amazonaws.com
+DOMAIN-WILDCARD,dualstack.apiproxy-*.amazonaws.com
+DOMAIN-WILDCARD,dualstack.ichnaea-web-*.amazonaws.com
+DOMAIN-WILDCARD,*.awsdns-cn-??.cn
+DOMAIN-WILDCARD,*.dkr.ecr.*.amazonaws.com
+DOMAIN-WILDCARD,cdn?-epicgames-*.file.myqcloud.com
+DOMAIN-WILDCARD,chatgpt-async-webps-prod-*-*.webpubsub.azure.com
+DOMAIN-WILDCARD,epicgames-download?-*.file.myqcloud.com
+DOMAIN-WILDCARD,epicgames-download?.akamaized.net

@@ -9,6 +9,7 @@ from proxyrules.render import (
     CONFIG_COMPAT_FILENAMES,
     CONFIG_FILENAMES,
     HIJACK_DNS_SERVERS,
+    MIHOMO_FAKE_IP_FILTER,
     MIHOMO_TARGETS,
     MULTICAST_EXCLUDED_ROUTES,
     NODE_GROUP_NAME,
@@ -56,8 +57,10 @@ def test_checked_in_outputs_are_valid_and_udp_fallback_is_fail_closed() -> None:
 
     main_configs = [ROOT / "dist" / target / filename
                     for target, filename in CONFIG_FILENAMES.items()]
-    for path in main_configs:
-        text = path.read_text(encoding="utf-8")
+    for target, filename in CONFIG_FILENAMES.items():
+        if target == "sing-box":
+            continue
+        text = (ROOT / "dist" / target / filename).read_text(encoding="utf-8")
         assert text.startswith(
             PROFILE_HEADER +
             "# Last updated: "
@@ -74,7 +77,6 @@ def test_checked_in_outputs_are_valid_and_udp_fallback_is_fail_closed() -> None:
     main_text = "\n".join(
         path.read_text(encoding="utf-8") for path in main_configs
     )
-    assert all(word not in main_text for word in ("剩余", "到期", "官网", "客服"))
 
     stash_text = main_configs[0].read_text(encoding="utf-8")
     loon_text = main_configs[1].read_text(encoding="utf-8")
@@ -91,7 +93,10 @@ def test_checked_in_outputs_are_valid_and_udp_fallback_is_fail_closed() -> None:
     }
     for target, setting in udp_fallback.items():
         assert main_by_target[target].count(setting) == 1
-    assert "ip-mode = ipv4-only" in loon_text
+    assert "ip-mode = v4-only" in loon_text
+    assert "ipv6-vif = off" in loon_text
+    assert "sni-sniffing = true" in loon_text
+    assert "ip-mode = ipv4-only" not in loon_text
     assert "ipv6 = false" not in loon_text
     assert all(
         value not in main_by_target[target].lower()
@@ -102,10 +107,14 @@ def test_checked_in_outputs_are_valid_and_udp_fallback_is_fail_closed() -> None:
     assert "REJECT" not in main_by_target["egern"].upper()
     assert "REJECT" not in main_by_target["flclash"].upper()
     assert "REJECT" not in main_by_target["clash-verge-rev"].upper()
+    assert "REJECT" not in main_by_target["sing-box"].upper()
 
     stash = yaml.safe_load(stash_text)
     assert {provider["behavior"] for provider in stash["rule-providers"].values()} == {
         "domain", "ipcidr", "classical"
+    }
+    assert {provider["format"] for provider in stash["rule-providers"].values()} == {
+        "mrs", "text"
     }
     assert stash["proxy-providers"]["Subscription1"]["url"] == SUBSCRIPTION_PLACEHOLDER
     assert "Stash / Clash" in stash_text
@@ -221,14 +230,29 @@ def test_client_dns_and_multicast_capability_matrix() -> None:
     assert stash["dns"]["fake-ip-filter"] == list(STASH_REAL_IP_DOMAINS)
     for target in MIHOMO_TARGETS:
         mihomo = yaml.safe_load(text[target])
-        assert mihomo["dns"]["fake-ip-filter"] == list(REAL_IP_DOMAINS)
+        assert mihomo["dns"]["fake-ip-filter"] == list(MIHOMO_FAKE_IP_FILTER)
+        assert mihomo["dns"]["respect-rules"] is True
+        assert mihomo["dns"]["cache-algorithm"] == "arc"
         assert mihomo["dns"]["default-nameserver"] == [
             "223.5.5.5", "119.29.29.29"
+        ]
+        assert mihomo["dns"]["proxy-server-nameserver"] == [
+            "https://dns.alidns.com/dns-query",
+            "https://doh.pub/dns-query",
+        ]
+        assert mihomo["dns"]["direct-nameserver"] == [
+            "https://dns.alidns.com/dns-query",
+            "https://doh.pub/dns-query",
         ]
         assert mihomo["dns"]["nameserver"] == [
             "https://dns.alidns.com/dns-query",
             "https://doh.pub/dns-query",
         ]
+        assert mihomo["dns"]["fallback"] == [
+            "https://cloudflare-dns.com/dns-query",
+            "https://dns.google/dns-query",
+        ]
+        assert mihomo["sniffer"]["enable"] is True
     assert f"real-ip = {real_ip_csv}" in text["loon"]
     assert f"always-real-ip = {real_ip_csv}" in text["shadowrocket"]
     assert f"always-real-ip = {real_ip_csv}" in text["surge"]
@@ -242,12 +266,14 @@ def test_client_dns_and_multicast_capability_matrix() -> None:
     assert "hijack-dns" not in text["qx"]
     assert "*:53" not in "\n".join(text.values())
     assert "dns-server = system" in text["surge"]
-    # QX's [dns] server takes resolver addresses only; the system resolvers are
-    # the default and are disabled with no-system, so `server = system` is not a
-    # value it accepts.
+    assert "dns-server = system" in text["loon"]
     assert "\n[dns]\nno-ipv6\n" in text["qx"]
     assert "server = system" not in text["qx"]
     assert egern["dns"]["bootstrap"] == ["system"]
+    assert egern["dns"]["proxy_nameservers"] == ["223.5.5.5", "119.29.29.29"]
+    assert egern["dns"]["forward"] == [
+        {"domain_wildcard": {"match": "*", "value": "bootstrap"}}
+    ]
 
     all_profiles = "\n".join(text.values())
     assert "lancache.steamcontent.com" not in all_profiles

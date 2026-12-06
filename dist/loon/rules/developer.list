@@ -703,3 +703,4 @@ DOMAIN-SUFFIX,yogalayout.com
 DOMAIN-SUFFIX,youtrack.cloud
 DOMAIN-SUFFIX,ziglang.org
 DOMAIN-SUFFIX,zsh.org
+DOMAIN-WILDCARD,*.dkr.ecr.*.amazonaws.com

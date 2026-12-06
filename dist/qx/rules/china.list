@@ -8683,3 +8683,5 @@ host-suffix,zzdtec.com,direct
 host-suffix,zztfly.com,direct
 host-suffix,zzzcaculator.top,direct
 host-suffix,zzzmap.com,direct
+host-wildcard,*.awsdns-cn-??.cn,direct
+host-wildcard,*-mihayo.akamaized.net,direct

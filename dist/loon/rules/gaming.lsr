@@ -886,3 +886,6 @@ DOMAIN-SUFFIX,zenlesszonezero.com
 DOMAIN-SUFFIX,zynga.com
 DOMAIN-SUFFIX,zyngaplayersupport.com
 DOMAIN-SUFFIX,zyngapoker.com
+DOMAIN-WILDCARD,cdn?-epicgames-*.file.myqcloud.com
+DOMAIN-WILDCARD,epicgames-download?-*.file.myqcloud.com
+DOMAIN-WILDCARD,epicgames-download?.akamaized.net

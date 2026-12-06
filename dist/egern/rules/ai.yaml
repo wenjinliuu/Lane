@@ -58,6 +58,7 @@ domain_suffix_set:
 - arena.ai
 - artificialanalysis.ai
 - bard.google.com
+- bolt.new
 - cerebras.ai
 - chat.com
 - chatbotclaude.com
@@ -160,6 +161,7 @@ domain_suffix_set:
 - liveperson.net
 - llama.com
 - lmstudio.ai
+- lovable.dev
 - lovart.ai
 - lpsnmedia.net
 - magnific.com
@@ -213,6 +215,7 @@ domain_suffix_set:
 - sora.com
 - spicywriter.com
 - stitch.withgoogle.com
+- suno.com
 - syntx.ai
 - talkai.info
 - tapnow.ai
@@ -221,6 +224,7 @@ domain_suffix_set:
 - tripo3d.ai
 - turn.livekit.cloud
 - typesafe.ai
+- v0.dev
 - vibes.ai
 - windsurf.build
 - windsurf.com

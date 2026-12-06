@@ -8,13 +8,13 @@
 声明式配置是策略语义的权威来源：
 
 - `config/project.yaml`：仓库地址、测试地址和更新间隔
-- `config/policies.yaml`：服务组、地区组和筛选表达式
+- `config/policies.yaml`：服务组、地区组、筛选表达式与非节点排除正则（`exclude_pattern`）
 - `config/rulesets.yaml`：规则来源、策略和首匹配顺序
 - `config/sources.yaml`：上游数据、许可和校验角色
 - `config/icons.yaml`：自托管图标映射
-- `rules/custom/`：Lane 自行维护的最小补充规则
+- `rules/custom/`：Lane 自行维护的最小补充规则（含 `ai.list`、`brokerage-domain.list`、`brokerage-ip.list`、`crypto.list`、`lan.list`、`schwab.list` 等）
 
-`src/proxyrules/` 负责解析、编译、转换和校验；`dist/` 是生成产物，不是独立编辑源。
+`src/proxyrules/` 负责解析、编译、二进制转换（`.mrs` / `.srs`）与校验；`dist/` 是生成产物，不是独立编辑源。
 修改策略时必须同步生成器、验证器、测试、文档和全部受影响产物。
 
 ## 构建流程
@@ -23,18 +23,16 @@
 2. 合并声明的自定义规则和文本 / CIDR 数据源。
 3. 按“规则类型 + 规范值”删除同一逻辑规则集内的精确重复。
 4. 保留父后缀覆盖和跨规则集覆盖候选，只在 `dist/metadata.json` 中报告。
-5. 将同一逻辑规则转换为八个客户端的原生格式，并写入 `dist/<client>/rules/`。
-6. 生成八端主配置、元数据、转换报告和 CN-IP 校验报告。
-
-Google、Microsoft 等归属主要由 v2fly 上游分类决定。Lane 在 `config/rulesets.yaml` 中选择
-和组合分类、应用 `@cn` 等属性、增加最小补充项，再确定策略与优先顺序；不要凭品牌名称
-手工扩大生产规则。
+5. 生成共享 Mihomo/Stash 拆分载荷，并调用 `mihomo convert-ruleset` 编译 `dist/mihomo/rules/*-{domain,ipcidr}.mrs`。
+6. 生成 sing-box `version: 2` JSON 规则源，并调用 `sing-box rule-set compile` 编译 `dist/sing-box/rules/*.srs`。
+7. 将同一逻辑规则转换为九个客户端的原生格式并写入 `dist/<client>/rules/`（保留 Stash/FlClash/Clash Verge Rev 旧 `.list` 与 Loon `.list` 兼容路径）。
+8. 生成九端主配置、元数据（schema 4）、转换报告（schema 4）和 CN-IP 校验报告。
 
 ## 规则来源
 
 - 域名主源：`v2fly/domain-list-community`
 - Telegram IP：Telegram 官方 CIDR
-- 中国 IPv4/IPv6：`gaoyifan/china-operator-ip` 的 3-of-5 稳定窗口
+- 中国 IPv4/IPv6：`gaoyifan/china-operator-ip`（纯 BGP `china.txt` / `china6.txt`）的 3-of-5 稳定窗口
 - 中国 IPv4 独立对照：`misakaio/chnroutes2`，只验证，不并入规则
 - AppleCN：`felixonmars/dnsmasq-china-list` 的 Apple 数据与 v2fly `apple@cn`
 - 图标：仓库内自托管的 Qure 固定提交原文件
@@ -53,7 +51,7 @@ AppleCN 保留，因为其大陆 CDN 例外具有独立路由意义。
 5. 完整的 `geolocation-!cn` / General Proxy
 6. Telegram IP
 7. CN IP
-8. 客户端 `GEOIP,CN`（Loon 通过末位远程规则承载）
+8. 客户端 `GEOIP,CN`（Loon 与 Quantumult X 均通过末位远程 `cn-region` 规则承载；sing-box 由 `cn-ip.srs` 前置 `action: resolve` 承担）
 9. Final
 
 关键原因：
@@ -62,182 +60,100 @@ AppleCN 保留，因为其大陆 CDN 例外具有独立路由意义。
 - China 必须位于 General Proxy 之前，让已知中国域名优先直连。
 - General Proxy 必须位于 CN IP 之前，保护已知境外域名不被临时解析到的中国 IP 误判。
 - CN IP 不得加 `no-resolve`；否则域名请求会跳过 Lane 的 CN-IP 快照。
-- `GEOIP,CN` 保留为客户端数据库的最后一层故障保险。Loon 将它单独发布为末位远程
-  `cn-region.lsr`，因此逻辑顺序仍是 `CN IP → GEOIP,CN → Final`；其他客户端继续使用各自
-  的本地规则语法。
+- Loon 与 Quantumult X 的本地规则优先级均高于远程规则，因此 `GEOIP,CN` 必须放在末位远程规则 `cn-region` 中，本地规则段只保留 `FINAL,Final` / `final,Final`。
 
 ## 业务范围
 
+- AI：`v2fly` `category-ai-!cn` + `rules/custom/ai.list`（仅补充 `v2fly` 尚未覆盖的 `suno.com`、`v0.dev`、`lovable.dev`、`bolt.new`）。
 - Brokerage：Futu / Moomoo 使用上游、补充域名和 63 个 CIDR；Tiger 仅保留
   `skytigris.cn`；Longbridge 仅保留 `geotest.lbkrs.com`；Schwab 保留独立规则文件但
   路由到 Brokerage。
 - Crypto：仅 Binance、OKX、Bybit、Bitget。
-- Streaming：Netflix、Disney、HBO、Prime Video、Hulu、Spotify、Twitch、Apple TV+
-  和 Apple Music。
+- Streaming：Netflix、Disney、HBO/Max、Prime Video、Hulu、Spotify、Twitch、Apple TV+、Apple Music、Bahamut、DAZN、Niconico、Abema、TVer、Viu、myTV SUPER、SoundCloud、Tidal。
 - 不内置广告拦截、业务 Reject、脚本、重写或 MitM。
-
-新增券商品牌或扩大域名范围必须先取得目标操作“直连失败、指定代理恢复”的可复现实测，
-并优先使用精确域名。上游列表只能作为候选库存，不能自动证明某域名必须代理。
 
 ## 客户端约束
 
-### Stash
+### Stash（≥ 5.1）
 
-- `我的节点` 使用 `include-all` 汇总全部 provider。
-- `Proxy` 先列 `我的节点`，再列五个地区 Auto。
-- 域名、CIDR 和其他规则分别使用 `domain`、`ipcidr`、`classical` provider；规范规则文件
-  仍保留用于审计。
+- `我的节点` 使用 `include-all` + `exclude-filter` 汇总全部真实节点。
+- `Proxy` 先列 `我的节点`，再列五个地区 `smart` 自动组。
+- 地区自动组采用 Stash 5.1+ 原生 `type: smart`（不写无效的 `interval` / `tolerance` / `lazy`），并配 `exclude-filter`。
+- 主配置引用共享 `dist/mihomo/rules/` 的 `format: mrs`（`domain` / `ipcidr`）与 `format: text`（`classical`）；`dist/stash/rules/` 继续保留传统 `.list` 审计与兼容文件。
+- `dns.fake-ip-filter` 统一使用 `+.` 多级通配语义。
 
-### Loon
+### Loon（≥ 3.5 / Build 1008+）
 
-- `我的节点` 是无图标的 Remote Filter，`Proxy` 组合地区 Auto 与全部真实节点。
-- 使用 `ip-mode = ipv4-only`，不要恢复旧的 `ipv6 = false`。
-- 完整配置以 `Lane_loon.lcf` 为主入口，远程规则引用 `.lsr`；生成器必须同时发布内容
-  完全一致的 `Lane_loon.conf` 与 `.list` 兼容文件，避免旧配置中的固定 URL 失效。
-- `GEOIP,CN` 不得写入本地 `[Rule]`。它必须由 `cn-region.lsr`（及字节一致的 `.list`
-  兼容文件）承载，并在 `[Remote Rule]` 中紧跟 `cn-ip`、位于所有订阅规则的最底部；本地
-  `[Rule]` 只保留 `FINAL,Final`。这样既维持黄金分流顺序，也不会让本地规则抢在插件规则前。
+- `我的节点` 是无图标的 Remote Filter，使用官方支持的负向前瞻正则过滤机场信息节点。
+- 使用官方现行 `ip-mode = v4-only`、`ipv6-vif = off`、`dns-server = system`、`sni-sniffing = true`、`skip-proxy`、`interface-mode = auto`；不要恢复 `ipv6 = false` 或非标准的 `ip-mode = ipv4-only`。
+- 经人工核验的 11 条非 `proxy` 核心正则规则通过 `VERIFIED_WILDCARD_FALLBACKS` 转为 `DOMAIN-WILDCARD`；其余未核验正则继续省略。
+- 完整配置以 `Lane_loon.lcf` 为主入口，远程规则引用 `.lsr`，并同步发布字节一致的 `Lane_loon.conf` 与 `.list` 兼容文件。
+- `GEOIP,CN` 必须由末位远程 `cn-region.lsr` 承载；本地 `[Rule]` 只保留 `FINAL,Final`。
 
-### Surge
+### Surge（≥ 5 / 6）
 
-- 订阅先进入隐藏的 `SubscriptionN`，可见的 `我的节点` 再展开真实节点。
+- 订阅先进入隐藏的 `Subscription1`，可见的 `我的节点` 展开真实节点并通过无引号 `policy-regex-filter` 过滤信息条目。
 - `Proxy` 先列 `我的节点`，再列五个 `XX Auto Smart`。
-- `policy-regex-filter` 不加引号；`tun-excluded-routes` 只写 IPv4。
-- HTTP 捕获属于 App 状态；Lane 不通过配置控制或启用 MitM。
+- 启用 `exclude-simple-hostnames = true` 弥补 Surge 不支持单标签主机名正则的空白；`policy-regex-filter` 不加引号；`tun-excluded-routes` 只写 IPv4；不写 `[MITM]`。
 
 ### Quantumult X
 
-- QX 的 `proxy` 是内置保留策略名，共享 `Proxy` 组必须显示为 `代理选择`。
-- 不生成重复的 `我的节点`；`代理选择` 直接使用 `server-tag-regex=.+` 纳入全部节点，并
-  保留五个地区 Auto。
-- `[server_remote]` 保持为空，用户在 App 的节点资源页面添加订阅。
-- 保留官方顺序的完整模块骨架；未使用的重写、脚本、后端和 MitM 模块必须为空。
-- 使用原生 host / IP 语法，不写 Surge 风格的 `no-resolve`。
+- `代理选择` 替代保留名 `Proxy`，并通过负向前瞻 `server-tag-regex` 排除信息节点；不生成重复的 `我的节点`。
+- `[server_remote]` 保持为空，保留官方顺序的 12 个完整模块骨架，未使用的模块必须为空。
+- 经核验的 11 条非 `proxy` 正则转为原生 `host-wildcard`。
+- `geoip,cn,direct` 必须放在末位远程 `[filter_remote]` 的 `cn-region.list` 中（紧跟 `cn-ip.list`）；`[filter_local]` 只保留 `final,Final`，避免本地规则抢先截胡远程 `brokerage-ip` 与 `cn-ip`。
 
-### Egern
+### Egern（2026+）
 
-- 订阅只在 `我的节点.urls` 加载一次；地区组从该组 `flatten` 后筛选。
-- `Proxy` 先列 `我的节点`，再列五个地区 Auto，避免重复加载与策略环。
+- 订阅只在 `我的节点.urls` 加载一次，并配 `filter` 过滤信息节点；地区组从该组 `flatten` 后筛选。
+- 地区自动组升级为 Egern 原生 `smart` 类型（不写 `auto_test` 的 `interval` / `tolerance` / `timeout`）。
+- `dns` 使用当前官方 `domain_wildcard`（不再使用已弃用的 `wildcard`）与 `proxy_nameservers`。
 
 ### Shadowrocket
 
-- 不生成 `我的节点` 或 `Proxy` 基础组；服务组使用 App 内置 `PROXY`。
-- 不写策略组图标参数。
+- 不生成 `我的节点` 或 `Proxy` 基础组；服务组使用 App 内置 `PROXY`，不输出策略组图标。
+- 地区 `url-test` 与 `select` 组通过负向前瞻 `policy-regex-filter` 排除信息节点。
 
-### FlClash（Android）
+### FlClash（Android）与 Clash Verge Rev（Windows / macOS / Linux）
 
-- 输出原生 Mihomo YAML，不复用或改名 Stash 产物。
-- `Subscription1` 是用户在本地填写的 HTTP `proxy-provider`；订阅地址、Token 和节点不得
-  进入仓库。`我的节点` 与地区组使用 `include-all-providers` 自动纳入全部代理集。
-- `Proxy` 先列 `我的节点`，再列五个地区 Auto；服务组和地区筛选保持共享策略语义。
-- 每个逻辑规则集生成一个 `classical` + `text` 远程 `rule-provider`，Domain/IP 保持在同一
-  文件内；只有 Stash 为专用 behavior 拆分载荷。
-- `no-resolve` 写在主配置的 `RULE-SET` 引用上；LAN 等声明了该语义的规则集保留，CN IP
-  不得添加。末尾保持 `CN IP → GEOIP,CN → MATCH,Final`。
-- 完整 YAML 只作为本地模板。FlClash 尚不能保证远程刷新整份配置时保留用户自行填写的
-  `proxy-providers`，因此 README 不得将其宣传为无损托管配置。
+- 输出原生 Mihomo YAML，Clash Verge Rev 三桌面系统共用同一份 YAML。
+- 主配置使用共享 `dist/mihomo/rules/` 的 `format: mrs`（`domain` / `ipcidr`）与 `format: text`（`classical`），同时在各自 `rules/` 目录保留传统 `.list` 兼容文件。
+- `我的节点` 与地区组使用 `include-all-providers` + 纯正向 RE2 `filter` + 原生 `exclude-filter`。
+- 启用防污染 DNS（`respect-rules: true`、`cache-algorithm: arc`、`proxy-server-nameserver`、`direct-nameserver`、`nameserver`、`fallback`、`fallback-filter`、`+.` `fake-ip-filter`）、`sniffer`（HTTP/TLS/QUIC）与 `geo-auto-update`。
+- 兼容依据：`concord-net/FlClash`、`clash-verge-rev/clash-verge-rev` 与 `wiki.metacubex.one`，CI 使用真实 `mihomo -t` 干跑校验。
 
-兼容性依据以 [FlClash 官方仓库](https://github.com/chen08209/FlClash) 当前使用的 Mihomo
-内核为准，并对照 Mihomo 官方的
-[`proxy-providers`](https://wiki.metacubex.one/config/proxy-providers/)、
-[`proxy-groups`](https://wiki.metacubex.one/config/proxy-groups/) 和
-[`rule-providers`](https://wiki.metacubex.one/config/rule-providers/) 语法维护。社区模板仅用于
-交叉比较常见写法，不作为 Lane 的语法权威或运行时依赖。
+### sing-box（≥ 1.12 / 1.14）
 
-### Clash Verge Rev（Windows / macOS / Linux）
+- 在 `dist/sing-box/rules/` 发布 `version: 2` 无头 JSON 规则源与 `sing-box rule-set compile` 编译的 `.srs` 二进制文件。
+- `dist/sing-box/Lane_sing_box.json` 提供通过真实 `sing-box check` 零警告校验的参考配置：不输出已弃用的 `independent_cache`，仅在 `cn-ip` 之前执行 `{"action": "resolve", "strategy": "ipv4_only"}`，确保前置 IP 规则默认 `no-resolve`。
 
-- Windows、macOS、Linux 版本均内置 Mihomo，使用同一套 YAML 配置结构；Lane 只发布一份
-  `Lane_clash_verge_rev.yaml`，不得按操作系统复制三个入口或三个订阅占位。
-- 与 FlClash 共用 Mihomo 渲染语义：私人节点通过本地可编辑的 HTTP `proxy-provider` 加载，
-  Lane 规则通过远程 `classical` `rule-providers` 独立更新。
-- `我的节点` 与地区组使用 `include-all-providers`；`Proxy` 保持“我的节点在前、五个地区
-  Auto 在后”，完整保留共享服务组与黄金规则顺序。
-- 主配置作为本地文件导入。三个系统的安装包、系统代理和 TUN 权限处理不同，但这些差异
-  不改变 Lane 配置语法，不构成拆分配置的理由。
-- 兼容性依据以 [Clash Verge Rev 官方仓库](https://github.com/clash-verge-rev/clash-verge-rev)、
-  [官方订阅与本地配置说明](https://www.clashverge.dev/guide/profile.html) 和
-  [官方多订阅配置示例](https://www.clashverge.dev/guide/config.html) 为准。其官方仓库明确
-  支持 Windows、macOS、Linux 并内置 Mihomo；社区模板只用于交叉比较。
+## 节点过滤与图标
 
-## 节点与图标
+- 地区只保留 US、JP、HK、TW、SG，规则正向项保持国旗、中文全称、英文全称与带边界代码（新加坡含 `狮`/`獅`）。
+- 信息节点过滤统一声明在 `config/policies.yaml` 的 `exclude_pattern`（不含逗号，确保 Surge 无引号语法安全）：Mihomo / Stash 使用原生 `exclude-filter`（Go RE2 安全）；Loon / Surge / Egern / QX / Shadowrocket 使用负向前瞻 `(?!...)`。
+- 策略图标统一自托管于 `assets/icons/third-party/qure/`（固定 Qure 提交原文件，不纳入 MIT 许可）。
 
-地区只保留 US、JP、HK、TW、SG。筛选采用国旗、完整中文名、英文全称和带边界的地区代码；
-新加坡额外接受 `狮` / `獅`。不要随意加入容易误匹配的单字。
+## CN-IP 无人值守更新与告警
 
-策略图标必须先复制到 `assets/icons/third-party/qure/`，再由 `config/icons.yaml` 指向 Lane
-自己的 Raw URL。不要让运行时直接依赖第三方图标 URL，也不要重新引入自绘或二次加工图标。
-`我的节点` 当前使用 `Rocket.png`；QX 和 Loon 不显示该图标，Shadowrocket 不输出图标。
-
-## CN-IP 无人值守更新
-
-### 正常共识与自动恢复
-
-- 从 gaoyifan 的 `ip-lists` 分支读取最近 32 个提交；每个不同 UTC 日期只取最后一次涉及
-  `china.txt` / `china6.txt` 的提交。同一天重跑或多次提交不会增加观察日数。
-- IPv4、IPv6 单独解析、单独选择有效日期，最近 5 个有效日期取至少 3 次出现的地址空间。
-- `breaker_percent: 1` 是延长观察的触发阈值，不是构建失败条件。比较方式仍是相对已发布
-  地址空间的对称差，避免 CIDR 拆分、聚合被误判成变化。
-- 对某地址族，五日共识与已发布版变化不超过 1%：正常发布。超过 1%：取最近 7 个有效日期，
-  每天都出现的新增地址可加入，每天都缺失的旧地址可移除。其他地址保留上一版状态。
-  同一批变化中已稳定的部分先发布，其余继续观察；不要求候选文件 SHA 完全相同。
-- 发布后下一次自动使用新产物作为基准；不设置人工放行状态、不需要额外 Secrets。
-  重建观察只依赖上游 Git 历史，正式基准只依赖已提交 `dist/`，不依赖临时 Actions 缓存。
-
-### 异常隔离与重试
-
-下载失败、无足够有效历史、格式错误、空文件、默认路由、错误地址族、未来日期、明显截断
-都不能作为有效观察。明显截断目前定义为某份快照的覆盖地址数小于该地址族已发布版的
-50%（`minimum_coverage_ratio: 0.5`）。最新快照无效，或者最新有效日期距本次检查超过
-3 天（`maximum_snapshot_age_days: 3`）时，整个受影响地址族保留已发布版，后续运行自动重试。
-历史中的无效日期会跳过并向前寻找有效日期；它们不能充当第七个确认日。
-
-只保留异常地址族，另一个地址族、域名、Telegram 等规则仍正常构建、验证和发布。
-只有缺少可信的已发布基准且无法产生有效初始数据时，CN-IP 才使构建失败；代码错误、
-配置错误和其他来源错误也仍按真实失败处理，不能用 `continue-on-error` 隐藏。
-
-独立 IPv4 对照在准备 CN-IP 前获取，并对候选新增、移除地址报告支持数量。
-对照下载失败时报告 `unavailable`，不阻塞正式规则更新。Git 单次操作最多等待 120 秒。
-对照只作诊断、不作为永久阻塞条件，也不混入正式规则；它与主源都属于 BGP 派生数据，
-不代表客观网络归属的绝对证明。IPv6 没有该独立对照，仍执行同样的七日确认和完整性检查。
-
-### 报告、缓存与工作流
-
-`dist/cn-ip-window.json` schema 2 记录每个地址族的观察日期、无效日期、候选变化比例、
-已发布增删数量、待观察增删数量、输出摘要及基准摘要；状态如下：
-
-| 状态 | 含义 |
-| --- | --- |
-| `normal` | 五日共识变化在阈值内，正常发布 |
-| `confirmed` | 大幅变化已获得七日确认，自动发布 |
-| `observing` | 仍有未确认变化，已稳定部分可以先发布 |
-| `retained` | 最新数据或历史不可用，保留该地址族旧版 |
-
-只要有 `observing` / `retained`，整体报告为 `partial`，Actions 摘要显示逐地址族状态，
-工作流仍正常成功并提交其他更新；完整更新为 `updated`。报告和日志始终作为 artifact 保留。
-`dist/metadata.json` 的 `revision` 是本次观察的最新上游提交；混合/保留输出的来源须结合
-逐地址族基准摘要、基准 revision 和观察日期判断，不能把它误当作整份输出直接来源。
-
-历史缓存只在生成物通过全部校验后原子写入。离线模式使用已验证缓存，不把重复运行计为
-新观察，也不自动宣称联网刷新成功。旧的硬熔断与 `--accept-cn-ip-sha256` 接口已移除。
+- 主源为 `gaoyifan/china-operator-ip` `ip-lists` 分支的纯 BGP `china.txt` / `china6.txt`（2026-12-06 已随上游 PR #68 完成纯 BGP 双栈基线迁移）。
+- 常规 3-of-5 共识，超过 `breaker_percent: 1` 触发 7 日逐地址自动确认；单日截断下限仍为 `minimum_coverage_ratio: 0.5`，超时上限 `maximum_snapshot_age_days: 3`。
+- `.github/workflows/update.yml` 内置健康守望：任一地址族连续 `retained` ≥ 3 个无效快照、过期或出现 ≥ 10% 大幅口径变动时，自动创建/更新 `[CN-IP Alert]` GitHub Issue，并在恢复 `updated` 后自动关闭。
+- 仅在经人工核验确认上游发生永久口径变更时，才可由维护者显式执行 `lane build --refresh --reset-cn-ip-baseline` 重建基线，严禁在无人值守定时任务中使用该参数。
 
 ## 验证命令
 
-需要 Python 3.11+ 与 Git：
+需要 Python 3.11+、Git、`mihomo` 与 `sing-box` 二进制：
 
 ```bash
 python -m pip install -e '.[dev]'
 lane build --refresh
 python -m pytest
 lane check
+sing-box check -c dist/sing-box/Lane_sing_box.json
 ```
 
-离线缓存完整时可使用 `lane build --offline`；正常无人值守运行使用 `lane build --refresh`。
-观察与保留旧版均自动处理，无需人工接受命令。
-
-提交前必须确保生成物与源一致、`lane check` 通过、全部测试通过，并检查 `git diff --check`。
+提交前必须确保全部生成物（含 `.mrs` / `.srs`）与源一致、`pytest`（含真实内核校验）与 `lane check` 全绿，并检查 `git diff --check`。
 
 ## 历史记录
 
-`docs/DECISIONS-*.md`、`docs/BROKERAGE-UPSTREAM-AUDIT-2026-08-31.md` 和
-`docs/SURGE-MITM-HANDOFF-2026-09-01.md` 保存当时的证据与排查过程。它们是历史记录，
-可能早于当前实现；发生冲突时以当前 `config/`、生成器、测试和本文为准。
+`docs/AUDIT-UPGRADE-2026-12-06.md`、`docs/CN-IP-RECOVERY-2026-10-20.md`、`docs/DECISIONS-*.md`、`docs/BROKERAGE-UPSTREAM-AUDIT-2026-08-31.md` 和 `docs/SURGE-MITM-HANDOFF-2026-09-01.md` 保存历次审计与演进依据；如发生冲突，以当前 `config/`、生成器、测试和本文为准。

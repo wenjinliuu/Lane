@@ -23,7 +23,7 @@ def _profile(target):
     return (ROOT / "dist" / target / CONFIG_FILENAMES[target]).read_text(encoding="utf-8")
 
 
-@pytest.mark.parametrize("target", CONFIG_FILENAMES)
+@pytest.mark.parametrize("target", [t for t in CONFIG_FILENAMES if t != "sing-box"])
 def test_plain_placeholder_and_service_guidance_at_top(target):
     text = _profile(target)
     heading = text.split("\n\n", 1)[0]
@@ -118,9 +118,9 @@ def test_mihomo_provider_url_is_local_and_rules_remain_remote(target):
         assert groups[name]["include-all-providers"] is True
     assert all(
         value["type"] == "http"
-        and value["behavior"] == "classical"
-        and value["format"] == "text"
-        and f"/dist/{target}/rules/" in value["url"]
+        and value["behavior"] in {"domain", "ipcidr", "classical"}
+        and value["format"] == ("mrs" if value["behavior"] in {"domain", "ipcidr"} else "text")
+        and "/dist/mihomo/rules/" in value["url"]
         for value in parsed["rule-providers"].values()
     )
 
@@ -172,10 +172,12 @@ def test_surge_hidden_subscriptions_are_expanded_through_node_group():
         assert parsed[f"Subscription{index}"] == (
             f"select,policy-path={url},update-interval={NODE_INTERVAL},hidden=true"
         )
-    assert parsed[NODE_GROUP_NAME] == (
+    assert parsed[NODE_GROUP_NAME].startswith(
         'select,include-other-group="Subscription1,Subscription2,Subscription3",'
-        'include-all-proxies=true,icon-url='
-        'https://raw.githubusercontent.com/wenjinliuu/Lane/main/assets/icons/third-party/qure/Rocket.png'
+        'include-all-proxies=true,policy-regex-filter='
+    )
+    assert parsed[NODE_GROUP_NAME].endswith(
+        ',icon-url=https://raw.githubusercontent.com/wenjinliuu/Lane/main/assets/icons/third-party/qure/Rocket.png'
     )
     assert "policy-path=" not in parsed[NODE_GROUP_NAME]
     policies = load_project_config(ROOT)["policies"]

@@ -81,6 +81,70 @@ cases:
       ruleset: ai
       policy: AI
 
+  - id: ai-custom-suno
+    input:
+      type: domain
+      value: suno.com
+    expected:
+      ruleset: ai
+      policy: AI
+
+  - id: ai-custom-v0
+    input:
+      type: domain
+      value: v0.dev
+    expected:
+      ruleset: ai
+      policy: AI
+
+  - id: ai-custom-lovable
+    input:
+      type: domain
+      value: lovable.dev
+    expected:
+      ruleset: ai
+      policy: AI
+
+  - id: ai-custom-bolt
+    input:
+      type: domain
+      value: bolt.new
+    expected:
+      ruleset: ai
+      policy: AI
+
+  - id: streaming-bahamut
+    input:
+      type: domain
+      value: ani.gamer.com.tw
+    expected:
+      ruleset: streaming
+      policy: Streaming
+
+  - id: streaming-niconico
+    input:
+      type: domain
+      value: www.nicovideo.jp
+    expected:
+      ruleset: streaming
+      policy: Streaming
+
+  - id: streaming-abema
+    input:
+      type: domain
+      value: abema.tv
+    expected:
+      ruleset: streaming
+      policy: Streaming
+
+  - id: streaming-dazn
+    input:
+      type: domain
+      value: www.dazn.com
+    expected:
+      ruleset: streaming
+      policy: Streaming
+
   - id: youtube-before-google
     input:
       type: domain

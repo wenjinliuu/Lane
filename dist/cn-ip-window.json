@@ -1,6 +1,6 @@
 {
   "schema": 2,
-  "status": "partial",
+  "status": "updated",
   "source": {
     "id": "cn_ip_primary",
     "repository": "https://github.com/gaoyifan/china-operator-ip.git",
@@ -23,22 +23,22 @@
     "minimum_coverage_ratio": 0.5,
     "families": {
       "ipv4": {
-        "status": "observing",
-        "threshold_exceeded": true,
+        "status": "normal",
+        "threshold_exceeded": false,
         "reference_check": {
           "available": true,
           "role": "advisory-only",
-          "candidate_added_addresses": "2304",
-          "added_addresses_supported": "2304",
-          "candidate_removed_addresses": "59087872",
-          "removed_addresses_supported": "59087872"
+          "candidate_added_addresses": "285230845",
+          "added_addresses_supported": "281818621",
+          "candidate_removed_addresses": "0",
+          "removed_addresses_supported": "0"
         },
-        "candidate_changed_percent": 17.161591422596516,
+        "candidate_changed_percent": null,
         "candidate_sha256": "58e75dcc0769bc89b27b4f5914e2015e29cffc90c1c142f0747d5fd367ec4bae",
         "published_added_addresses": "0",
         "published_removed_addresses": "0",
-        "pending_added_addresses": "2304",
-        "pending_removed_addresses": "59087872",
+        "pending_added_addresses": "0",
+        "pending_removed_addresses": "0",
         "observation_dates": [
           "2026-12-05",
           "2026-12-04",
@@ -49,44 +49,36 @@
           "2026-11-27"
         ],
         "invalid_snapshots": [],
-        "baseline_sha256": "ff52bb2a82ca439a035581066beed26382c5100de015a9175faac86bc1741c97",
-        "baseline_revision": "8edc5ebca9343574bcd754c3ada2ee0ecfd72f0b",
-        "output_sha256": "ff52bb2a82ca439a035581066beed26382c5100de015a9175faac86bc1741c97"
+        "baseline_sha256": null,
+        "baseline_revision": null,
+        "output_sha256": "58e75dcc0769bc89b27b4f5914e2015e29cffc90c1c142f0747d5fd367ec4bae"
       },
       "ipv6": {
-        "status": "retained",
-        "reason": "Latest snapshot is invalid: coverage below completeness floor",
+        "status": "normal",
         "threshold_exceeded": false,
+        "reference_check": {
+          "available": false,
+          "role": "advisory-only"
+        },
+        "candidate_changed_percent": null,
+        "candidate_sha256": "6e1d34e9389017bde6f85b350eb1beb25091bf7cc2c4fcbeb285332847fb1495",
+        "published_added_addresses": "0",
+        "published_removed_addresses": "0",
+        "pending_added_addresses": "0",
+        "pending_removed_addresses": "0",
         "observation_dates": [
+          "2026-12-05",
+          "2026-12-04",
+          "2026-12-03",
+          "2026-12-01",
           "2026-11-29",
           "2026-11-28",
-          "2026-11-27",
-          "2026-11-26",
-          "2026-11-25",
-          "2026-11-24",
-          "2026-11-23"
+          "2026-11-27"
         ],
-        "invalid_snapshots": [
-          {
-            "date": "2026-12-05",
-            "reason": "coverage below completeness floor"
-          },
-          {
-            "date": "2026-12-04",
-            "reason": "coverage below completeness floor"
-          },
-          {
-            "date": "2026-12-03",
-            "reason": "coverage below completeness floor"
-          },
-          {
-            "date": "2026-12-01",
-            "reason": "coverage below completeness floor"
-          }
-        ],
-        "baseline_sha256": "b243d624a529885a1939431df7ed47d284d3bbfe7c93a25234bcddc0880b85fe",
-        "baseline_revision": "8edc5ebca9343574bcd754c3ada2ee0ecfd72f0b",
-        "output_sha256": "b243d624a529885a1939431df7ed47d284d3bbfe7c93a25234bcddc0880b85fe"
+        "invalid_snapshots": [],
+        "baseline_sha256": null,
+        "baseline_revision": null,
+        "output_sha256": "6e1d34e9389017bde6f85b350eb1beb25091bf7cc2c4fcbeb285332847fb1495"
       }
     }
   },
@@ -94,7 +86,7 @@
     {
       "date": "2026-12-05",
       "revision": "6814ee872bf9a2ef2a84ce4065595e5a60d65dcf",
-      "committed_at": "2026-12-05T11:18:11Z",
+      "committed_at": "2026-12-05T11:18:11+00:00",
       "files": {
         "ipv4": {
           "path": "china.txt",
@@ -104,14 +96,16 @@
         },
         "ipv6": {
           "path": "china6.txt",
-          "error": "coverage below completeness floor"
+          "sha256": "db99562e5f3c0409466c19490b2e3276811d0082c66465906a60710c7bd7840a",
+          "rules": 1287,
+          "addresses": "2029523967950081836430628124360704"
         }
       }
     },
     {
       "date": "2026-12-04",
       "revision": "8edc5ebca9343574bcd754c3ada2ee0ecfd72f0b",
-      "committed_at": "2026-12-04T03:41:24Z",
+      "committed_at": "2026-12-04T03:41:24+00:00",
       "files": {
         "ipv4": {
           "path": "china.txt",
@@ -121,14 +115,16 @@
         },
         "ipv6": {
           "path": "china6.txt",
-          "error": "coverage below completeness floor"
+          "sha256": "326f017982c4c751eb7ee9463256beff14885b01c098de0343e32713b2439561",
+          "rules": 1284,
+          "addresses": "2029444719235828638644338610405376"
         }
       }
     },
     {
       "date": "2026-12-03",
       "revision": "b67c53bcbd7baf5677aadebe917501afa22e0ff1",
-      "committed_at": "2026-12-03T01:11:58Z",
+      "committed_at": "2026-12-03T01:11:58+00:00",
       "files": {
         "ipv4": {
           "path": "china.txt",
@@ -138,14 +134,16 @@
         },
         "ipv6": {
           "path": "china6.txt",
-          "error": "coverage below completeness floor"
+          "sha256": "814506292231b8152a3c7b54fc115114e75e98d4ac3601ceccaa0291018f870a",
+          "rules": 1286,
+          "addresses": "2029523966741156016815998949654528"
         }
       }
     },
     {
       "date": "2026-12-01",
       "revision": "63510e44d2f60f35202783282a9d643c92ad99b6",
-      "committed_at": "2026-12-01T20:01:57Z",
+      "committed_at": "2026-12-01T20:01:57+00:00",
       "files": {
         "ipv4": {
           "path": "china.txt",
@@ -155,14 +153,16 @@
         },
         "ipv6": {
           "path": "china6.txt",
-          "error": "coverage below completeness floor"
+          "sha256": "96d11b146f9edc7cc6cf51e9665d10f0fa471641d1f58fe5f0cb560e72bac3c7",
+          "rules": 1269,
+          "addresses": "2029523309085510146457727909494784"
         }
       }
     },
     {
       "date": "2026-11-29",
       "revision": "af583ecc626d2e5c3e763247677320314e8717ff",
-      "committed_at": "2026-11-29T11:06:21Z",
+      "committed_at": "2026-11-29T11:06:21+00:00",
       "files": {
         "ipv4": {
           "path": "china.txt",
@@ -181,7 +181,7 @@
     {
       "date": "2026-11-28",
       "revision": "694f2ff3c1517a7e4bfe8f265752afd43f815e54",
-      "committed_at": "2026-11-28T11:01:21Z",
+      "committed_at": "2026-11-28T11:01:21+00:00",
       "files": {
         "ipv4": {
           "path": "china.txt",
@@ -200,7 +200,7 @@
     {
       "date": "2026-11-27",
       "revision": "15d8e5e564149dd77e79b24a3d7b9ff596d94183",
-      "committed_at": "2026-11-27T11:31:12Z",
+      "committed_at": "2026-11-27T11:31:12+00:00",
       "files": {
         "ipv4": {
           "path": "china.txt",
@@ -215,94 +215,18 @@
           "addresses": "5431093735543761583502346543955968"
         }
       }
-    },
-    {
-      "date": "2026-11-26",
-      "revision": "31f093f8325fefd9d7c6dbe68ac80008b2059d03",
-      "committed_at": "2026-11-26T11:35:49Z",
-      "files": {
-        "ipv4": {
-          "path": "china.txt",
-          "sha256": "6b78c3ed16a4b05a66a0e367ab864f43b49e3f31924076f283968874ae0d8ee2",
-          "rules": 6235,
-          "addresses": "344316669"
-        },
-        "ipv6": {
-          "path": "china6.txt",
-          "sha256": "8baea795aea54ddb2dfefd4e17bcd5e067e90bb284647fb5ae3921c17ec5714c",
-          "rules": 3450,
-          "addresses": "5431093736752687403116975718662144"
-        }
-      }
-    },
-    {
-      "date": "2026-11-25",
-      "revision": "276fe1d02b102313f5feea81861cd86e4523f04c",
-      "committed_at": "2026-11-25T11:49:44Z",
-      "files": {
-        "ipv4": {
-          "path": "china.txt",
-          "sha256": "ef27cf9fdbb8549383df3f36272e2a56a758eed0baaad8805db8a48500579b01",
-          "rules": 6242,
-          "addresses": "344317949"
-        },
-        "ipv6": {
-          "path": "china6.txt",
-          "sha256": "3c4e2054876f3fc5032f3921c54fe0a9b6745ed71a43e24e39430819bef3b617",
-          "rules": 3493,
-          "addresses": "5432519286363141318849609970221056"
-        }
-      }
-    },
-    {
-      "date": "2026-11-24",
-      "revision": "9401dabc1837c0609857cb1662c3d5e457fe73a6",
-      "committed_at": "2026-11-24T13:02:54Z",
-      "files": {
-        "ipv4": {
-          "path": "china.txt",
-          "sha256": "eb09e8a34c4a876d42e2751ac3234ad81db5a851c721fe9c0986aeeba7f36f13",
-          "rules": 6241,
-          "addresses": "344318205"
-        },
-        "ipv6": {
-          "path": "china6.txt",
-          "sha256": "ebee90ceb0a235fc17636fb755d57e5484bf3aacbbe8ea04bf51b54bce26ef1c",
-          "rules": 3447,
-          "addresses": "5431093740379464861960863242780672"
-        }
-      }
-    },
-    {
-      "date": "2026-11-23",
-      "revision": "a1214434b6211eca49508ef42989daaa83fa5436",
-      "committed_at": "2026-11-23T11:23:11Z",
-      "files": {
-        "ipv4": {
-          "path": "china.txt",
-          "sha256": "ef42a4662e0f738d64e0084372ae9b0859a48aa982ec24d11a9453eb294d19d4",
-          "rules": 6257,
-          "addresses": "344343293"
-        },
-        "ipv6": {
-          "path": "china6.txt",
-          "sha256": "91ed804ca2c83af4d662c8304e803b06bb153a123292d26d9e0333f32dbd11d0",
-          "rules": 3446,
-          "addresses": "5431014512216950597623269698830336"
-        }
-      }
     }
   ],
   "output": {
-    "sha256": "8c9badfd71870a8da5c7b7830e42c8c307098c9256518dfba8547b0b3926d43b",
+    "sha256": "0aaaa7e8fd9b7e42a35d53ed6e0ba5536c749fad8ca40ac67c8926bdc9ad8665",
     "coverage": {
       "ipv4": {
-        "rule_count": 6226,
-        "addresses": "344316413"
+        "rule_count": 4133,
+        "addresses": "285230845"
       },
       "ipv6": {
-        "rule_count": 3449,
-        "addresses": "5431093735543761583502346543955968"
+        "rule_count": 1286,
+        "addresses": "2029523966741156016815998949654528"
       }
     }
   }

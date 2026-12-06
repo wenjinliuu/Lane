@@ -14,5 +14,3 @@ benchmark:
 updates:
   node_interval: 86400
   rule_interval: 86400
-  schedule: "0 4 * * *"
-  timezone_note: "12:00 Asia/Shanghai"

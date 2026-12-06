@@ -11,6 +11,7 @@
 Loon 推荐下载 `.lcf` 完整配置，配置内优先引用 `.lsr` 规则。原有 `.conf` 完整配置和
 `.list` 规则地址仍会同步发布且内容一致，旧用户无需为了后缀变化重新导入。
 
+- Stash（5.1+）使用原生 `smart` 地区组与共享二进制 `.mrs` 规则集；原有 `dist/stash/rules/*.list` 地址继续保留更新，旧配置不会失效。
 - Loon 重新导入时，应选择保留已有节点或订阅。
 - Surge 托管配置需要先创建普通本地副本，再填写 `policy-path`。
 - Quantumult X 的 `[server_remote]` 故意保持为空，订阅从 App 的节点资源页面添加。
@@ -19,6 +20,19 @@ Loon 推荐下载 `.lcf` 完整配置，配置内优先引用 `.lsr` 规则。�
   `proxy-providers → Subscription1 → url` 的占位文字，再导入为本地配置。
 - Clash Verge Rev 在 Windows、macOS、Linux 上共用同一份 YAML。下载后替换
   `proxy-providers → Subscription1 → url`，再通过本地配置导入；不要按系统复制三份配置。
+- sing-box 提供全套预编译 `.srs` 二进制规则集与 `Lane_sing_box.json` 参考配置；由于 sing-box 原生不拉取机场订阅，请在 `outbounds` 中替换占位节点 `请替换为你的节点`，或在 SFI / SFM / SFA / Karing / Sub-Store 中直接引用 `dist/sing-box/rules/*.srs`。
+
+## 国内访问加速（镜像替换）
+
+默认配置指向 `https://raw.githubusercontent.com/wenjinliuu/Lane/main`。如果在中国大陆直连更新规则或图标超时，可在保存本地配置后，将远程链接前缀批量替换为 jsDelivr 镜像：
+
+```text
+原始前缀：https://raw.githubusercontent.com/wenjinliuu/Lane/main
+加速镜像：https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@main
+备用镜像：https://cdn.jsdelivr.net/gh/wenjinliuu/Lane@main
+```
+
+自托管维护者也可在构建时直接指定镜像前缀：`lane build --offline --raw-base https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@main`。
 
 ## 添加多份订阅
 
@@ -40,9 +54,9 @@ Clash Verge Rev 的 `我的节点` 与地区组会通过 `include-all-providers`
 
 ## 策略组怎么选
 
-- `我的节点`：查看并手动选择全部真实节点；QX 和 Shadowrocket 不显示此组。
+- `我的节点`：查看并手动选择全部真实节点（已自动过滤“剩余流量”“到期时间”“官网”等非节点公告条目）；QX 和 Shadowrocket 不显示此组。
 - `Proxy`：默认代理入口，可选择全部节点或地区自动组；QX 中显示为 `代理选择`。
-- `XX Auto`：自动选择该地区延迟较低的节点；Surge 对应名称为 `XX Auto Smart`。
+- `XX Auto`：自动选择该地区表现最佳的节点；Surge（`XX Auto Smart`）、Stash（5.1+）与 Egern 均采用原生 `smart` 智能选路，其余客户端使用 `url-test` / 测速组。
 - `XX Manual`：手动选择该地区节点。
 - 服务组：默认跟随基础代理入口，也可单独选择 `DIRECT`、地区 Auto 或 Manual。
 
@@ -54,7 +68,7 @@ Binance、OKX、Bybit 和 Bitget；网络能够正常访问时，可以手动选
 | 内容 | 更新方式 | 是否需要更换主配置 |
 | --- | --- | --- |
 | 节点列表 | 客户端更新服务提供商订阅 | 否 |
-| 域名与 IP 规则 | 客户端更新 Lane 远程规则 | 否 |
+| 域名与 IP 规则（`.mrs` / `.srs` / `.lsr` / `.list` / `.yaml`） | 客户端更新 Lane 远程规则 | 否 |
 | 策略组、DNS、引用顺序和兼容性修复 | 下载新版完整配置 | 是 |
 
 升级完整配置前请备份节点订阅和个人修改。升级后重新填入订阅地址；不要把含私人链接的
@@ -62,20 +76,28 @@ Binance、OKX、Bybit 和 Bitget；网络能够正常访问时，可以手动选
 
 ## 常见问题
 
-### 地区组为空
+### 地区组为空或看不到部分节点
 
 先确认订阅内确实有对应地区节点，并检查节点名称是否包含地区国旗、中文全称、英文全称
-或 US / JP / HK / TW / SG 代码。新加坡还接受 `狮` / `獅`。
+或 US / JP / HK / TW / SG 代码（新加坡还接受 `狮` / `獅`）。此外，名称中包含“官网”“流量”“到期”“剩余”“套餐”“重置”“过期”“群组”“邀请”等机场公告词的条目会被自动过滤，避免污染测速与节点列表。
 
-### QX 为什么叫“代理选择”
+### 外区 Apple ID 的 Apple Music 为什么默认走直连？
 
-Quantumult X 将 `proxy` 用作内置策略名。自定义组若再命名为 `Proxy` 会产生冲突，因此
-Lane 在 QX 中使用 `代理选择`，功能与其他客户端的 `Proxy` 对应。
+Lane 的 `AppleCN` 位于 `Streaming` 之前，确保中国大陆账号的 App Store、iCloud 与 Apple Music 走大陆高速 CDN。如果你使用美区/日区 Apple ID 并希望 Apple Music 走代理，可在本地主配置或自定义规则（`rules/custom/proxy.list`）的 `AppleCN` 之前添加 `DOMAIN-SUFFIX,music.apple.com,Streaming`。
 
-### QX 为什么没有“我的节点”
+### 如何安全开启 IPv6 双栈？
 
-`代理选择` 已通过 `server-tag-regex=.+` 直接纳入全部真实节点，并同时保留五个地区 Auto，
-再建立一个 `我的节点` 只会形成重复入口。
+Lane 默认生成 IPv4-only 配置以规避国内部分网络与代理节点的 IPv6 兼容问题，但远端 `cn-ip`、`lan`、`telegram-ip` 规则始终保持纯 BGP IPv4+IPv6 双栈同步更新。如需开启双栈，可在本地配置中按客户端调整：
+
+- Loon：`ip-mode = prefer-v4`、`ipv6-vif = auto`
+- Stash / FlClash / Clash Verge Rev：`ipv6: true`（Mihomo 另设 `dns.ipv6: true`）
+- Surge / Shadowrocket / Egern：`ipv6 = true`（Egern 为 `ipv6: true`）
+- Quantumult X：删除 `[dns]` 下的 `no-ipv6`
+- sing-box：将 `strategy` 改为 `prefer_ipv4`
+
+### QX 为什么叫“代理选择” / 为什么没有“我的节点”
+
+Quantumult X 将 `proxy` 用作内置策略名，因此 Lane 将基础代理组命名为 `代理选择`，并通过 `server-tag-regex` 直接纳入过滤后的全部节点及五个地区 Auto，不再建立重复的 `我的节点`。
 
 ### 更新配置后订阅不见了
 
@@ -85,8 +107,8 @@ Lane 在 QX 中使用 `代理选择`，功能与其他客户端的 `Proxy` 对�
 ### FlClash / Clash Verge Rev 应该填写哪种订阅？
 
 填写机场提供的 Clash、Clash Meta 或 Mihomo 节点订阅。下载的 Lane YAML 是本地主配置，
-用户节点由 `proxy-providers` 独立更新；Lane 的 Domain/IP 规则由远程 `rule-providers`
-独立更新。Clash Verge Rev 的 Windows、macOS、Linux 版本使用相同的配置语法和同一份
+用户节点由 `proxy-providers` 独立更新；Lane 的 Domain/IP 规则由共享远程 `.mrs` 二进制
+`rule-providers` 独立更新。Clash Verge Rev 的 Windows、macOS、Linux 版本使用相同的配置语法和同一份
 Lane 文件。不要把 V2Ray/Base64 专用订阅直接当作 Mihomo Provider，也不要把填写了私人
 Token 的本地配置上传到公开仓库。
 
@@ -94,8 +116,3 @@ Token 的本地配置上传到公开仓库。
 
 Lane 不配置 MitM。先检查 Surge 的“HTTP 捕获”是否开启；该设置独立于配置文件，切换
 配置不会自动关闭它。
-
-### 某个机场链接只有部分客户端能导入
-
-不同客户端要求的订阅格式不同。若同一链接在其他正常配置中也无法导入，通常是服务端
-返回格式、鉴权或响应内容与该客户端不兼容，并不代表 Lane 的分流规则有问题。

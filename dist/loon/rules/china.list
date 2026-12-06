@@ -8683,3 +8683,5 @@ DOMAIN-SUFFIX,zzdtec.com
 DOMAIN-SUFFIX,zztfly.com
 DOMAIN-SUFFIX,zzzcaculator.top
 DOMAIN-SUFFIX,zzzmap.com
+DOMAIN-WILDCARD,*.awsdns-cn-??.cn
+DOMAIN-WILDCARD,*-mihayo.akamaized.net

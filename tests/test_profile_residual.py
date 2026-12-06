@@ -83,11 +83,15 @@ def test_compiler_removes_only_exact_duplicates(tmp_path: Path) -> None:
 
 def test_generated_artifacts_use_one_complete_rule_tier() -> None:
     metadata = json.loads((ROOT / "dist/metadata.json").read_text())
-    assert metadata["schema"] == 3
+    assert metadata["schema"] == 4
     assert metadata["artifacts"] == {
         "rules": "rules",
         "default_profiles_use": "rules",
         "deduplication": "exact-only",
+        "binary_rules": {
+            "mrs": "mihomo/rules",
+            "srs": "sing-box/rules",
+        },
     }
     optimization = metadata["rule_optimization"]
     assert optimization["exact_duplicate_removal"] == {
@@ -122,5 +126,10 @@ def test_google_cn_is_neither_fetched_nor_published() -> None:
     assert "google_cn" not in metadata["sources"]
     assert all(entry["id"] != "google-cn" for entry in metadata["rulesets"])
     for target in TARGETS:
-        suffix = "yaml" if target == "egern" else "lsr" if target == "loon" else "list"
+        suffix = (
+            "yaml" if target == "egern"
+            else "lsr" if target == "loon"
+            else "srs" if target == "sing-box"
+            else "list"
+        )
         assert not (ROOT / "dist" / target / RULES_DIR / f"google-cn.{suffix}").exists()

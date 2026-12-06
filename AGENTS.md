@@ -7,31 +7,35 @@ validator, tests, and checked-in `dist/` artifacts as one atomic system.
 
 1. Change the declarative source or generator; do not patch generated behavior only in `dist/`.
 2. Update validation and regression tests for every behavior change.
-3. Regenerate all affected client profiles and rule artifacts.
-4. Run `python -m pytest`, `lane check`, and `git diff --check` before committing.
+3. Regenerate all affected client profiles, binary `.mrs`/`.srs` rule-sets, and text compatibility artifacts.
+4. Run `python -m pytest`, `lane check`, `sing-box check -c dist/sing-box/Lane_sing_box.json`, and `git diff --check` before committing.
 5. Keep the root README short and user-facing. Put implementation rationale in
    `docs/maintenance.md`; keep incident timelines in separate historical documents.
 
 ## Hard constraints
 
-- Preserve eight-client routing semantics while using client-native syntax.
-- Loon must publish `.lcf`/`.lsr` as preferred artifacts and retain byte-identical
-  `.conf`/`.list` compatibility aliases.
-- Loon must keep `GEOIP,CN` in the final `cn-region` remote rule, immediately after
-  `cn-ip`; its local `[Rule]` section must contain only `FINAL,Final`.
-- Preserve the routing order and client-specific policy-group behavior documented in
-  `docs/maintenance.md`.
+- Preserve nine-client routing semantics while using client-native syntax.
+- Loon must publish `.lcf`/`.lsr` as preferred artifacts, retain byte-identical `.conf`/`.list`
+  compatibility aliases, use `ip-mode = v4-only` + `ipv6-vif = off` + `sni-sniffing = true`, and
+  keep `GEOIP,CN` in the final `cn-region` remote rule with local `[Rule]` containing only `FINAL,Final`.
+- Quantumult X must use `代理选择`, must not define a custom `Proxy` or redundant `我的节点`, must keep
+  app-managed node resources plus the complete 12-section skeleton, and must place `geoip,cn,direct` in
+  the final remote `cn-region.list` so `[filter_local]` contains only `final,Final`.
+- Preserve the routing order, `exclude_pattern` info-node filtering, and client-specific policy-group
+  behavior documented in `docs/maintenance.md`.
 - Never add private subscription URLs, credentials, sample live nodes, MitM hosts, certificates,
   remote scripts, or rewrites to generated profiles.
-- QX must use `代理选择`, must not define a custom `Proxy` or redundant `我的节点`, and must keep
-  app-managed node resources plus the complete empty-section skeleton.
-- Shadowrocket uses built-in `PROXY`; Surge uses Smart region groups; Stash specialized providers
-  and Egern single-load/flatten behavior must remain intact.
-- FlClash must use native Mihomo YAML with a local editable proxy-provider, remote classical
-  rule-providers, combined Domain/IP rule files, and `include-all-providers` node aggregation.
-- Clash Verge Rev must publish one portable native Mihomo YAML for Windows, macOS and Linux;
-  do not fork duplicate profiles by desktop operating system.
+- Shadowrocket uses built-in `PROXY`; Surge, Stash (5.1+) and Egern use native `smart` region groups;
+  Egern uses `domain_wildcard` DNS forwarding and single-load `我的节点` with `flatten`.
+- Stash, FlClash, and Clash Verge Rev share compiled `.mrs` binary `domain`/`ipcidr` rule-providers
+  (with classical `.list` only for regex sets) under `dist/mihomo/rules/`, while keeping legacy `.list`
+  compatibility files under each client directory.
+- FlClash and Clash Verge Rev must enable anti-pollution Mihomo DNS (`respect-rules`, `proxy-server-nameserver`,
+  `direct-nameserver`, `fallback`, `+.` `fake-ip-filter`) and `sniffer`. Clash Verge Rev publishes one
+  portable YAML for Windows, macOS and Linux.
+- sing-box must publish `version: 2` headless JSON sources + compiled `.srs` binary rule-sets and a
+  `sing-box check` clean `Lane_sing_box.json` (no deprecated `independent_cache`, resolving only before `cn-ip`).
 - Keep third-party provenance and license notices when changing upstream data or icons.
-- CN-IP changes above 1% must use per-family seven-date confirmation; never bypass observations
-  or restore a hard breaker requiring routine manual approval. Invalid or stale families retain their
-  published baseline without blocking other rule updates. See docs/maintenance.md.
+- CN-IP uses pure-BGP `gaoyifan/china-operator-ip` (`china.txt` / `china6.txt`). Changes above 1%
+  must use per-family seven-date confirmation; `--reset-cn-ip-baseline` is reserved exclusively for
+  audited upstream regime shifts, never unattended daily runs.

@@ -51,19 +51,8 @@ def _previous_cn_window_rules(root: Path) -> tuple[Rule, ...] | None:
     """Read the checked-in last-known-good output used by fresh CI runners."""
 
     report_path = root / "dist" / "cn-ip-window.json"
-    rules_path = next(
-        (
-            path
-            for path in (
-                root / "dist" / "stash" / "rules" / "cn-ip.list",
-                root / "dist" / "stash" / "rules-full" / "cn-ip.list",
-                root / "dist" / "stash" / "rules-profile" / "cn-ip.list",
-            )
-            if path.is_file()
-        ),
-        None,
-    )
-    if rules_path is None:
+    rules_path = root / "dist" / "stash" / "rules" / "cn-ip.list"
+    if not rules_path.is_file():
         return None
     try:
         values = []
@@ -96,10 +85,16 @@ def build_project(
     upstream_dir: Path | None = None,
     refresh: bool = False,
     offline: bool = False,
+    reset_cn_ip_baseline: bool = False,
+    raw_base: str | None = None,
 ) -> dict[str, Any]:
     root = root.resolve()
     cache_dir = (cache_dir or root / ".cache").resolve()
     config = load_project_config(root)
+    if raw_base:
+        cleaned_base = raw_base.rstrip("/")
+        config["project"]["project"]["raw_base"] = cleaned_base
+        config["icons"]["base"] = f"{cleaned_base}/assets/icons"
     validate_config(config)
 
     sources = config["sources"]["sources"]
@@ -114,7 +109,9 @@ def build_project(
     text_metadata: dict[str, Any] = {}
     history_reports: dict[str, dict[str, Any]] = {}
     prepared_history_sources: list[PreparedHistorySource] = []
-    previous_cn_rules = _previous_cn_window_rules(root)
+    previous_cn_rules = (
+        None if reset_cn_ip_baseline else _previous_cn_window_rules(root)
+    )
     # Fetch the independent reference before making CN-IP publication decisions.
     ordered_sources = sorted(sources.items(), key=lambda item: item[1].get("kind") == "git-history-cidr")
     for source_id, source in ordered_sources:
@@ -152,9 +149,17 @@ def build_project(
                     text_sources["cn_ipv4_reference"], "cn_ipv4_reference",
                     sources["cn_ipv4_reference"],
                 )) if text_sources["cn_ipv4_reference"] else None,
-                previous_metadata=(json.loads((root / "dist/metadata.json").read_text())
-                                   .get("sources", {}).get(source_id, {})
-                                   if (root / "dist/metadata.json").exists() else None),
+                previous_metadata=(
+                    None
+                    if reset_cn_ip_baseline
+                    else (
+                        json.loads((root / "dist/metadata.json").read_text())
+                        .get("sources", {})
+                        .get(source_id, {})
+                        if (root / "dist/metadata.json").exists()
+                        else None
+                    )
+                ),
             )
             text_sources[source_id] = prepared.content
             text_metadata[source_id] = prepared.metadata
@@ -235,12 +240,16 @@ def build_project(
         }
 
     metadata = {
-        "schema": 3,
+        "schema": 4,
         "project": config["project"]["project"]["repository"],
         "artifacts": {
             "rules": "rules",
             "default_profiles_use": "rules",
             "deduplication": "exact-only",
+            "binary_rules": {
+                "mrs": "mihomo/rules",
+                "srs": "sing-box/rules",
+            },
         },
         "sources": {
             "v2fly": {

@@ -16,7 +16,7 @@ def _default_root() -> Path:
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="lane",
-        description="Generate Lane routing configurations for eight clients.",
+        description="Generate Lane routing configurations for nine clients.",
     )
     parser.add_argument("--root", type=Path, default=_default_root())
     commands = parser.add_subparsers(dest="command", required=True)
@@ -26,6 +26,19 @@ def _parser() -> argparse.ArgumentParser:
     build.add_argument("--upstream-dir", type=Path)
     build.add_argument("--refresh", action="store_true")
     build.add_argument("--offline", action="store_true")
+    build.add_argument(
+        "--reset-cn-ip-baseline",
+        action="store_true",
+        help=(
+            "Rebuild the CN-IP baseline from current upstream 3-of-5 consensus "
+            "(for audited upstream regime shifts only)."
+        ),
+    )
+    build.add_argument(
+        "--raw-base",
+        type=str,
+        help="Optional override for the published raw/CDN base URL.",
+    )
 
     commands.add_parser("check", help="Validate the manifest and generated files")
     return parser
@@ -41,6 +54,8 @@ def main(argv: list[str] | None = None) -> int:
             upstream_dir=args.upstream_dir,
             refresh=args.refresh,
             offline=args.offline,
+            reset_cn_ip_baseline=args.reset_cn_ip_baseline,
+            raw_base=args.raw_base,
         )
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0

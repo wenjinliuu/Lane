@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lane-routing"
-version = "0.2.0"
-description = "Lane: one routing manifest for eight Apple, Android and desktop proxy clients."
+version = "0.3.0"
+description = "Lane: one routing manifest for nine Apple, Android, desktop and sing-box proxy clients."
 readme = "README.md"
 requires-python = ">=3.11"
 license = {text = "MIT"}

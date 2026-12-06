@@ -17,14 +17,20 @@ from .render import (
     LOON_CN_REGION_RULE_CONTENT,
     LOON_CN_REGION_RULE_ID,
     LOON_CN_REGION_RULE_POLICY,
+    MIHOMO_FAKE_IP_FILTER,
     MIHOMO_TARGETS,
     NODE_GROUP_NAME,
     QX_BASE_GROUP_NAME,
+    QX_CN_REGION_RULE_CONTENT,
+    QX_CN_REGION_RULE_ID,
+    QX_CN_REGION_RULE_POLICY,
     QX_REQUIRED_EMPTY_SECTIONS,
     QX_REQUIRED_SECTIONS,
     QX_SUBSCRIPTION_GUIDANCE_MARKERS,
     RULES_DIR,
     SHADOWROCKET_MANUAL_POLICY,
+    SHARED_MIHOMO_DIR,
+    SING_BOX_PLACEHOLDER_TAG,
     STASH_BEHAVIOR_ORDER,
     STASH_PROVIDER_NAME,
     SUBSCRIPTION_PLACEHOLDER,
@@ -99,7 +105,7 @@ def _validate_subscription_template(target: str, text: str) -> None:
         if SUBSCRIPTION_PLACEHOLDER in line
         and not line.lstrip().startswith(("#", ";", "//"))
     ]
-    if target == "shadowrocket":
+    if target in {"shadowrocket", "sing-box"}:
         if SUBSCRIPTION_PLACEHOLDER in text:
             raise ValidationError(f"{target}: must not contain subscription templates")
         return
@@ -168,46 +174,98 @@ def _stash_payloads_from_classical(path: Path) -> dict[str, list[str]]:
     return payloads
 
 
-def _validate_stash_specialized_files(
+def _validate_specialized_and_mrs_files(
     dist: Path,
     directory: str,
     rule_ids: list[str],
 ) -> list[tuple[str, str, str]]:
-    rules_dir = dist / "stash" / directory
-    expected_names: set[str] = set()
+    stash_rules_dir = dist / "stash" / directory
+    shared_rules_dir = dist / SHARED_MIHOMO_DIR / directory
+    if not shared_rules_dir.is_dir():
+        raise ValidationError(f"Missing shared Mihomo rules directory: {shared_rules_dir}")
+    expected_stash_names: set[str] = set()
+    expected_shared_names: set[str] = set()
     parts: list[tuple[str, str, str]] = []
     for rule_id in rule_ids:
-        canonical = rules_dir / f"{rule_id}.list"
+        canonical = stash_rules_dir / f"{rule_id}.list"
         if not canonical.is_file():
             raise ValidationError(f"Missing canonical Stash rule file: {canonical}")
-        expected_names.add(canonical.name)
+        expected_stash_names.add(canonical.name)
         payloads = _stash_payloads_from_classical(canonical)
         for behavior in STASH_BEHAVIOR_ORDER:
             expected_payload = payloads[behavior]
             if not expected_payload:
                 continue
             provider_id = stash_provider_id(rule_id, behavior)
-            specialized = rules_dir / f"{provider_id}.list"
-            expected_names.add(specialized.name)
-            if not specialized.is_file():
-                raise ValidationError(
-                    f"Missing specialized Stash rule file: {specialized}"
-                )
-            if _active_generated_lines(specialized) != expected_payload:
-                raise ValidationError(
-                    f"Stash {provider_id} payload differs from canonical semantics"
-                )
+            stash_specialized = stash_rules_dir / f"{provider_id}.list"
+            shared_text = shared_rules_dir / f"{provider_id}.list"
+            expected_stash_names.add(stash_specialized.name)
+            expected_shared_names.add(shared_text.name)
+            for specialized in (stash_specialized, shared_text):
+                if not specialized.is_file():
+                    raise ValidationError(
+                        f"Missing specialized rule file: {specialized}"
+                    )
+                if _active_generated_lines(specialized) != expected_payload:
+                    raise ValidationError(
+                        f"{provider_id} payload differs from canonical semantics: {specialized}"
+                    )
+            if behavior in {"domain", "ipcidr"}:
+                mrs_path = shared_rules_dir / f"{provider_id}.mrs"
+                expected_shared_names.add(mrs_path.name)
+                if not mrs_path.is_file() or mrs_path.stat().st_size == 0:
+                    raise ValidationError(f"Missing or empty MRS binary rule file: {mrs_path}")
             parts.append((rule_id, behavior, provider_id))
 
-    actual_names = {
-        path.name for path in rules_dir.iterdir()
+    actual_stash = {
+        path.name for path in stash_rules_dir.iterdir()
         if path.is_file() and path.suffix == ".list"
     }
-    if actual_names != expected_names:
+    if actual_stash != expected_stash_names:
         raise ValidationError(
             f"Stash {directory} contains missing or stale generated rule files"
         )
+    actual_shared = {
+        path.name for path in shared_rules_dir.iterdir()
+        if path.is_file() and path.suffix in {".list", ".mrs"}
+    }
+    if actual_shared != expected_shared_names:
+        raise ValidationError(
+            f"Shared {SHARED_MIHOMO_DIR}/{directory} contains missing or stale generated rule files"
+        )
     return parts
+
+
+def _expected_shared_mrs_providers_and_routes(
+    raw_base: str,
+    rule_interval: int,
+    entries_by_id: dict[str, dict[str, Any]],
+    parts: list[tuple[str, str, str]],
+    *,
+    cache_dir_prefix: str,
+) -> tuple[dict[str, dict[str, Any]], list[str]]:
+    expected_providers: dict[str, dict[str, Any]] = {}
+    expected_routes: list[str] = []
+    for rule_id, behavior, provider_id in parts:
+        use_mrs = behavior in {"domain", "ipcidr"}
+        ext = "mrs" if use_mrs else "list"
+        fmt = "mrs" if use_mrs else "text"
+        expected_providers[provider_id] = {
+            "type": "http",
+            "behavior": behavior,
+            "format": fmt,
+            "url": f"{raw_base}/dist/{SHARED_MIHOMO_DIR}/{RULES_DIR}/{provider_id}.{ext}",
+            "path": f"./{cache_dir_prefix}/{provider_id}.{ext}",
+            "interval": rule_interval,
+        }
+        entry = entries_by_id[rule_id]
+        no_resolve = (
+            ",no-resolve"
+            if behavior == "ipcidr" and entry.get("no_resolve") is True
+            else ""
+        )
+        expected_routes.append(f"RULE-SET,{provider_id},{entry['policy']}{no_resolve}")
+    return expected_providers, expected_routes
 
 
 def validate_generated(root: Path, config: dict[str, Any]) -> None:
@@ -242,6 +300,7 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
     mihomo_profiles = {
         target: yaml.safe_load(texts[target]) for target in MIHOMO_TARGETS
     }
+    sing_box = json.loads(texts["sing-box"])
     expected_groups = (
         {item["name"] for item in config["policies"]["base_groups"]}
         | {item["auto_name"] for item in config["policies"]["regions"]}
@@ -261,11 +320,11 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
     rulesets = config["rulesets"]["rulesets"]
     expected_rule_ids = _active_rule_ids(root, rulesets)
     expected_policies = {entry["id"]: entry["policy"] for entry in rulesets}
-    stash_parts = _validate_stash_specialized_files(
+    shared_parts = _validate_specialized_and_mrs_files(
         dist, RULES_DIR, expected_rule_ids
     )
-    expected_stash_provider_ids = [part[2] for part in stash_parts]
-    if list(stash.get("rule-providers", {})) != expected_stash_provider_ids:
+    expected_shared_provider_ids = [part[2] for part in shared_parts]
+    if list(stash.get("rule-providers", {})) != expected_shared_provider_ids:
         raise ValidationError("Stash rule-provider order differs from the manifest")
     if stash.get("rules", [])[-2:] != ["GEOIP,CN,DIRECT", "MATCH,Final"]:
         raise ValidationError("Stash final routing rules are invalid")
@@ -277,8 +336,6 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
         line.split("=", 1)[0].strip()
         for line in _section(shadow_text, "Proxy Group")
     }
-    # Shadowrocket routes Lane's Proxy group to its built-in PROXY policy, so it
-    # defines no separate base group of its own.
     shadow_expected_groups = expected_groups - {BASE_GROUP_NAME}
     if loon_groups != expected_groups or shadow_groups != shadow_expected_groups:
         raise ValidationError("Loon or Shadowrocket strategy groups differ from the manifest")
@@ -316,16 +373,11 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
             raise ValidationError(f"Policy icon must be a 144x144 PNG: {path}")
     for target in ("stash", "loon", "qx", "egern", *MIHOMO_TARGETS):
         for name, url in icon_urls.items():
-            # Loon's 我的节点 is a Remote Filter rather than an icon-capable
-            # visible policy group. QX folds raw nodes directly into 代理选择 and
-            # deliberately omits the redundant 我的节点 group.
             if target in {"loon", "qx"} and name == NODE_GROUP_NAME:
                 continue
             if url not in texts[target]:
                 raise ValidationError(f"{target}: missing self-hosted icon for {name}")
     for name, url in icon_urls.items():
-        # Surge names its region autos "XX Auto Smart" and reuses the Auto icon,
-        # so only the client-neutral icon URLs have to appear.
         if url not in texts["surge"]:
             raise ValidationError(f"surge: missing self-hosted icon for {name}")
     if icon_base in texts["shadowrocket"]:
@@ -336,6 +388,7 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
         raise ValidationError("Generated profiles must not depend on the external Qure URL")
 
     filters = build_filters(policies)
+    exclude_filter = filters["exclude"]
     options = list(policies["service_options"])
     auto_names = [region["auto_name"] for region in policies["regions"]]
     stash_by_name = {group["name"]: group for group in stash["proxy-groups"]}
@@ -352,9 +405,11 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
             != SUBSCRIPTION_PLACEHOLDER):
         raise ValidationError("Stash must contain the public subscription placeholder")
     node_group = stash_by_name[NODE_GROUP_NAME]
-    if (node_group.get("type") != "select" or node_group.get("include-all") is not True
+    if (node_group.get("type") != "select"
+            or node_group.get("include-all") is not True
+            or node_group.get("exclude-filter") != exclude_filter
             or node_group.get("proxies") or node_group.get("use")):
-        raise ValidationError("Stash 我的节点 must include every proxy provider")
+        raise ValidationError("Stash 我的节点 must include every proxy provider and exclude info nodes")
     proxy_group = stash_by_name[BASE_GROUP_NAME]
     if (proxy_group.get("type") != "select"
             or proxy_group.get("proxies") != [NODE_GROUP_NAME, *auto_names]
@@ -364,28 +419,19 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
         if stash_by_name[service].get("proxies") != options:
             raise ValidationError(f"Stash {service} options differ from the manifest")
 
-    mihomo_groups_by_target: dict[str, dict[str, dict[str, Any]]] = {}
     for target, profile in mihomo_profiles.items():
-        display_name = (
-            "FlClash" if target == "flclash" else "Clash Verge Rev"
-        )
-        groups_by_name = {
-            group["name"]: group for group in profile["proxy-groups"]
-        }
-        mihomo_groups_by_target[target] = groups_by_name
+        display_name = "FlClash" if target == "flclash" else "Clash Verge Rev"
+        groups_by_name = {group["name"]: group for group in profile["proxy-groups"]}
         if list(groups_by_name) != stash_order:
             raise ValidationError(
                 f"{display_name} groups must be 我的节点, Proxy, services, then regions"
             )
-        provider = profile.get("proxy-providers", {}).get(
-            STASH_PROVIDER_NAME, {}
-        )
+        provider = profile.get("proxy-providers", {}).get(STASH_PROVIDER_NAME, {})
         if (
             list(profile.get("proxy-providers", {})) != [STASH_PROVIDER_NAME]
             or provider.get("type") != "http"
             or provider.get("url") != SUBSCRIPTION_PLACEHOLDER
-            or provider.get("path")
-            != f"./proxy_providers/{STASH_PROVIDER_NAME}.yaml"
+            or provider.get("path") != f"./proxy_providers/{STASH_PROVIDER_NAME}.yaml"
             or provider.get("interval") != node_interval
         ):
             raise ValidationError(
@@ -395,11 +441,12 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
         if (
             node_group.get("type") != "select"
             or node_group.get("include-all-providers") is not True
+            or node_group.get("exclude-filter") != exclude_filter
             or node_group.get("proxies")
             or node_group.get("use")
         ):
             raise ValidationError(
-                f"{display_name} 我的节点 must include every proxy provider"
+                f"{display_name} 我的节点 must include every proxy provider and exclude info nodes"
             )
         proxy_group = groups_by_name[BASE_GROUP_NAME]
         if (
@@ -430,12 +477,33 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
                 if (
                     group.get("type") != group_type
                     or group.get("include-all-providers") is not True
-                    or group.get("filter")
-                    != filters["regions"][region["name"]]
+                    or group.get("filter") != filters["regions_positive"][region["name"]]
+                    or group.get("exclude-filter") != exclude_filter
                 ):
                     raise ValidationError(
                         f"Invalid {display_name} region group: {name}"
                     )
+        dns = profile.get("dns", {})
+        if (
+            dns.get("enable") is not True
+            or dns.get("respect-rules") is not True
+            or dns.get("cache-algorithm") != "arc"
+            or dns.get("fake-ip-filter") != list(MIHOMO_FAKE_IP_FILTER)
+            or not dns.get("proxy-server-nameserver")
+            or not dns.get("direct-nameserver")
+            or not dns.get("fallback")
+            or dns.get("fallback-filter", {}).get("geoip") is not True
+        ):
+            raise ValidationError(
+                f"{display_name} must configure anti-pollution Mihomo DNS with fallback"
+            )
+        sniffer = profile.get("sniffer", {})
+        if (
+            sniffer.get("enable") is not True
+            or sniffer.get("force-dns-mapping") is not True
+            or sniffer.get("parse-pure-ip") is not True
+        ):
+            raise ValidationError(f"{display_name} must enable Mihomo domain sniffing")
 
     loon_groups_by_name = {
         line.split("=", 1)[0].strip(): line.split("=", 1)[1].strip()
@@ -451,8 +519,8 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
         line.split("=", 1)[0].strip(): line.split("=", 1)[1].strip()
         for line in _section(loon_text, "Remote Filter")
     }
-    if not remote_filters.get(NODE_GROUP_NAME, "").startswith("NameRegex"):
-        raise ValidationError("loon: 我的节点 must be the all-node filter")
+    if remote_filters.get(NODE_GROUP_NAME) != f'NameRegex, FilterKey = "{filters["manual"]}"':
+        raise ValidationError("loon: 我的节点 must exclude informational subscription entries")
     for service in policies["service_groups"]:
         if not loon_groups_by_name[service].startswith(f"select,{','.join(options)}"):
             raise ValidationError(f"loon: {service} must default to Proxy")
@@ -473,7 +541,6 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
         if shadow_groups_by_name[service] != expected:
             raise ValidationError(f"shadowrocket: {service} options differ from the manifest")
     for region in policies["regions"]:
-        # url-test is Shadowrocket's own automatic type; nothing else turns it on.
         if not shadow_groups_by_name[region["auto_name"]].startswith("url-test,"):
             raise ValidationError(
                 f"shadowrocket: {region['auto_name']} must stay a url-test group"
@@ -495,23 +562,25 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
         f"select,policy-path={SUBSCRIPTION_PLACEHOLDER},update-interval={node_interval},hidden=true"
     ):
         raise ValidationError("Surge must load subscriptions through a hidden source group")
+    if 'policy-regex-filter="' in texts["surge"]:
+        raise ValidationError("Surge policy-regex-filter must not be quoted")
     if surge_groups[NODE_GROUP_NAME] != (
-        f"select,include-other-group=Subscription1,include-all-proxies=true"
-        f",icon-url={icon_urls[NODE_GROUP_NAME]}"
+        f"select,include-other-group=Subscription1,include-all-proxies=true,"
+        f"policy-regex-filter={filters['manual']},icon-url={icon_urls[NODE_GROUP_NAME]}"
     ):
-        raise ValidationError("Surge 我的节点 must expand raw proxies and remain visible")
+        raise ValidationError("Surge 我的节点 must expand raw proxies and exclude info nodes")
+    if "exclude-simple-hostnames = true" not in _section(texts["surge"], "General"):
+        raise ValidationError("Surge must enable exclude-simple-hostnames")
     for target, text in texts.items():
+        if target == "sing-box":
+            continue
         headers = _section_headers(text)
         mitm_headers = [header for header in headers if header.lower() == "mitm"]
         if _section(text, "MITM") or _section(text, "mitm"):
             raise ValidationError(f"{target}: profiles must not configure HTTPS decryption")
         if target != "qx" and mitm_headers:
             raise ValidationError(f"{target}: profiles must not include a MitM section")
-    # A quoted filter keeps its quotes as part of the pattern, so it matches no node
-    # and Surge closes every connection routed to the resulting empty group.
-    if 'policy-regex-filter="' in texts["surge"]:
-        raise ValidationError("Surge policy-regex-filter must not be quoted")
-    # Surge reads icon-url on every visible policy group; hidden groups carry none.
+
     def surge_icon(name: str) -> str:
         return f",icon-url={icon_urls[name]}"
 
@@ -528,18 +597,18 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
         if surge_groups[service] != expected:
             raise ValidationError(f"Surge {service} options differ from the Smart manifest")
     for region in policies["regions"]:
-        for name, group_type in ((region["auto_name"], "url-test"), (region["manual_name"], "select")):
+        for name, group_type in ((region["auto_name"], "smart"), (region["manual_name"], "select")):
             group = stash_by_name[name]
             if (group["type"] != group_type or not group.get("include-all")
-                    or group.get("filter") != filters["regions"][region["name"]]):
+                    or group.get("filter") != filters["regions_positive"][region["name"]]
+                    or group.get("exclude-filter") != exclude_filter):
                 raise ValidationError(f"Invalid Stash region group: {name}")
-        # Unquoted: Surge treats surrounding quotes as part of the pattern, which
-        # would leave the group empty and make Surge close routed connections.
+            if group_type == "smart" and any(k in group for k in ("interval", "tolerance", "lazy")):
+                raise ValidationError(f"Stash smart group must not set url-test fields: {name}")
         suffix = (
             f"include-other-group={NODE_GROUP_NAME},"
             f"policy-regex-filter={filters['regions'][region['name']]}"
         )
-        # The Smart group reuses the region Auto icon so icons.yaml stays client neutral.
         if surge_groups[region["surge_smart_name"]] != (
             f"smart,{suffix}{surge_icon(region['auto_name'])}"
         ):
@@ -556,6 +625,7 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
     egern_pool = egern_groups[NODE_GROUP_NAME]["select"]
     egern_proxy = egern_groups[BASE_GROUP_NAME]["select"]
     if (egern_pool.get("urls") != [SUBSCRIPTION_PLACEHOLDER]
+            or egern_pool.get("filter") != filters["manual"]
             or egern_pool.get("hidden") is not None):
         raise ValidationError("Egern 我的节点 must be the single visible subscription source")
     if ("urls" in egern_proxy
@@ -563,15 +633,26 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
         raise ValidationError("Egern Proxy must expose regional Auto groups and 我的节点")
     if any(token in texts["egern"] for token in ("&id", "*id")):
         raise ValidationError("Egern subscription URLs must not use YAML anchors or aliases")
+    egern_dns = egern.get("dns", {})
+    if (
+        egern_dns.get("bootstrap") != ["system"]
+        or not egern_dns.get("proxy_nameservers")
+        or egern_dns.get("forward") != [{"domain_wildcard": {"match": "*", "value": "bootstrap"}}]
+    ):
+        raise ValidationError("Egern DNS must use current domain_wildcard and proxy_nameservers syntax")
     for service in policies["service_groups"]:
         if egern_groups[service]["select"]["policies"] != options:
             raise ValidationError(f"Egern {service} options differ from the manifest")
     for region in policies["regions"]:
-        for name, kind in ((region["auto_name"], "auto_test"), (region["manual_name"], "select")):
+        for name, kind in ((region["auto_name"], "smart"), (region["manual_name"], "select")):
+            if kind not in egern_groups[name]:
+                raise ValidationError(f"Egern {name} must use native {kind} group type")
             group = egern_groups[name][kind]
             if (group.get("policies") != [NODE_GROUP_NAME] or not group.get("flatten")
                     or group.get("filter") != filters["regions"][region["name"]]):
                 raise ValidationError(f"Egern {name} must flatten and filter 我的节点")
+            if kind == "smart" and any(k in group for k in ("interval", "tolerance", "timeout")):
+                raise ValidationError(f"Egern smart group must not set auto_test tuning keys: {name}")
     if egern["rules"][-2:] != [{"geoip": {"match": "CN", "policy": "DIRECT"}},
                                {"default": {"policy": "Final"}}]:
         raise ValidationError("Egern final routing rules are invalid")
@@ -605,9 +686,12 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
     if NODE_GROUP_NAME in qx_groups:
         raise ValidationError("QX must omit the redundant 我的节点 group")
     qx_proxy_kind, qx_proxy_value = qx_groups[QX_BASE_GROUP_NAME]
-    qx_proxy_prefix = f"{QX_BASE_GROUP_NAME}, {', '.join(auto_names)}, server-tag-regex=.+"
+    qx_proxy_prefix = (
+        f"{QX_BASE_GROUP_NAME}, {', '.join(auto_names)}, "
+        f"server-tag-regex={filters['manual']}"
+    )
     if qx_proxy_kind != "static" or not qx_proxy_value.startswith(qx_proxy_prefix):
-        raise ValidationError("QX 代理选择 must expose regional Auto groups and all nodes directly")
+        raise ValidationError("QX 代理选择 must expose regional Auto groups and filtered nodes directly")
     qx_options = ", ".join(
         "direct" if option == "DIRECT" else QX_BASE_GROUP_NAME
         if option == BASE_GROUP_NAME else option
@@ -624,10 +708,6 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
             actual, value = qx_groups[name]
             if actual != kind or f"server-tag-regex={filters['regions'][region['name']]}" not in value:
                 raise ValidationError(f"Invalid QX region group: {name}")
-    # QX documents excluded_routes with IPv4 ranges only, so the IPv6 multicast entry
-    # the other clients carry must not leak into this profile.
-    # Surge logs "Invalid excluded route" and drops an IPv6 entry here; QX only
-    # documents IPv4 ranges. Both must carry the IPv4 subset, nothing more.
     ipv4_routes = ", ".join(IPV4_EXCLUDED_ROUTES)
     for target, key in (("qx", "excluded_routes"), ("surge", "tun-excluded-routes")):
         if f"{key} = {ipv4_routes}" not in texts[target].splitlines():
@@ -636,129 +716,144 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
     for section in QX_REQUIRED_EMPTY_SECTIONS:
         if _section(texts["qx"], section):
             raise ValidationError(f"QX {section} must remain empty")
-    if _section(texts["qx"], "filter_local")[-2:] != ["geoip,cn,direct", "final,Final"]:
-        raise ValidationError("QX final routing rules are invalid")
+    if _section(texts["qx"], "filter_local") != ["final,Final"]:
+        raise ValidationError(
+            "QX [filter_local] must contain only final,Final; geoip,cn belongs in final remote cn-region.list"
+        )
+
+    # Validate sing-box profile structure and .srs rule-sets.
+    sb_outbounds = {entry["tag"]: entry for entry in sing_box.get("outbounds", [])}
+    expected_sb_tags = [
+        NODE_GROUP_NAME,
+        BASE_GROUP_NAME,
+        *policies["service_groups"],
+        *[
+            name for region in policies["regions"]
+            for name in (region["auto_name"], region["manual_name"])
+        ],
+        "DIRECT",
+        SING_BOX_PLACEHOLDER_TAG,
+    ]
+    if list(sb_outbounds) != expected_sb_tags:
+        raise ValidationError("sing-box outbound tags or order differ from the manifest")
+    sb_route = sing_box.get("route", {})
+    if sb_route.get("final") != "Final" or not sb_route.get("default_domain_resolver"):
+        raise ValidationError("sing-box route final or default_domain_resolver is invalid")
+    if "independent_cache" in sing_box.get("dns", {}):
+        raise ValidationError("sing-box DNS must not emit deprecated independent_cache")
+    sb_rule_sets = sb_route.get("rule_set", [])
+    expected_sb_urls = [
+        f"{raw_base}/dist/sing-box/{RULES_DIR}/{rule_id}.srs"
+        for rule_id in expected_rule_ids
+    ]
+    if [item.get("tag") for item in sb_rule_sets] != expected_rule_ids:
+        raise ValidationError("sing-box rule_set tags or order differ from the manifest")
+    if [item.get("url") for item in sb_rule_sets] != expected_sb_urls:
+        raise ValidationError("sing-box remote rule URLs or order differ from the manifest")
+    if any(item.get("format") != "binary" or item.get("type") != "remote" for item in sb_rule_sets):
+        raise ValidationError("sing-box rule_set entries must be remote binary .srs sets")
+    sb_route_rule_sets = [
+        (rule["rule_set"], rule["outbound"])
+        for rule in sb_route.get("rules", [])
+        if "rule_set" in rule
+    ]
+    if sb_route_rule_sets != [(rid, expected_policies[rid]) for rid in expected_rule_ids]:
+        raise ValidationError("sing-box routing policies or order differ from the manifest")
+    sb_rules_list = sb_route.get("rules", [])
+    cn_ip_rule_idx = next(
+        idx for idx, r in enumerate(sb_rules_list) if r.get("rule_set") == "cn-ip"
+    )
+    if sb_rules_list[cn_ip_rule_idx - 1].get("action") != "resolve":
+        raise ValidationError("sing-box must resolve unmatched domains immediately before cn-ip")
 
     rule_interval = config["project"]["updates"]["rule_interval"]
     entries_by_id = {entry["id"]: entry for entry in rulesets}
-    expected_stash_providers: dict[str, dict[str, Any]] = {}
-    expected_stash_routes: list[str] = []
-    for rule_id, behavior, provider_id in stash_parts:
-        expected_stash_providers[provider_id] = {
-            "type": "http",
-            "behavior": behavior,
-            "format": "text",
-            "url": (
-                f"{raw_base}/dist/stash/{RULES_DIR}/{provider_id}.list"
-            ),
-            "path": f"./rulesets/{provider_id}.list",
-            "interval": rule_interval,
-        }
-        entry = entries_by_id[rule_id]
-        no_resolve = (
-            ",no-resolve"
-            if behavior == "ipcidr" and entry.get("no_resolve") is True
-            else ""
-        )
-        expected_stash_routes.append(
-            f"RULE-SET,{provider_id},{entry['policy']}{no_resolve}"
-        )
+    expected_stash_providers, expected_stash_routes = _expected_shared_mrs_providers_and_routes(
+        raw_base, rule_interval, entries_by_id, shared_parts, cache_dir_prefix="rulesets"
+    )
     if stash.get("rule-providers") != expected_stash_providers:
         raise ValidationError("Stash rule-provider settings differ from generated payloads")
-    expected_mihomo_providers: dict[str, dict[str, dict[str, Any]]] = {}
-    expected_mihomo_routes: list[str] = []
-    for target in MIHOMO_TARGETS:
-        providers: dict[str, dict[str, Any]] = {}
-        for rule_id in expected_rule_ids:
-            entry = entries_by_id[rule_id]
-            providers[rule_id] = {
-                "type": "http",
-                "behavior": "classical",
-                "format": "text",
-                "url": f"{raw_base}/dist/{target}/{RULES_DIR}/{rule_id}.list",
-                "path": f"./rule_providers/{rule_id}.list",
-                "interval": rule_interval,
-            }
-        expected_mihomo_providers[target] = providers
-    for rule_id in expected_rule_ids:
-        entry = entries_by_id[rule_id]
-        no_resolve = ",no-resolve" if entry.get("no_resolve") is True else ""
-        expected_mihomo_routes.append(
-            f"RULE-SET,{rule_id},{entry['policy']}{no_resolve}"
-        )
+    expected_mihomo_providers, expected_mihomo_routes = _expected_shared_mrs_providers_and_routes(
+        raw_base, rule_interval, entries_by_id, shared_parts, cache_dir_prefix="rule_providers"
+    )
     for target, profile in mihomo_profiles.items():
         display_name = "FlClash" if target == "flclash" else "Clash Verge Rev"
-        if profile.get("rule-providers") != expected_mihomo_providers[target]:
+        if profile.get("rule-providers") != expected_mihomo_providers:
             raise ValidationError(
                 f"{display_name} rule-provider settings differ from the manifest"
             )
-        if profile.get("rules") != expected_mihomo_routes + [
-            "GEOIP,CN,DIRECT", "MATCH,Final"
-        ]:
+        if profile.get("rules") != expected_mihomo_routes + ["GEOIP,CN,DIRECT", "MATCH,Final"]:
             raise ValidationError(
                 f"{display_name} routing policies or priority differ from the manifest"
             )
-    cn_ip_index = expected_rule_ids.index("cn-ip")
-    if expected_mihomo_routes[cn_ip_index].endswith(",no-resolve"):
+    if any(
+        route.startswith("RULE-SET,cn-ip-ipcidr,") and route.endswith(",no-resolve")
+        for route in expected_mihomo_routes
+    ):
         raise ValidationError("Mihomo CN IP must allow DNS resolution")
+
     for target, text in texts.items():
         _validate_subscription_template(target, text)
-        if "# Last updated: " not in text:
+        if target != "sing-box" and "# Last updated: " not in text:
             raise ValidationError(f"{target}: missing update timestamp")
         target_rule_ids = [
             *expected_rule_ids,
             *([LOON_CN_REGION_RULE_ID] if target == "loon" else []),
+            *([QX_CN_REGION_RULE_ID] if target == "qx" else []),
         ]
         if target == "stash":
             actual_urls = [entry["url"] for entry in stash["rule-providers"].values()]
+            expected_urls = [
+                expected_stash_providers[provider_id]["url"]
+                for provider_id in expected_shared_provider_ids
+            ]
         elif target in MIHOMO_TARGETS:
             actual_urls = [
                 entry["url"]
                 for entry in mihomo_profiles[target]["rule-providers"].values()
             ]
+            expected_urls = [
+                expected_mihomo_providers[provider_id]["url"]
+                for provider_id in expected_shared_provider_ids
+            ]
+        elif target == "sing-box":
+            actual_urls = [item["url"] for item in sb_rule_sets]
+            expected_urls = expected_sb_urls
         elif target == "egern":
             actual_urls = [entry["rule_set"]["match"] for entry in egern["rules"] if "rule_set" in entry]
+            expected_urls = [
+                f"{raw_base}/dist/{target}/{RULES_DIR}/{rule_filename(target, rule_id)}"
+                for rule_id in target_rule_ids
+            ]
         elif target == "qx":
             actual_urls = [line.split(",", 1)[0] for line in _section(text, "filter_remote")]
+            expected_urls = [
+                f"{raw_base}/dist/{target}/{RULES_DIR}/{rule_filename(target, rule_id)}"
+                for rule_id in target_rule_ids
+            ]
         elif target == "loon":
             actual_urls = [line.split(",", 1)[0] for line in _section(text, "Remote Rule")]
-        else:
-            actual_urls = [line.split(",")[1] for line in _section(text, "Rule") if line.startswith("RULE-SET,")]
-        if target == "stash":
             expected_urls = [
-                expected_stash_providers[provider_id]["url"]
-                for provider_id in expected_stash_provider_ids
+                f"{raw_base}/dist/{target}/{RULES_DIR}/{rule_filename(target, rule_id)}"
+                for rule_id in target_rule_ids
             ]
         else:
+            actual_urls = [line.split(",")[1] for line in _section(text, "Rule") if line.startswith("RULE-SET,")]
             expected_urls = [
-                f"{raw_base}/dist/{target}/{RULES_DIR}/"
-                f"{rule_filename(target, rule_id)}"
+                f"{raw_base}/dist/{target}/{RULES_DIR}/{rule_filename(target, rule_id)}"
                 for rule_id in target_rule_ids
             ]
         if actual_urls != expected_urls:
             raise ValidationError(f"{target}: remote rule URLs or order differ from the manifest")
         expected_policy_list = [expected_policies[rule_id] for rule_id in expected_rule_ids]
         if target == "stash":
-            if stash["rules"] != expected_stash_routes + [
-                "GEOIP,CN,DIRECT", "MATCH,Final"
-            ]:
+            if stash["rules"] != expected_stash_routes + ["GEOIP,CN,DIRECT", "MATCH,Final"]:
                 raise ValidationError("Stash routing policies or priority differ from the manifest")
         elif target in MIHOMO_TARGETS:
-            actual_policies = [
-                line.split(",")[2].strip()
-                for line in mihomo_profiles[target]["rules"]
-                if line.startswith("RULE-SET,")
-            ]
-            if actual_policies != expected_policy_list:
-                raise ValidationError(
-                    f"{target}: Mihomo routing policies differ from the manifest"
-                )
-            if mihomo_profiles[target]["rules"][-2:] != [
-                "GEOIP,CN,DIRECT", "MATCH,Final"
-            ]:
-                raise ValidationError(
-                    f"{target}: Mihomo final routing rules are invalid"
-                )
+            if mihomo_profiles[target]["rules"] != expected_mihomo_routes + ["GEOIP,CN,DIRECT", "MATCH,Final"]:
+                raise ValidationError(f"{target}: Mihomo routing policies or priority differ from the manifest")
+        elif target == "sing-box":
+            pass
         elif target == "egern":
             actual_policies = [entry["rule_set"]["policy"] for entry in egern["rules"] if "rule_set" in entry]
             if actual_policies != expected_policy_list:
@@ -791,6 +886,8 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
                                for p in expected_policy_list]
             if target == "loon":
                 expected_native.append(LOON_CN_REGION_RULE_POLICY)
+            elif target == "qx":
+                expected_native.append(QX_CN_REGION_RULE_POLICY)
             if actual_policies != expected_native:
                 raise ValidationError(f"{target}: routing policies differ from the manifest")
             if target == "loon" and _section(text, "Rule") != ["FINAL,Final"]:
@@ -800,19 +897,23 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
                 )
         for rule_id in target_rule_ids:
             path = dist / target / RULES_DIR / rule_filename(target, rule_id)
-            if not path.is_file():
-                raise ValidationError(f"Missing referenced rule file: {path}")
+            if not path.is_file() or path.stat().st_size == 0:
+                raise ValidationError(f"Missing or empty referenced rule file: {path}")
             for compatibility_name in rule_filenames(target, rule_id)[1:]:
                 compatibility_path = dist / target / RULES_DIR / compatibility_name
                 if not compatibility_path.is_file():
                     raise ValidationError(
                         f"Missing compatibility rule file: {compatibility_path}"
                     )
-                if compatibility_path.read_bytes() != path.read_bytes():
+                if target == "loon" and compatibility_path.read_bytes() != path.read_bytes():
                     raise ValidationError(
                         f"{target}: compatibility rule differs from preferred rule: "
                         f"{compatibility_path}"
                     )
+                if target == "sing-box":
+                    parsed_sb = json.loads(compatibility_path.read_text(encoding="utf-8"))
+                    if parsed_sb.get("version") != 2 or not isinstance(parsed_sb.get("rules"), list):
+                        raise ValidationError(f"Invalid sing-box JSON source: {compatibility_path}")
             if (
                 target == "loon"
                 and rule_id == LOON_CN_REGION_RULE_ID
@@ -820,6 +921,14 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
             ):
                 raise ValidationError(
                     "Loon cn-region remote rule must contain only GEOIP,CN"
+                )
+            if (
+                target == "qx"
+                and rule_id == QX_CN_REGION_RULE_ID
+                and path.read_text(encoding="utf-8") != QX_CN_REGION_RULE_CONTENT
+            ):
+                raise ValidationError(
+                    "QX cn-region remote rule must contain only geoip,cn,direct"
                 )
             if target == "egern" and not isinstance(yaml.safe_load(path.read_text()), dict):
                 raise ValidationError(f"Invalid Egern rule set: {path}")
@@ -839,9 +948,14 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
         if texts[target].count(setting) != 1:
             raise ValidationError(f"{target}: invalid UDP unsupported-policy fallback")
     loon_general = _section(texts["loon"], "General")
-    if ("ip-mode = ipv4-only" not in loon_general
-            or any(line.startswith("ipv6 =") for line in loon_general)):
-        raise ValidationError("Loon must use the current IPv4-only syntax")
+    if (
+        "ip-mode = v4-only" not in loon_general
+        or "ipv6-vif = off" not in loon_general
+        or "sni-sniffing = true" not in loon_general
+        or any(line.startswith("ipv6 =") for line in loon_general)
+        or "ip-mode = ipv4-only" in loon_general
+    ):
+        raise ValidationError("Loon must use the current v4-only / ipv6-vif / sni-sniffing syntax")
     forbidden_udp_controls = (
         "block-quic", "udp_drop_list", "disable-udp-ports"
     )
@@ -854,8 +968,10 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
     allowed_reject_lines = {setting.upper() for setting in udp_fallback.values()}
     for path in dist.rglob("*"):
         if not path.is_file() or path.suffix not in {
-            ".yaml", ".conf", ".lcf", ".list", ".lsr"
+            ".yaml", ".conf", ".lcf", ".list", ".lsr", ".json"
         }:
+            continue
+        if path.parent == dist and path.suffix == ".json":
             continue
         for line in path.read_text(encoding="utf-8").splitlines():
             stripped = line.strip()
@@ -957,11 +1073,15 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
     )
     optimization = metadata.get("rule_optimization", {})
     redundancy = metadata.get("redundancy_audit", {})
-    if (metadata.get("schema") != 3
+    if (metadata.get("schema") != 4
             or metadata.get("artifacts") != {
                 "rules": RULES_DIR,
                 "default_profiles_use": RULES_DIR,
                 "deduplication": "exact-only",
+                "binary_rules": {
+                    "mrs": f"{SHARED_MIHOMO_DIR}/{RULES_DIR}",
+                    "srs": f"sing-box/{RULES_DIR}",
+                },
             }
             or metadata_ids != expected_rule_ids
             or "full_only_rulesets" in metadata
@@ -976,7 +1096,7 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
             }
             or redundancy.get("mode") != "report-only"
             or redundancy.get("total_candidates") != candidate_total
-            or report.get("schema") != 3
+            or report.get("schema") != 4
             or set(report.get("unsupported_rules", {})) != set(CONFIG_FILENAMES)):
         raise ValidationError("Invalid single-tier rule artifact metadata")
     metadata_by_id = {entry["id"]: entry for entry in metadata["rulesets"]}
