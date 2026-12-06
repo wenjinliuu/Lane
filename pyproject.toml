@@ -13,7 +13,7 @@ authors = [{name = "wenjinliuu"}]
 dependencies = ["PyYAML>=6.0,<7"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8,<9"]
+dev = ["pytest>=8,<10"]
 
 [project.scripts]
 lane = "proxyrules.cli:main"
