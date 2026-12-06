@@ -10,8 +10,8 @@
 
 | 客户端 | 配置文件 | 说明 |
 | --- | --- | --- |
-| Stash（≥ 5.1） | [Lane_stash.yaml](https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/stash/Lane_stash.yaml) | 原生 `smart` 地区组 + 共享 `.mrs` 二进制规则 |
-| Loon（≥ 3.5 / Build 1008+） | [Lane_loon.lcf（推荐）](https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/loon/Lane_loon.lcf) · [Lane_loon.conf（兼容）](https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/loon/Lane_loon.conf) | `.lcf`/`.lsr` 主入口，`v4-only` + `DOMAIN-WILDCARD` |
+| Stash（≥ 5.1 Beta） | [Lane_stash.yaml](https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/stash/Lane_stash.yaml) | 原生 `smart` 地区组（5.1 TestFlight+）+ 共享 `.mrs` 二进制规则 |
+| Loon（≥ 3.5.3 / Build 1008+） | [Lane_loon.lcf（推荐）](https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/loon/Lane_loon.lcf) · [Lane_loon.conf（兼容）](https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/loon/Lane_loon.conf) | `.lcf`/`.lsr` 主入口，`v4-only` + `DOMAIN-WILDCARD` |
 | Shadowrocket | [Lane_shadowrocket.conf](https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/shadowrocket/Lane_shadowrocket.conf) | 跟随内置 `PROXY`，App 内管理订阅 |
 | Surge（≥ 5 / 6） | [Lane_surge.conf](https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/surge/Lane_surge.conf) | 原生 `smart` 地区组 + `exclude-simple-hostnames` |
 | Quantumult X | [Lane_qx.conf](https://raw.githubusercontent.com/wenjinliuu/Lane/main/dist/qx/Lane_qx.conf) | `geoip,cn` 末位远端兜底 + `host-wildcard` |

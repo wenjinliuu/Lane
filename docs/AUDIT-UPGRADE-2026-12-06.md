@@ -39,4 +39,16 @@
 ## 4. P3 仓库治理与 CI 强化
 
 - CI 接入真实 `mihomo v1.19.34` 与 `sing-box v1.14.8` 二进制校验（`tests/test_kernel_validation.py` + `sing-box check`）。
+- 将 `.github/workflows/ci.yml` 与 `.github/workflows/update.yml` 的 `actions/checkout`、`actions/setup-python`、`actions/upload-artifact` 全部升级至原生 Node 24 的 `@v7`，消除 GitHub Actions 的 Node 20 弃用告警。
 - 更新 FlClash 链接至 `concord-net/FlClash`，移除未使用配置键（`updates.schedule` / `timezone_note`）、死代码 `coverage_change()` 与陈旧注释，更新 GitHub 仓库简介/Topics 并清理 13 个历史遗留远端分支。
+
+## 5. 文档规范复核与真机冒烟验收清单
+
+截至 `2026-12-06`，服务端自动化已完成 260 项单元/结构测试、`lane check`、真实 `mihomo -t` 与 `sing-box check` 内核校验，并对照各客户端官方文档及 App Store 实发版本完成语法核验：
+
+| 客户端 | App Store 实测版本（2026-12-06） | 本次改动语法核验结论 | 真机冒烟检查项 |
+| --- | --- | --- | --- |
+| Quantumult X | `v1.9.0` | 官方 `filter.snippet` 确认 `[filter_remote]` 支持 `geoip, cn, direct`；`host-wildcard` 合规；`[filter_local]` 仅剩 `final,Final` | ① 规则资源页确认 `cn-region.list` 正常拉取无报错；② 访问富途 IP 或纯 IP 请求（如 `1.14.242.1`）确认命中 `Brokerage` / `cn-ip.list` 而非被提前截胡 |
+| Loon | `v3.5.3`（Build 1008+） | 官方文档确认 `DOMAIN-WILDCARD`（Build 1008+）、`ip-mode = v4-only`、`ipv6-vif = off`、`sni-sniffing = true` 与负向前瞻 `^(?!...)` 合规 | ① 导入 `Lane_loon.lcf` 无解析报错；② 节点列表确认“剩余流量/到期/官网”等公告条已被过滤；③ 查看 `ai.lsr` / `streaming.lsr` 中 `DOMAIN-WILDCARD` 规则正常加载 |
+| Egern | `v2.21.0` | 官方文档确认 `smart` + `flatten: true` + `filter`、`dns.forward[].domain_wildcard`、`dns.proxy_nameservers`、`bypass_tunnel_proxy` 全部合规 | ① 导入 `Lane_egern.yaml` 无 schema 告警；② 填入订阅后确认 `US/JP/HK/TW/SG Auto` 均展示 `smart` 且已滤除信息节点；③ 局域网地址直连正常、国内外网站解析无回环 |
+| Stash | `v5.0.0`（正式版） / `5.1+ Beta` | `stash.wiki` 确认 `format: mrs`（`domain`/`ipcidr`）、`classical` `DOMAIN-REGEX`、单正则 `filter`/`exclude-filter` 均合规；**注意 `type: smart` 与 `exclude-filter` 在文档中仍标注为 `Beta 5.1+`** | ① 若使用 5.1 TestFlight：导入 `Lane_stash.yaml` 确认 `.mrs` 正常拉取、`smart` 地区组与 `exclude-filter` 生效；② 若停留在 App Store 5.0 正式版，需等 5.1 转正或在本地将地区组改回 `url-test` |

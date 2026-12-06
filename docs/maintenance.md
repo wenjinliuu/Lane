@@ -74,15 +74,15 @@ AppleCN 保留，因为其大陆 CDN 例外具有独立路由意义。
 
 ## 客户端约束
 
-### Stash（≥ 5.1）
+### Stash（≥ 5.1 Beta）
 
-- `我的节点` 使用 `include-all` + `exclude-filter` 汇总全部真实节点。
+- `我的节点` 使用 `include-all` + `exclude-filter` 汇总全部真实节点（`smart` 与 `exclude-filter` 截至 `2026-12` 在官方 wiki 中仍标注为 `5.1+ Beta`；App Store 当前正式版为 `5.0.0`）。
 - `Proxy` 先列 `我的节点`，再列五个地区 `smart` 自动组。
 - 地区自动组采用 Stash 5.1+ 原生 `type: smart`（不写无效的 `interval` / `tolerance` / `lazy`），并配 `exclude-filter`。
 - 主配置引用共享 `dist/mihomo/rules/` 的 `format: mrs`（`domain` / `ipcidr`）与 `format: text`（`classical`）；`dist/stash/rules/` 继续保留传统 `.list` 审计与兼容文件。
 - `dns.fake-ip-filter` 统一使用 `+.` 多级通配语义。
 
-### Loon（≥ 3.5 / Build 1008+）
+### Loon（≥ 3.5.3 / Build 1008+）
 
 - `我的节点` 是无图标的 Remote Filter，使用官方支持的负向前瞻正则过滤机场信息节点。
 - 使用官方现行 `ip-mode = v4-only`、`ipv6-vif = off`、`dns-server = system`、`sni-sniffing = true`、`skip-proxy`、`interface-mode = auto`；不要恢复 `ipv6 = false` 或非标准的 `ip-mode = ipv4-only`。
