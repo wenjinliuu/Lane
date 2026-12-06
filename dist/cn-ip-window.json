@@ -28,12 +28,12 @@
         "reference_check": {
           "available": true,
           "role": "advisory-only",
-          "candidate_added_addresses": "285230845",
-          "added_addresses_supported": "281818621",
+          "candidate_added_addresses": "0",
+          "added_addresses_supported": "0",
           "candidate_removed_addresses": "0",
           "removed_addresses_supported": "0"
         },
-        "candidate_changed_percent": null,
+        "candidate_changed_percent": 0.0,
         "candidate_sha256": "58e75dcc0769bc89b27b4f5914e2015e29cffc90c1c142f0747d5fd367ec4bae",
         "published_added_addresses": "0",
         "published_removed_addresses": "0",
@@ -49,8 +49,8 @@
           "2026-11-27"
         ],
         "invalid_snapshots": [],
-        "baseline_sha256": null,
-        "baseline_revision": null,
+        "baseline_sha256": "58e75dcc0769bc89b27b4f5914e2015e29cffc90c1c142f0747d5fd367ec4bae",
+        "baseline_revision": "6814ee872bf9a2ef2a84ce4065595e5a60d65dcf",
         "output_sha256": "58e75dcc0769bc89b27b4f5914e2015e29cffc90c1c142f0747d5fd367ec4bae"
       },
       "ipv6": {
@@ -60,7 +60,7 @@
           "available": false,
           "role": "advisory-only"
         },
-        "candidate_changed_percent": null,
+        "candidate_changed_percent": 0.0,
         "candidate_sha256": "6e1d34e9389017bde6f85b350eb1beb25091bf7cc2c4fcbeb285332847fb1495",
         "published_added_addresses": "0",
         "published_removed_addresses": "0",
@@ -76,8 +76,8 @@
           "2026-11-27"
         ],
         "invalid_snapshots": [],
-        "baseline_sha256": null,
-        "baseline_revision": null,
+        "baseline_sha256": "6e1d34e9389017bde6f85b350eb1beb25091bf7cc2c4fcbeb285332847fb1495",
+        "baseline_revision": "6814ee872bf9a2ef2a84ce4065595e5a60d65dcf",
         "output_sha256": "6e1d34e9389017bde6f85b350eb1beb25091bf7cc2c4fcbeb285332847fb1495"
       }
     }
@@ -86,7 +86,7 @@
     {
       "date": "2026-12-05",
       "revision": "6814ee872bf9a2ef2a84ce4065595e5a60d65dcf",
-      "committed_at": "2026-12-05T11:18:11+00:00",
+      "committed_at": "2026-12-05T11:18:11Z",
       "files": {
         "ipv4": {
           "path": "china.txt",
@@ -105,7 +105,7 @@
     {
       "date": "2026-12-04",
       "revision": "8edc5ebca9343574bcd754c3ada2ee0ecfd72f0b",
-      "committed_at": "2026-12-04T03:41:24+00:00",
+      "committed_at": "2026-12-04T03:41:24Z",
       "files": {
         "ipv4": {
           "path": "china.txt",
@@ -124,7 +124,7 @@
     {
       "date": "2026-12-03",
       "revision": "b67c53bcbd7baf5677aadebe917501afa22e0ff1",
-      "committed_at": "2026-12-03T01:11:58+00:00",
+      "committed_at": "2026-12-03T01:11:58Z",
       "files": {
         "ipv4": {
           "path": "china.txt",
@@ -143,7 +143,7 @@
     {
       "date": "2026-12-01",
       "revision": "63510e44d2f60f35202783282a9d643c92ad99b6",
-      "committed_at": "2026-12-01T20:01:57+00:00",
+      "committed_at": "2026-12-01T20:01:57Z",
       "files": {
         "ipv4": {
           "path": "china.txt",
@@ -162,7 +162,7 @@
     {
       "date": "2026-11-29",
       "revision": "af583ecc626d2e5c3e763247677320314e8717ff",
-      "committed_at": "2026-11-29T11:06:21+00:00",
+      "committed_at": "2026-11-29T11:06:21Z",
       "files": {
         "ipv4": {
           "path": "china.txt",
@@ -181,7 +181,7 @@
     {
       "date": "2026-11-28",
       "revision": "694f2ff3c1517a7e4bfe8f265752afd43f815e54",
-      "committed_at": "2026-11-28T11:01:21+00:00",
+      "committed_at": "2026-11-28T11:01:21Z",
       "files": {
         "ipv4": {
           "path": "china.txt",
@@ -200,7 +200,7 @@
     {
       "date": "2026-11-27",
       "revision": "15d8e5e564149dd77e79b24a3d7b9ff596d94183",
-      "committed_at": "2026-11-27T11:31:12+00:00",
+      "committed_at": "2026-11-27T11:31:12Z",
       "files": {
         "ipv4": {
           "path": "china.txt",
