@@ -1,5 +1,5 @@
 # Lane | Local profile template
-# Last updated: 2026-12-06 15:32:04 (Asia/Shanghai)
+# Last updated: 2026-12-09 04:14:34 (Asia/Shanghai)
 # Lane 不提供节点；导入启用前，将你的订阅地址替换为本客户端支持的完整订阅链接。
 # 建议复制/保存为本地配置，不跟随远程整份更新；节点与远程规则仍独立更新。
 # 换用新版完整配置前，请备份并重新填入订阅地址及个人修改。
@@ -7,10 +7,11 @@
 # Crypto：仅 Binance、OKX、Bybit、Bitget；当前网络可正常访问时，可手动选择 DIRECT。
 # 上述两组默认均为 Proxy；分流只控制网络路径，不保证入金或交易结果。
 # AppleCN：命中苹果大陆服务名单时优先 DIRECT，其他 Apple 服务仍走 Apple 策略组。
+# Streaming 包含 Emby 规则；Google 包含 YouTube 规则；Telegram（含 IP）、Social 与 Developer 合并为 proxy-services 走 Proxy。
 # Google 不再有大陆直连例外名单，全部域名统一走 Google 策略组。
 # LAN：私有网段与本地域名直连，位于全部规则之前，带 no-resolve。
 # China：已知中国域名先直连；General Proxy 随后保护已知境外域名，避免被后续 IP 判断误导。
-# General Proxy 策略同为 Final，不是另一个出口；它仍位于业务 IP / CN IP / GEOIP 之前。
+# General Proxy 策略同为 Final，不是另一个出口；它仍位于 CN IP / GEOIP 之前。
 # CN IP：gaoyifan 纯 BGP IPv4+IPv6 五次三次共识窗直连兜底，位于精细规则之后、GEOIP / Final 之前。
 
 ipv6: false
@@ -64,7 +65,7 @@ policy_groups:
     # - 你的订阅地址
     filter: (?i)^(?!.*(?:(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset))).+$
     update_interval: 86400
-    icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/third-party/qure/Rocket.png
+    icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/Nodes.png
 - select:
     name: Proxy
     policies:
@@ -74,317 +75,152 @@ policy_groups:
     - HK Auto
     - TW Auto
     - SG Auto
-    icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/third-party/qure/Proxy.png
+    icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/Proxy.png
 - select:
     name: AI
     policies:
     - Proxy
     - DIRECT
     - US Auto
-    - US Manual
     - JP Auto
-    - JP Manual
     - HK Auto
-    - HK Manual
     - TW Auto
-    - TW Manual
     - SG Auto
-    - SG Manual
-    icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/third-party/qure/AI.png
+    icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/AI.png
 - select:
     name: Brokerage
     policies:
     - Proxy
     - DIRECT
     - US Auto
-    - US Manual
     - JP Auto
-    - JP Manual
     - HK Auto
-    - HK Manual
     - TW Auto
-    - TW Manual
     - SG Auto
-    - SG Manual
-    icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/third-party/qure/Magic.png
+    icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/Brokerage.png
 - select:
     name: Crypto
     policies:
     - Proxy
     - DIRECT
     - US Auto
-    - US Manual
     - JP Auto
-    - JP Manual
     - HK Auto
-    - HK Manual
     - TW Auto
-    - TW Manual
     - SG Auto
-    - SG Manual
-    icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/third-party/qure/Cryptocurrency_3.png
-- select:
-    name: YouTube
-    policies:
-    - Proxy
-    - DIRECT
-    - US Auto
-    - US Manual
-    - JP Auto
-    - JP Manual
-    - HK Auto
-    - HK Manual
-    - TW Auto
-    - TW Manual
-    - SG Auto
-    - SG Manual
-    icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/third-party/qure/YouTube.png
+    icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/Crypto.png
 - select:
     name: TikTok
     policies:
     - Proxy
     - DIRECT
     - US Auto
-    - US Manual
     - JP Auto
-    - JP Manual
     - HK Auto
-    - HK Manual
     - TW Auto
-    - TW Manual
     - SG Auto
-    - SG Manual
-    icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/third-party/qure/TikTok.png
-- select:
-    name: Emby
-    policies:
-    - Proxy
-    - DIRECT
-    - US Auto
-    - US Manual
-    - JP Auto
-    - JP Manual
-    - HK Auto
-    - HK Manual
-    - TW Auto
-    - TW Manual
-    - SG Auto
-    - SG Manual
-    icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/third-party/qure/Emby.png
+    icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/TikTok.png
 - select:
     name: Streaming
     policies:
     - Proxy
     - DIRECT
     - US Auto
-    - US Manual
     - JP Auto
-    - JP Manual
     - HK Auto
-    - HK Manual
     - TW Auto
-    - TW Manual
     - SG Auto
-    - SG Manual
-    icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/third-party/qure/Netflix.png
+    icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/Streaming.png
 - select:
     name: Gaming
     policies:
     - Proxy
     - DIRECT
     - US Auto
-    - US Manual
     - JP Auto
-    - JP Manual
     - HK Auto
-    - HK Manual
     - TW Auto
-    - TW Manual
     - SG Auto
-    - SG Manual
-    icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/third-party/qure/Steam.png
-- select:
-    name: Telegram
-    policies:
-    - Proxy
-    - DIRECT
-    - US Auto
-    - US Manual
-    - JP Auto
-    - JP Manual
-    - HK Auto
-    - HK Manual
-    - TW Auto
-    - TW Manual
-    - SG Auto
-    - SG Manual
-    icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/third-party/qure/Telegram.png
-- select:
-    name: Social
-    policies:
-    - Proxy
-    - DIRECT
-    - US Auto
-    - US Manual
-    - JP Auto
-    - JP Manual
-    - HK Auto
-    - HK Manual
-    - TW Auto
-    - TW Manual
-    - SG Auto
-    - SG Manual
-    icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/third-party/qure/X.png
-- select:
-    name: Developer
-    policies:
-    - Proxy
-    - DIRECT
-    - US Auto
-    - US Manual
-    - JP Auto
-    - JP Manual
-    - HK Auto
-    - HK Manual
-    - TW Auto
-    - TW Manual
-    - SG Auto
-    - SG Manual
-    icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/third-party/qure/GitHub.png
+    icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/Gaming.png
 - select:
     name: Google
     policies:
     - Proxy
     - DIRECT
     - US Auto
-    - US Manual
     - JP Auto
-    - JP Manual
     - HK Auto
-    - HK Manual
     - TW Auto
-    - TW Manual
     - SG Auto
-    - SG Manual
-    icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/third-party/qure/Google_Search.png
+    icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/Google.png
 - select:
     name: Microsoft
     policies:
     - Proxy
     - DIRECT
     - US Auto
-    - US Manual
     - JP Auto
-    - JP Manual
     - HK Auto
-    - HK Manual
     - TW Auto
-    - TW Manual
     - SG Auto
-    - SG Manual
-    icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/third-party/qure/Microsoft.png
+    icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/Microsoft.png
 - select:
     name: Apple
     policies:
     - Proxy
     - DIRECT
     - US Auto
-    - US Manual
     - JP Auto
-    - JP Manual
     - HK Auto
-    - HK Manual
     - TW Auto
-    - TW Manual
     - SG Auto
-    - SG Manual
-    icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/third-party/qure/Apple_1.png
+    icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/Apple.png
 - select:
     name: Final
     policies:
     - Proxy
     - DIRECT
     - US Auto
-    - US Manual
     - JP Auto
-    - JP Manual
     - HK Auto
-    - HK Manual
     - TW Auto
-    - TW Manual
     - SG Auto
-    - SG Manual
-    icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/third-party/qure/Global.png
+    icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/Final.png
 - smart:
     name: US Auto
     policies:
     - 我的节点
     flatten: true
     filter: (?i)^(?!.*(?:(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset))).*(?:(?:🇺🇸|美国|United\s*States|(?:^|[^A-Za-z])(?:US|USA)(?:[0-9]+)?(?:$|[^A-Za-z]))).*$
-    icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/third-party/qure/United_States.png
-- select:
-    name: US Manual
-    policies:
-    - 我的节点
-    flatten: true
-    filter: (?i)^(?!.*(?:(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset))).*(?:(?:🇺🇸|美国|United\s*States|(?:^|[^A-Za-z])(?:US|USA)(?:[0-9]+)?(?:$|[^A-Za-z]))).*$
-    icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/third-party/qure/United_States.png
+    icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/US.png
 - smart:
     name: JP Auto
     policies:
     - 我的节点
     flatten: true
     filter: (?i)^(?!.*(?:(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset))).*(?:(?:🇯🇵|日本|Japan|(?:^|[^A-Za-z])JP(?:[0-9]+)?(?:$|[^A-Za-z]))).*$
-    icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/third-party/qure/Japan.png
-- select:
-    name: JP Manual
-    policies:
-    - 我的节点
-    flatten: true
-    filter: (?i)^(?!.*(?:(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset))).*(?:(?:🇯🇵|日本|Japan|(?:^|[^A-Za-z])JP(?:[0-9]+)?(?:$|[^A-Za-z]))).*$
-    icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/third-party/qure/Japan.png
+    icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/JP.png
 - smart:
     name: HK Auto
     policies:
     - 我的节点
     flatten: true
     filter: (?i)^(?!.*(?:(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset))).*(?:(?:🇭🇰|香港|Hong\s*Kong|(?:^|[^A-Za-z])HK(?:[0-9]+)?(?:$|[^A-Za-z]))).*$
-    icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/third-party/qure/Hong_Kong.png
-- select:
-    name: HK Manual
-    policies:
-    - 我的节点
-    flatten: true
-    filter: (?i)^(?!.*(?:(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset))).*(?:(?:🇭🇰|香港|Hong\s*Kong|(?:^|[^A-Za-z])HK(?:[0-9]+)?(?:$|[^A-Za-z]))).*$
-    icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/third-party/qure/Hong_Kong.png
+    icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/HK.png
 - smart:
     name: TW Auto
     policies:
     - 我的节点
     flatten: true
     filter: (?i)^(?!.*(?:(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset))).*(?:(?:🇹🇼|台湾|臺灣|Taiwan|(?:^|[^A-Za-z])TW(?:[0-9]+)?(?:$|[^A-Za-z]))).*$
-    icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/third-party/qure/China.png
-- select:
-    name: TW Manual
-    policies:
-    - 我的节点
-    flatten: true
-    filter: (?i)^(?!.*(?:(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset))).*(?:(?:🇹🇼|台湾|臺灣|Taiwan|(?:^|[^A-Za-z])TW(?:[0-9]+)?(?:$|[^A-Za-z]))).*$
-    icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/third-party/qure/China.png
+    icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/China.png
 - smart:
     name: SG Auto
     policies:
     - 我的节点
     flatten: true
     filter: (?i)^(?!.*(?:(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset))).*(?:(?:🇸🇬|新加坡|狮|獅|Singapore|(?:^|[^A-Za-z])SG(?:[0-9]+)?(?:$|[^A-Za-z]))).*$
-    icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/third-party/qure/Singapore.png
-- select:
-    name: SG Manual
-    policies:
-    - 我的节点
-    flatten: true
-    filter: (?i)^(?!.*(?:(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset))).*(?:(?:🇸🇬|新加坡|狮|獅|Singapore|(?:^|[^A-Za-z])SG(?:[0-9]+)?(?:$|[^A-Za-z]))).*$
-    icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/third-party/qure/Singapore.png
+    icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/SG.png
 rules:
 - rule_set:
     match: https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/egern/rules/lan.yaml
@@ -411,16 +247,8 @@ rules:
     policy: Crypto
     update_interval: 86400
 - rule_set:
-    match: https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/egern/rules/youtube.yaml
-    policy: YouTube
-    update_interval: 86400
-- rule_set:
     match: https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/egern/rules/tiktok.yaml
     policy: TikTok
-    update_interval: 86400
-- rule_set:
-    match: https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/egern/rules/emby.yaml
-    policy: Emby
     update_interval: 86400
 - rule_set:
     match: https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/egern/rules/streaming.yaml
@@ -431,16 +259,8 @@ rules:
     policy: Gaming
     update_interval: 86400
 - rule_set:
-    match: https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/egern/rules/telegram.yaml
-    policy: Telegram
-    update_interval: 86400
-- rule_set:
-    match: https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/egern/rules/social.yaml
-    policy: Social
-    update_interval: 86400
-- rule_set:
-    match: https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/egern/rules/developer.yaml
-    policy: Developer
+    match: https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/egern/rules/proxy-services.yaml
+    policy: Proxy
     update_interval: 86400
 - rule_set:
     match: https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/egern/rules/google.yaml
@@ -465,10 +285,6 @@ rules:
 - rule_set:
     match: https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/egern/rules/proxy.yaml
     policy: Final
-    update_interval: 86400
-- rule_set:
-    match: https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/egern/rules/telegram-ip.yaml
-    policy: Telegram
     update_interval: 86400
 - rule_set:
     match: https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/egern/rules/cn-ip.yaml

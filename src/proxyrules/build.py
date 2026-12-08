@@ -267,6 +267,23 @@ def build_project(
                 "rules": len(ruleset.rules),
                 "kinds": kinds(ruleset),
                 "exact_duplicates_removed": ruleset.exact_duplicates_removed,
+                **(
+                    {
+                        "components": [
+                            {
+                                "id": component.id,
+                                "title": component.title,
+                                "rules": component.rules,
+                                "exact_duplicates_removed": (
+                                    component.exact_duplicates_removed
+                                ),
+                            }
+                            for component in ruleset.components
+                        ]
+                    }
+                    if ruleset.components
+                    else {}
+                ),
                 "redundancy_audit": {
                     "within_parent_suffix_candidates": (
                         redundancy_audit[ruleset.id].within_parent_suffix

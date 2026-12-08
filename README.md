@@ -69,13 +69,13 @@
 
 ## 主要功能
 
-- 地区策略：美国、日本、香港、台湾、新加坡，均提供 Auto（Surge / Egern 采用原生 `smart`，其余采用测速自动选点）和 Manual；除 Stash（待 5.1 转正）外均自动过滤机场流量/到期/官网等信息条目。
-- 服务策略：AI、Brokerage、Crypto、YouTube、TikTok、Emby、Streaming、Gaming、
-  Telegram、Social、Developer、Google、Microsoft、Apple 和 Final。
+- 地区策略：美国、日本、香港、台湾、新加坡，仅保留自动选点组 `Auto`（Surge `XX Auto Smart` 与 Egern 采用原生 `smart`，其余采用测速自动选点），不再生成冗余的地区手动组；需要手选单节点时统一使用顶部的 `我的节点`（QX 为 `代理选择`，Shadowrocket 为首页节点）。除 Stash（待 5.1 转正）外均自动过滤机场流量/到期/官网等信息条目。
+- 服务策略（10 组）：AI、Brokerage、Crypto、TikTok、Streaming、Gaming、Google、Microsoft、Apple 和 Final；每组提供 7 个选项（`Proxy`、`DIRECT` 与 5 个地区自动组）。
+- 规则合并：Emby 并入 `Streaming`，YouTube 并入 `Google`，Telegram（含 IP）、Social 与 Developer 合并为 `proxy-services` 走 `Proxy`；远端不发布冗余的拆分规则文件，但仓库 `config/rulesets.yaml` 保留独立 `components` 分类便于维护与日后拆回。
 - 中国分流：AppleCN 与中国域名优先直连，并使用纯 BGP 中国 IPv4/IPv6 数据和客户端 GeoIP
   作为后续兜底。
-- 专项规则：富途 / Moomoo、老虎、长桥和嘉信统一进入 Brokerage；Binance、OKX、
-  Bybit、Bitget 进入 Crypto；AI 覆盖 v2fly `category-ai-!cn` 及 Suno、v0、Lovable、Bolt 等补充平台；Streaming 覆盖 Netflix、Disney+、HBO/Max、Prime Video、Hulu、Spotify、Twitch、Apple TV+/Music、Bahamut、DAZN、Niconico、Abema、TVer、Viu、myTV SUPER、SoundCloud、Tidal。
+- 专项规则：富途 / Moomoo、老虎、长桥和嘉信统一进入 Brokerage（嘉信保留独立规则文件）；Binance、OKX、
+  Bybit、Bitget 进入 Crypto；AI 覆盖 v2fly `category-ai-!cn` 及 Suno、v0、Lovable、Bolt 等补充平台；Streaming 覆盖 Emby 及 Netflix、Disney+、HBO/Max、Prime Video、Hulu、Spotify、Twitch、Apple TV+/Music、Bahamut、DAZN、Niconico、Abema、TVer、Viu、myTV SUPER、SoundCloud、Tidal。
 - 安全边界：不内置广告拦截、脚本、HTTPS 解密或 MitM 配置，也不收集私人订阅。
 
 所有服务组默认跟随基础代理入口，也可手动选择 `DIRECT` 或某个地区策略。各客户端因
@@ -130,9 +130,9 @@ Lane 使用从上到下的首匹配规则。AppleCN、中国域名等已确认�
 （`domain` / `ipcidr`）与轻量 `classical` provider，会按类型拆分载荷，同时在各自目录保留传统
 `.list` 兼容文件以防旧配置失效。
 
-`Brokerage` 与 `Brokerage IP`、`Telegram` 与 `Telegram IP`、`China` 与 `CN IP` 则是为了
+`Brokerage` 与 `Brokerage IP`、`China` 与 `CN IP` 则是为了
 匹配阶段和顺序而有意分开：域名规则需要优先判断，IP 规则放在指定的后置位置。把它们简单
-合并会改变 DNS 解析时机和首匹配结果，并可能破坏券商等已验证的分流。
+合并会改变 DNS 解析时机和首匹配结果，并可能破坏券商等已验证的分流。Telegram 的官方 IP 段与域名则一起合并在带 `no-resolve` 的 `proxy-services` 中（与 `lan` 一致，不触发普通域名 DNS 解析）。
 
 ### 为什么 Loon / Quantumult X 的 `GEOIP,CN` 不写在本地？
 
@@ -151,5 +151,4 @@ Loon 与 Quantumult X 的本地规则优先级都高于远程订阅规则（Loon
 
 ## 许可
 
-Lane 自有代码采用 [MIT License](LICENSE)。第三方规则数据和图标遵循各自许可；详细来源
-及适用范围见 [NOTICE.md](NOTICE.md) 和 [`licenses/`](licenses/)。
+Lane 自有代码与 [`assets/icons/lane/`](assets/icons/lane/) 原创液态玻璃图标采用 [MIT License](LICENSE)。第三方规则数据遵循各自许可，品牌名称与标识仅用于分流策略组识别；详细来源及适用范围见 [NOTICE.md](NOTICE.md) 和 [`licenses/`](licenses/)。

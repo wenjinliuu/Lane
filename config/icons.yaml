@@ -1,30 +1,20 @@
 base: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons
 
 icons:
-  Proxy: third-party/qure/Proxy.png
-  我的节点: third-party/qure/Rocket.png
-  AI: third-party/qure/AI.png
-  Brokerage: third-party/qure/Magic.png
-  Crypto: third-party/qure/Cryptocurrency_3.png
-  YouTube: third-party/qure/YouTube.png
-  TikTok: third-party/qure/TikTok.png
-  Emby: third-party/qure/Emby.png
-  Streaming: third-party/qure/Netflix.png
-  Gaming: third-party/qure/Steam.png
-  Telegram: third-party/qure/Telegram.png
-  Social: third-party/qure/X.png
-  Developer: third-party/qure/GitHub.png
-  Google: third-party/qure/Google_Search.png
-  Microsoft: third-party/qure/Microsoft.png
-  Apple: third-party/qure/Apple_1.png
-  Final: third-party/qure/Global.png
-  US Auto: third-party/qure/United_States.png
-  US Manual: third-party/qure/United_States.png
-  JP Auto: third-party/qure/Japan.png
-  JP Manual: third-party/qure/Japan.png
-  HK Auto: third-party/qure/Hong_Kong.png
-  HK Manual: third-party/qure/Hong_Kong.png
-  TW Auto: third-party/qure/China.png
-  TW Manual: third-party/qure/China.png
-  SG Auto: third-party/qure/Singapore.png
-  SG Manual: third-party/qure/Singapore.png
+  Proxy: lane/Proxy.png
+  我的节点: lane/Nodes.png
+  AI: lane/AI.png
+  Brokerage: lane/Brokerage.png
+  Crypto: lane/Crypto.png
+  TikTok: lane/TikTok.png
+  Streaming: lane/Streaming.png
+  Gaming: lane/Gaming.png
+  Google: lane/Google.png
+  Microsoft: lane/Microsoft.png
+  Apple: lane/Apple.png
+  Final: lane/Final.png
+  US Auto: lane/US.png
+  JP Auto: lane/JP.png
+  HK Auto: lane/HK.png
+  TW Auto: lane/China.png
+  SG Auto: lane/SG.png

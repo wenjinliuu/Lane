@@ -81,6 +81,44 @@ def test_compiler_removes_only_exact_duplicates(tmp_path: Path) -> None:
     }
 
 
+def test_compiler_merges_components_with_per_component_counts(tmp_path: Path) -> None:
+    (tmp_path / "first.list").write_text(
+        "domain:a.example\ndomain:shared.example\ndomain:shared.example\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "second.list").write_text(
+        "domain:b.example\ndomain:shared.example\n",
+        encoding="utf-8",
+    )
+    rulesets = compile_rulesets(
+        tmp_path,
+        [{
+            "id": "bundle",
+            "title": "Bundle",
+            "policy": "Proxy",
+            "components": [
+                {"id": "first", "title": "First", "custom": "first.list"},
+                {"id": "second", "title": "Second", "custom": "second.list"},
+            ],
+        }],
+        None,
+        {},
+    )
+    assert len(rulesets) == 1
+    bundle = rulesets[0]
+    assert [(c.id, c.rules, c.exact_duplicates_removed) for c in bundle.components] == [
+        ("first", 2, 1),
+        ("second", 2, 0),
+    ]
+    assert {r.routing_key for r in bundle.rules} == {
+        ("domain", "a.example"),
+        ("domain", "b.example"),
+        ("domain", "shared.example"),
+    }
+    # 5 raw entries -> 3 unique entries (1 intra-component + 1 cross-component dup).
+    assert bundle.exact_duplicates_removed == 2
+
+
 def test_generated_artifacts_use_one_complete_rule_tier() -> None:
     metadata = json.loads((ROOT / "dist/metadata.json").read_text())
     assert metadata["schema"] == 4

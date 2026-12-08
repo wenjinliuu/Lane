@@ -80,7 +80,7 @@ def test_stash_all_nodes_automatically_includes_every_provider():
         NODE_GROUP_NAME, "US Auto", "JP Auto", "HK Auto", "TW Auto", "SG Auto"
     ]
     assert "无需维护订阅名称" in text
-    for group in parsed["proxy-groups"][-10:]:
+    for group in parsed["proxy-groups"][-5:]:
         assert group["include-all"] is True
 
 
@@ -177,18 +177,19 @@ def test_surge_hidden_subscriptions_are_expanded_through_node_group():
         'include-all-proxies=true,policy-regex-filter='
     )
     assert parsed[NODE_GROUP_NAME].endswith(
-        ',icon-url=https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/third-party/qure/Rocket.png'
+        ',icon-url=https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/Nodes.png'
     )
     assert "policy-path=" not in parsed[NODE_GROUP_NAME]
     policies = load_project_config(ROOT)["policies"]
-    expected_visible = [NODE_GROUP_NAME, BASE_GROUP_NAME, *policies["service_groups"], *[
-        name for region in policies["regions"]
-        for name in (region["surge_smart_name"], region["manual_name"])
-    ]]
+    expected_visible = [
+        NODE_GROUP_NAME,
+        BASE_GROUP_NAME,
+        *policies["service_groups"],
+        *[region["surge_smart_name"] for region in policies["regions"]],
+    ]
     assert [name for name, value in parsed.items() if "hidden=true" not in value] == expected_visible
     for region in policies["regions"]:
-        for name in (region["surge_smart_name"], region["manual_name"]):
-            assert f"include-other-group={NODE_GROUP_NAME}," in parsed[name]
+        assert f"include-other-group={NODE_GROUP_NAME}," in parsed[region["surge_smart_name"]]
     assert 'include-other-group="Subscription1,Subscription2"' in text
 
 

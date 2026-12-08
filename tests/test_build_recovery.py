@@ -21,7 +21,13 @@ def test_other_rules_publish_when_cn_download_fails(tmp_path, monkeypatch, refer
     data = upstream / "data"
     data.mkdir(parents=True)
     entries = yaml.safe_load((tmp_path / "config/rulesets.yaml").read_text())["rulesets"]
-    for index, name in enumerate(sorted({name for entry in entries for name in entry.get("v2fly", [])})):
+    v2fly_names = {
+        name
+        for entry in entries
+        for spec in (entry.get("components") or (entry,))
+        for name in spec.get("v2fly", [])
+    }
+    for index, name in enumerate(sorted(v2fly_names)):
         (data / name).write_text(f"service{index}.example\nmainland{index}.example @cn\n")
 
     def fetch(source_id, spec, *args, **kwargs):

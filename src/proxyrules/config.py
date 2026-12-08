@@ -67,17 +67,21 @@ def validate_config(config: dict[str, Any]) -> None:
     if base_names != ["Proxy"]:
         raise ConfigError("Proxy must be the only base strategy group")
 
-    expected_options = ["Proxy", "DIRECT"]
-    for region in regions:
-        expected_options.extend([region.get("auto_name"), region.get("manual_name")])
+    if any("manual_name" in region for region in regions):
+        raise ConfigError("Regional Manual groups have been removed; keep Auto groups only")
+
+    expected_options = ["Proxy", "DIRECT", *(region.get("auto_name") for region in regions)]
     if options != expected_options:
-        raise ConfigError("Service options must expose each region's Auto and Manual groups")
+        raise ConfigError("Service options must expose Proxy, DIRECT and each region's Auto group")
 
     icon_config = config["icons"]
     icon_map = icon_config.get("icons")
-    expected_icon_names = ["Proxy", "我的节点", *services]
-    for region in regions:
-        expected_icon_names.extend([region["auto_name"], region["manual_name"]])
+    expected_icon_names = [
+        "Proxy",
+        "我的节点",
+        *services,
+        *(region["auto_name"] for region in regions),
+    ]
     expected_icon_base = (
         f"{config['project']['project']['raw_base'].rstrip('/')}/assets/icons"
     )
@@ -94,31 +98,69 @@ def validate_config(config: dict[str, Any]) -> None:
 
     allowed_policies = set(services) | {"DIRECT", "Proxy"}
     ids: set[str] = set()
+    component_ids: set[str] = set()
     sources = config["sources"]["sources"]
+    direct_source_keys = ("v2fly", "v2fly_require", "custom", "text_source", "text_sources")
+
+    def _validate_source_spec(spec: dict[str, Any], label: str) -> None:
+        try:
+            source_ids = text_source_ids(spec)
+        except (TypeError, ValueError) as exc:
+            raise ConfigError(f"Invalid text sources in {label}: {exc}") from exc
+        for source_id in source_ids:
+            source = sources.get(source_id, {})
+            if (source.get("kind") not in {"text", "git-history-cidr"}
+                    or source.get("role") in {"validation-only", "full-only"}):
+                raise ConfigError(f"Invalid routing source {source_id!r} in {label}")
+        required_attributes = spec.get("v2fly_require", [])
+        if (not isinstance(required_attributes, list)
+                or any(not isinstance(value, str) or not value or value.startswith("@")
+                       for value in required_attributes)
+                or (required_attributes and not spec.get("v2fly"))):
+            raise ConfigError(f"Invalid v2fly attribute filter in {label}")
+
+    all_source_specs: list[dict[str, Any]] = []
     for entry in rulesets:
         rule_id = entry.get("id")
         if not rule_id or rule_id in ids:
             raise ConfigError(f"Invalid or duplicate ruleset id: {rule_id!r}")
         ids.add(rule_id)
-        try:
-            source_ids = text_source_ids(entry)
-        except (TypeError, ValueError) as exc:
-            raise ConfigError(f"Invalid text sources in {rule_id}: {exc}") from exc
-        for source_id in source_ids:
-            source = sources.get(source_id, {})
-            if (source.get("kind") not in {"text", "git-history-cidr"}
-                    or source.get("role") in {"validation-only", "full-only"}):
-                raise ConfigError(f"Invalid routing source {source_id!r} in {rule_id}")
-        required_attributes = entry.get("v2fly_require", [])
-        if (not isinstance(required_attributes, list)
-                or any(not isinstance(value, str) or not value or value.startswith("@")
-                       for value in required_attributes)
-                or (required_attributes and not entry.get("v2fly"))):
-            raise ConfigError(f"Invalid v2fly attribute filter in {rule_id}")
+        if "components" in entry:
+            components = entry.get("components")
+            if not isinstance(components, list) or not components:
+                raise ConfigError(f"components in {rule_id} must be a non-empty list")
+            if any(key in entry for key in direct_source_keys):
+                raise ConfigError(
+                    f"Ruleset {rule_id} must not mix direct sources with components"
+                )
+            for component in components:
+                if not isinstance(component, dict):
+                    raise ConfigError(f"Invalid component entry in {rule_id}")
+                comp_id = component.get("id")
+                comp_title = component.get("title")
+                if not isinstance(comp_id, str) or not comp_id:
+                    raise ConfigError(f"Invalid component id in {rule_id}: {comp_id!r}")
+                if not isinstance(comp_title, str) or not comp_title:
+                    raise ConfigError(f"Missing component title for {comp_id} in {rule_id}")
+                if comp_id in component_ids or comp_id in ids:
+                    raise ConfigError(f"Duplicate component or ruleset id: {comp_id!r}")
+                component_ids.add(comp_id)
+                _validate_source_spec(component, f"{rule_id}.{comp_id}")
+                if component.get("no_resolve") and not entry.get("no_resolve"):
+                    raise ConfigError(
+                        f"Ruleset {rule_id} must set no_resolve: true when component {comp_id} does"
+                    )
+                all_source_specs.append(component)
+        else:
+            _validate_source_spec(entry, rule_id)
+            all_source_specs.append(entry)
         if entry.get("policy") not in allowed_policies:
             raise ConfigError(
                 f"Unknown policy {entry.get('policy')!r} in ruleset {rule_id}"
             )
+    if ids.intersection(component_ids):
+        overlap = sorted(ids.intersection(component_ids))
+        raise ConfigError(f"Component ids must not collide with ruleset ids: {overlap}")
 
     forbidden_groups = {
         "Auto",
@@ -129,6 +171,16 @@ def validate_config(config: dict[str, Any]) -> None:
         "Other Crypto Exchanges",
         "Reject",
         "Schwab",
+        "YouTube",
+        "Emby",
+        "Telegram",
+        "Social",
+        "Developer",
+        "US Manual",
+        "JP Manual",
+        "HK Manual",
+        "TW Manual",
+        "SG Manual",
     }
     configured_groups = set(services) | set(base_names) | set(options)
     if forbidden_groups.intersection(configured_groups):
@@ -153,6 +205,34 @@ def validate_config(config: dict[str, Any]) -> None:
 
     ordered_ids = [entry["id"] for entry in rulesets]
     by_id = {entry["id"]: entry for entry in rulesets}
+
+    streaming_entry = by_id.get("streaming", {})
+    streaming_comps = {
+        c["id"]: c for c in streaming_entry.get("components", [])
+    }
+    if (streaming_entry.get("policy") != "Streaming"
+            or list(streaming_comps) != ["emby", "streaming-core"]
+            or streaming_comps["emby"].get("custom") != "rules/custom/emby.list"):
+        raise ConfigError("Streaming must preserve emby and streaming-core components")
+
+    proxy_services = by_id.get("proxy-services", {})
+    proxy_service_comps = [c["id"] for c in proxy_services.get("components", [])]
+    if (proxy_services.get("policy") != "Proxy"
+            or proxy_services.get("no_resolve") is not True
+            or proxy_service_comps != ["telegram", "social", "developer", "telegram-ip"]):
+        raise ConfigError(
+            "proxy-services must merge telegram, social, developer, and telegram-ip with Proxy and no_resolve"
+        )
+
+    google_entry = by_id.get("google", {})
+    google_comps = [c["id"] for c in google_entry.get("components", [])]
+    if google_entry.get("policy") != "Google" or google_comps != ["youtube", "google-core"]:
+        raise ConfigError("Google must preserve youtube and google-core components")
+
+    if any(ordered_ids.index("proxy-services") >= ordered_ids.index(later)
+           for later in ("google", "microsoft", "apple", "china")):
+        raise ConfigError("proxy-services must precede Google, Microsoft, Apple and China")
+
     for rule_id, source_id, main_id in (("apple-cn", "apple_cn", "apple"),):
         entry = by_id.get(rule_id, {})
         if (entry.get("policy") != "DIRECT" or text_source_ids(entry) != [source_id]
@@ -166,14 +246,15 @@ def validate_config(config: dict[str, Any]) -> None:
         if ordered_ids[:4] != ["lan", "custom-direct", "custom-proxy", "apple-cn"]:
             raise ConfigError("apple-cn must remain after custom overrides and before services")
         if any(ordered_ids.index(rule_id) >= ordered_ids.index(later)
-               for later in ("streaming", "developer", main_id)):
-            raise ConfigError(f"{rule_id} must precede Streaming, Developer and {main_id}")
+               for later in ("streaming", "proxy-services", main_id)):
+            raise ConfigError(f"{rule_id} must precede Streaming, proxy-services and {main_id}")
     # Resolving a Google domain through a Chinese DNS server is not a direct-
     # reachability guarantee. GoogleCN is therefore neither routed nor emitted.
     if ("google-cn" in by_id
+            or "google-cn" in component_ids
             or "google_cn" in sources
             or "full_only_rulesets" in config["rulesets"]
-            or any("google_cn" in text_source_ids(entry) for entry in rulesets)):
+            or any("google_cn" in text_source_ids(spec) for spec in all_source_specs)):
         raise ConfigError("GoogleCN and full-only rule artifacts must not be published")
 
     lan = by_id.get("lan", {})
@@ -194,11 +275,11 @@ def validate_config(config: dict[str, Any]) -> None:
             "Brokerage must keep Futu upstream domains separate from its IP rules; "
             "Tiger and Longbridge stay on tested custom domains only"
         )
-    if ordered_ids[-5:] != [
-        "brokerage-ip", "china", "proxy", "telegram-ip", "cn-ip"
+    if ordered_ids[-4:] != [
+        "brokerage-ip", "china", "proxy", "cn-ip"
     ]:
         raise ConfigError(
-            "Brokerage IP must precede China and Proxy, followed only by Telegram and CN IP"
+            "Brokerage IP must precede China and Proxy, followed only by CN IP"
         )
     cn_ip = by_id.get("cn-ip", {})
     if (ordered_ids[-1] != "cn-ip" or cn_ip.get("policy") != "DIRECT"

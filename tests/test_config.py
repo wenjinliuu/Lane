@@ -1,7 +1,10 @@
 from collections import Counter
+from copy import deepcopy
 from pathlib import Path
 
-from proxyrules.config import load_project_config, validate_config
+import pytest
+
+from proxyrules.config import ConfigError, load_project_config, validate_config
 from proxyrules.v2fly import parse_custom_file
 
 
@@ -22,16 +25,40 @@ def test_manifest_invariants() -> None:
         "TW",
         "SG",
     ]
+    assert policies["service_groups"] == [
+        "AI",
+        "Brokerage",
+        "Crypto",
+        "TikTok",
+        "Streaming",
+        "Gaming",
+        "Google",
+        "Microsoft",
+        "Apple",
+        "Final",
+    ]
+    assert policies["service_options"] == [
+        "Proxy",
+        "DIRECT",
+        "US Auto",
+        "JP Auto",
+        "HK Auto",
+        "TW Auto",
+        "SG Auto",
+    ]
     assert all(name.isascii() for name in policies["service_groups"])
     assert all(region["name"].isascii() for region in policies["regions"])
-    assert all(region["manual_name"].endswith(" Manual") for region in policies["regions"])
-    assert "Schwab" not in policies["service_groups"]
+    assert all("manual_name" not in region for region in policies["regions"])
+    assert not {
+        "Schwab", "YouTube", "Emby", "Telegram", "Social", "Developer",
+    }.intersection(policies["service_groups"])
     assert [region["surge_smart_name"] for region in policies["regions"]] == [
         "US Auto Smart", "JP Auto Smart", "HK Auto Smart", "TW Auto Smart", "SG Auto Smart"
     ]
-    assert not {"Auto", "Fallback", "Global", "South Korea"}.intersection(
-        policies["service_options"]
-    )
+    assert not {
+        "Auto", "Fallback", "Global", "South Korea",
+        "US Manual", "JP Manual", "HK Manual", "TW Manual", "SG Manual",
+    }.intersection(policies["service_options"])
 
 
 def test_crypto_is_exactly_four_selected_exchanges() -> None:
@@ -86,8 +113,8 @@ def test_broker_rules_are_split_by_service_and_match_phase() -> None:
     assert len(brokerage_ip_rules) == 63
     assert Counter(rule.kind for rule in brokerage_ip_rules) == {"ipcidr": 63}
     ordered = list(rulesets)
-    assert ordered[-5:] == [
-        "brokerage-ip", "china", "proxy", "telegram-ip", "cn-ip"
+    assert ordered[-4:] == [
+        "brokerage-ip", "china", "proxy", "cn-ip"
     ]
 
     schwab = rulesets["schwab"]
@@ -96,3 +123,42 @@ def test_broker_rules_are_split_by_service_and_match_phase() -> None:
     assert "domain:schwab.com" in schwab_custom
     assert "DIRECT" not in schwab_custom
     assert len(parse_custom_file(ROOT / schwab["custom"])) == 5
+
+
+def test_merged_rulesets_preserve_declarative_components() -> None:
+    config = load_project_config(ROOT)
+    by_id = {entry["id"]: entry for entry in config["rulesets"]["rulesets"]}
+
+    assert [c["id"] for c in by_id["streaming"]["components"]] == [
+        "emby", "streaming-core"
+    ]
+    assert by_id["streaming"]["components"][0]["custom"] == "rules/custom/emby.list"
+    assert (ROOT / "rules/custom/emby.list").is_file()
+
+    assert by_id["proxy-services"]["policy"] == "Proxy"
+    assert by_id["proxy-services"]["no_resolve"] is True
+    assert [c["id"] for c in by_id["proxy-services"]["components"]] == [
+        "telegram", "social", "developer", "telegram-ip"
+    ]
+
+    assert by_id["google"]["policy"] == "Google"
+    assert [c["id"] for c in by_id["google"]["components"]] == [
+        "youtube", "google-core"
+    ]
+
+    for retired in ("emby", "youtube", "telegram", "social", "developer", "telegram-ip"):
+        assert retired not in by_id
+
+
+@pytest.mark.parametrize("mutation", ["mix-direct", "drop-no-resolve", "readd-manual"])
+def test_manifest_rejects_component_and_manual_regressions(mutation: str) -> None:
+    config = deepcopy(load_project_config(ROOT))
+    by_id = {entry["id"]: entry for entry in config["rulesets"]["rulesets"]}
+    if mutation == "mix-direct":
+        by_id["google"]["v2fly"] = ["google"]
+    elif mutation == "drop-no-resolve":
+        by_id["proxy-services"].pop("no_resolve", None)
+    else:
+        config["policies"]["regions"][0]["manual_name"] = "US Manual"
+    with pytest.raises(ConfigError):
+        validate_config(config)

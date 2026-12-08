@@ -199,7 +199,7 @@ def test_manifest_rejects_cn_policy_source_and_order_regressions(change):
         }
     elif change == "brokerage-ip-late":
         entries.remove(by_id["brokerage-ip"])
-        entries.insert(entries.index(by_id["telegram-ip"]), by_id["brokerage-ip"])
+        entries.insert(entries.index(by_id["cn-ip"]), by_id["brokerage-ip"])
     elif change == "brokerage-broad-upstreams":
         by_id["brokerage"]["v2fly"] = ["futu", "itiger", "longbridge"]
     elif change == "lan-late":
@@ -285,9 +285,11 @@ def _domain_policy(domain):
 
 @pytest.mark.parametrize("domain,policy", [
     ("apps.apple.com", "DIRECT"), ("music.apple.com", "DIRECT"),
-    ("www.google.com", "Google"), ("www.youtube.com", "YouTube"),
+    ("www.google.com", "Google"), ("www.youtube.com", "Google"),
     ("api.openai.com", "AI"), ("ai.google.dev", "AI"),
     ("trade.futunn.com", "Brokerage"),
+    ("github.com", "Proxy"), ("web.telegram.org", "Proxy"),
+    ("emby.wtf", "Streaming"),
 ])
 def test_representative_domain_priority(domain, policy):
     assert _domain_policy(domain) == policy

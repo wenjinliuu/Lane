@@ -120,16 +120,12 @@ def test_checked_in_outputs_are_valid_and_udp_fallback_is_fail_closed() -> None:
     assert "Stash / Clash" in stash_text
     assert "Loon 格式" in loon_text
     assert "添加节点订阅" not in shadow_text
-    assert "US Auto" in stash_text and "US Manual" in stash_text
+    assert "US Auto" in stash_text and "US Manual" not in main_text
     assert "Fallback" not in main_text
     assert "South Korea" not in main_text
 
     service_names = config["policies"]["service_groups"]
-    region_names = [
-        name
-        for region in config["policies"]["regions"]
-        for name in (region["auto_name"], region["manual_name"])
-    ]
+    region_names = [region["auto_name"] for region in config["policies"]["regions"]]
     expected_group_names = [BASE_GROUP_NAME, *service_names, *region_names]
     assert [group["name"] for group in stash["proxy-groups"]] == [
         NODE_GROUP_NAME, *expected_group_names
@@ -161,26 +157,33 @@ def test_checked_in_outputs_are_valid_and_udp_fallback_is_fail_closed() -> None:
         assert group["icon"] == f"{icon_base}/{icon_config['icons'][icon_name]}"
 
     expected_icons = {
-        "我的节点": "third-party/qure/Rocket.png",
-        "AI": "third-party/qure/AI.png",
-        "Brokerage": "third-party/qure/Magic.png",
-        "Crypto": "third-party/qure/Cryptocurrency_3.png",
-        "Apple": "third-party/qure/Apple_1.png",
-        "Streaming": "third-party/qure/Netflix.png",
-        "Final": "third-party/qure/Global.png",
-        "US Auto": "third-party/qure/United_States.png",
-        "JP Auto": "third-party/qure/Japan.png",
-        "HK Auto": "third-party/qure/Hong_Kong.png",
-        "TW Auto": "third-party/qure/China.png",
-        "SG Auto": "third-party/qure/Singapore.png",
-        "US Manual": "third-party/qure/United_States.png",
-        "JP Manual": "third-party/qure/Japan.png",
-        "HK Manual": "third-party/qure/Hong_Kong.png",
-        "TW Manual": "third-party/qure/China.png",
-        "SG Manual": "third-party/qure/Singapore.png",
+        "Proxy": "lane/Proxy.png",
+        "我的节点": "lane/Nodes.png",
+        "AI": "lane/AI.png",
+        "Brokerage": "lane/Brokerage.png",
+        "Crypto": "lane/Crypto.png",
+        "TikTok": "lane/TikTok.png",
+        "Streaming": "lane/Streaming.png",
+        "Gaming": "lane/Gaming.png",
+        "Google": "lane/Google.png",
+        "Microsoft": "lane/Microsoft.png",
+        "Apple": "lane/Apple.png",
+        "Final": "lane/Final.png",
+        "US Auto": "lane/US.png",
+        "JP Auto": "lane/JP.png",
+        "HK Auto": "lane/HK.png",
+        "TW Auto": "lane/China.png",
+        "SG Auto": "lane/SG.png",
     }
-    for name, relative in expected_icons.items():
-        assert icon_config["icons"][name] == relative
+    assert icon_config["icons"] == expected_icons
+
+    reserve_icons = ("YouTube.png", "Emby.png", "Telegram.png", "Social.png", "Developer.png")
+    for filename in reserve_icons:
+        path = ROOT / "assets/icons/lane" / filename
+        data = path.read_bytes()
+        assert data[:8] == b"\x89PNG\r\n\x1a\n", filename
+        assert (int.from_bytes(data[16:20], "big"),
+                int.from_bytes(data[20:24], "big")) == (144, 144), filename
 
     for name, relative in icon_config["icons"].items():
         path = ROOT / "assets/icons" / relative
@@ -197,9 +200,10 @@ def test_checked_in_outputs_are_valid_and_udp_fallback_is_fail_closed() -> None:
             if not (target in {"loon", "qx"} and name == NODE_GROUP_NAME)
         )
         assert "raw.githubusercontent.com/Koolson/Qure" not in text
+        assert "third-party/qure" not in text
 
-    assert not (ROOT / "assets/icons/lane").exists()
-    assert not (ROOT / "assets/icons/third-party/qure-derived").exists()
+    assert (ROOT / "assets/icons/lane").is_dir()
+    assert not (ROOT / "assets/icons/third-party").exists()
     assert not (ROOT / "assets/icons/preview.png").exists()
 
 
@@ -312,7 +316,9 @@ def test_render_and_validate_mirror_profiles(tmp_path: Path) -> None:
             no_resolve=bool(entry.get("no_resolve", False)),
             rules=(
                 (Rule("ipcidr", "10.0.0.0/8"),)
-                if entry["id"] in {"brokerage-ip", "telegram-ip", "cn-ip"}
+                if entry["id"] in {"brokerage-ip", "cn-ip"}
+                else (Rule("domain", "example.com"), Rule("ipcidr", "149.154.160.0/20"))
+                if entry["id"] == "proxy-services"
                 else (Rule("domain", "example.com"),)
             ),
         )

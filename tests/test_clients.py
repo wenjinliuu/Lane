@@ -395,20 +395,21 @@ def test_brokerage_keeps_tiger_and_longbridge_to_tested_minimums():
 def test_region_groups_match_positive_terms_and_exclude_info_nodes():
     text = (ROOT / "dist/egern/Lane_egern.yaml").read_text()
     groups = yaml.safe_load(text)["policy_groups"]
-    regional = {next(iter(group.values()))["name"]: group for group in groups[-10:]}
+    all_names = [next(iter(group.values()))["name"] for group in groups]
+    assert not any(name.endswith(" Manual") for name in all_names)
+    regional = {next(iter(group.values()))["name"]: group for group in groups[-5:]}
     for code, label in (("US", "美国"), ("JP", "日本"), ("HK", "香港"), ("TW", "台湾"), ("SG", "新加坡")):
-        for mode, expected_kind in (("Auto", "smart"), ("Manual", "select")):
-            entry = regional[f"{code} {mode}"]
-            assert expected_kind in entry
-            group = entry[expected_kind]
-            expression = group["filter"]
-            assert group["flatten"] is True
-            assert re.search(expression, f"{label} 10x 高倍率")
-            assert re.search(expression, f"{code.lower()} 01")
-            assert re.search(expression, f"S1-{code.lower()} 01")
-            assert not re.search(expression, "韩国 KR 01")
-            assert not re.search(expression, f"{label} 剩余流量：100GB")
-            assert not re.search(expression, f"{code}-官网-测试")
+        entry = regional[f"{code} Auto"]
+        assert "smart" in entry
+        group = entry["smart"]
+        expression = group["filter"]
+        assert group["flatten"] is True
+        assert re.search(expression, f"{label} 10x 高倍率")
+        assert re.search(expression, f"{code.lower()} 01")
+        assert re.search(expression, f"S1-{code.lower()} 01")
+        assert not re.search(expression, "韩国 KR 01")
+        assert not re.search(expression, f"{label} 剩余流量：100GB")
+        assert not re.search(expression, f"{code}-官网-测试")
 
 
 def test_surge_expands_subscription_members_instead_of_selected_node():
@@ -422,13 +423,13 @@ def test_surge_expands_subscription_members_instead_of_selected_node():
     )
     assert groups[1].endswith(
         ",icon-url=https://raw.githubusercontent.com/"
-        "wenjinliuu/Lane/release/assets/icons/third-party/qure/Rocket.png"
+        "wenjinliuu/Lane/release/assets/icons/lane/Nodes.png"
     )
     assert groups[2].startswith(
         f"{BASE_GROUP_NAME} = select,{NODE_GROUP_NAME},US Auto Smart,JP Auto Smart,"
         "HK Auto Smart,TW Auto Smart,SG Auto Smart,icon-url="
     )
-    for line in groups[-10:]:
+    for line in groups[-5:]:
         assert f"include-other-group={NODE_GROUP_NAME}" in line
         assert "policy-regex-filter=" in line
         assert f",{BASE_GROUP_NAME}," not in line
@@ -688,9 +689,7 @@ def test_surge_carries_policy_group_icons_and_shadowrocket_does_not():
     for region in policies["regions"]:
         # icons.yaml stays client neutral, so the Smart group reuses the Auto icon.
         smart = f"{icon_base}/{icon_config['icons'][region['auto_name']]}"
-        manual = f"{icon_base}/{icon_config['icons'][region['manual_name']]}"
         assert surge_groups[region["surge_smart_name"]].endswith(f",icon-url={smart}")
-        assert surge_groups[region["manual_name"]].endswith(f",icon-url={manual}")
     assert "icon-url=" not in surge_groups["Subscription1"]
     assert surge_groups[NODE_GROUP_NAME].endswith(
         f"icon-url={icon_base}/{icon_config['icons'][NODE_GROUP_NAME]}"
@@ -714,6 +713,7 @@ def test_shadowrocket_service_groups_follow_the_built_in_proxy_policy():
         "PROXY" if option == BASE_GROUP_NAME else option
         for option in policies["service_options"]
     ]
+    assert len(expected_options) == 7
     for service in policies["service_groups"]:
         assert groups[service] == (
             f"select,{','.join(expected_options)},policy-select-name=PROXY"
@@ -722,13 +722,39 @@ def test_shadowrocket_service_groups_follow_the_built_in_proxy_policy():
         # url-test is Shadowrocket's automatic type; no extra switch enables it.
         assert groups[region["auto_name"]].startswith("url-test,")
         assert "interval=" in groups[region["auto_name"]]
-        assert groups[region["manual_name"]].startswith("select,")
+    assert any(
+        "/proxy-services.list,PROXY" in line for line in _section(text, "Rule")
+    )
+
+
+def test_merged_component_rule_files_are_not_published_separately():
+    retired = ("emby", "youtube", "telegram", "social", "developer", "telegram-ip")
+    for target in TARGETS:
+        names = {path.name for path in (ROOT / "dist" / target / RULES_DIR).iterdir()}
+        for stem in retired:
+            assert not any(
+                name == f"{stem}.{ext}" or name.startswith(f"{stem}-")
+                for name in names
+                for ext in ("list", "lsr", "yaml", "json", "srs", "mrs")
+            ), f"{target} still publishes retired {stem}"
+    shared_names = {path.name for path in (ROOT / "dist/mihomo/rules").iterdir()}
+    for stem in retired:
+        assert not any(name.startswith(f"{stem}-") for name in shared_names)
+
+    # QX must map proxy-services' Proxy policy to its renamed 代理选择 group.
+    qx_profile = (ROOT / "dist/qx/Lane_qx.conf").read_text(encoding="utf-8")
+    assert f"tag=proxy-services, force-policy={QX_BASE_GROUP_NAME}," in qx_profile
+    qx_lines = [
+        line for line in (ROOT / "dist/qx/rules/proxy-services.list").read_text().splitlines()
+        if line and not line.startswith("#")
+    ]
+    assert qx_lines and all(line.endswith(f",{QX_BASE_GROUP_NAME}") for line in qx_lines)
 
 
 @pytest.mark.parametrize("target,old,new,error", [
     ("surge", ",icon-url=", ",icon-uri=", "Surge 我的节点"),
     ("surge", "policy-regex-filter=(?i)", 'policy-regex-filter="(?i)', "must not be quoted"),
-    ("surge", "Google_Search.png", "Missing.png", "missing self-hosted icon"),
+    ("surge", "Google.png", "Missing.png", "missing self-hosted icon"),
     ("stash", "  include-all: true\n",
      "  include-all: false\n", "Stash 我的节点"),
     ("flclash", "  include-all-providers: true\n",

@@ -61,11 +61,10 @@ Clash Verge Rev 的 `我的节点` 与地区组会通过 `include-all-providers`
 
 ## 策略组怎么选
 
-- `我的节点`：查看并手动选择全部真实节点（已自动过滤“剩余流量”“到期时间”“官网”等非节点公告条目）；QX 和 Shadowrocket 不显示此组。
-- `Proxy`：默认代理入口，可选择全部节点或地区自动组；QX 中显示为 `代理选择`。
-- `XX Auto`：自动选择该地区表现最佳的节点；Surge（`XX Auto Smart`）与 Egern 采用原生 `smart` 智能选路，其余客户端（含兼容正式版的 Stash）使用 `url-test` / 测速组。
-- `XX Manual`：手动选择该地区节点。
-- 服务组：默认跟随基础代理入口，也可单独选择 `DIRECT`、地区 Auto 或 Manual。
+- `我的节点`：位于最上方，查看并手动选择全部真实节点（已自动过滤“剩余流量”“到期时间”“官网”等非节点公告条目）；Loon 为远端筛选器，QX 和 Shadowrocket 不显示此组。
+- `Proxy`：默认代理入口，可选择 `我的节点` 或五个地区自动组；QX 中显示为 `代理选择`。
+- `XX Auto`：自动选择该地区表现最佳的节点；Surge（`XX Auto Smart`）与 Egern 采用原生 `smart` 智能选路，其余客户端（含兼容正式版的 Stash）使用 `url-test` / 测速组。已移除冗余的地区手动组 `XX Manual`。
+- 服务组（10 组）：默认跟随基础代理入口，共 7 个选项（`Proxy`、`DIRECT` 与 5 个地区 Auto）。Emby 已并入 `Streaming`，YouTube 已并入 `Google`，Telegram（含 IP）、Social 与 Developer 合并为 `proxy-services` 走 `Proxy`。
 
 `Brokerage` 和 `Crypto` 只控制网络路径，不保证登录、入金或交易成功。Crypto 当前只包含
 Binance、OKX、Bybit 和 Bitget；网络能够正常访问时，可以手动选择 `DIRECT`。
@@ -94,7 +93,7 @@ Lane 的 `AppleCN` 位于 `Streaming` 之前，确保中国大陆账号的 App S
 
 ### 如何安全开启 IPv6 双栈？
 
-Lane 默认生成 IPv4-only 配置以规避国内部分网络与代理节点的 IPv6 兼容问题，但远端 `cn-ip`、`lan`、`telegram-ip` 规则始终保持纯 BGP IPv4+IPv6 双栈同步更新。如需开启双栈，可在本地配置中按客户端调整：
+Lane 默认生成 IPv4-only 配置以规避国内部分网络与代理节点的 IPv6 兼容问题，但远端 `cn-ip`、`lan` 与 `proxy-services`（含 Telegram IP）规则始终保持纯 BGP IPv4+IPv6 双栈同步更新。如需开启双栈，可在本地配置中按客户端调整：
 
 - Loon：`ip-mode = prefer-v4`、`ipv6-vif = auto`
 - Stash / FlClash / Clash Verge Rev：`ipv6: true`（Mihomo 另设 `dns.ipv6: true`）

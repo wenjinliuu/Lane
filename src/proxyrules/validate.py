@@ -50,9 +50,8 @@ def _validate_policy_graph(policies: dict[str, Any]) -> None:
     base_names = {entry["name"] for entry in policies["base_groups"]}
     regions = policies["regions"]
     region_auto_names = {entry["auto_name"] for entry in regions}
-    region_manual_names = {entry["manual_name"] for entry in regions}
     services = set(policies["service_groups"])
-    all_groups = base_names | region_auto_names | region_manual_names | services
+    all_groups = base_names | region_auto_names | services
 
     graph: dict[str, set[str]] = {name: set() for name in all_groups}
     for service in services:
@@ -304,7 +303,6 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
     expected_groups = (
         {item["name"] for item in config["policies"]["base_groups"]}
         | {item["auto_name"] for item in config["policies"]["regions"]}
-        | {item["manual_name"] for item in config["policies"]["regions"]}
         | set(config["policies"]["service_groups"])
     )
     stash_groups = {entry["name"] for entry in stash.get("proxy-groups", [])}
@@ -350,10 +348,11 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
 
     policies = config["policies"]
     node_interval = config["project"]["updates"]["node_interval"]
-    expected_order = [BASE_GROUP_NAME, *policies["service_groups"], *[
-        name for region in policies["regions"]
-        for name in (region["auto_name"], region["manual_name"])
-    ]]
+    expected_order = [
+        BASE_GROUP_NAME,
+        *policies["service_groups"],
+        *[region["auto_name"] for region in policies["regions"]],
+    ]
     icon_config = config["icons"]
     icon_base = icon_config["base"].rstrip("/")
     icon_urls = {
@@ -384,8 +383,11 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
         raise ValidationError(
             "shadowrocket: icons must remain omitted; it has no policy-group icon parameter"
         )
-    if any("raw.githubusercontent.com/Koolson/Qure" in text for text in texts.values()):
-        raise ValidationError("Generated profiles must not depend on the external Qure URL")
+    if any(
+        "raw.githubusercontent.com/Koolson/Qure" in text or "third-party/qure" in text
+        for text in texts.values()
+    ):
+        raise ValidationError("Generated profiles must not depend on external or legacy Qure icons")
 
     filters = build_filters(policies)
     exclude_filter = filters["exclude"]
@@ -469,20 +471,17 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
                     f"{display_name} {service} options differ from the manifest"
                 )
         for region in policies["regions"]:
-            for name, group_type in (
-                (region["auto_name"], "url-test"),
-                (region["manual_name"], "select"),
+            name = region["auto_name"]
+            group = groups_by_name[name]
+            if (
+                group.get("type") != "url-test"
+                or group.get("include-all-providers") is not True
+                or group.get("filter") != filters["regions_positive"][region["name"]]
+                or group.get("exclude-filter") != exclude_filter
             ):
-                group = groups_by_name[name]
-                if (
-                    group.get("type") != group_type
-                    or group.get("include-all-providers") is not True
-                    or group.get("filter") != filters["regions_positive"][region["name"]]
-                    or group.get("exclude-filter") != exclude_filter
-                ):
-                    raise ValidationError(
-                        f"Invalid {display_name} region group: {name}"
-                    )
+                raise ValidationError(
+                    f"Invalid {display_name} region group: {name}"
+                )
         dns = profile.get("dns", {})
         if (
             dns.get("enable") is not True
@@ -552,10 +551,13 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
         for line in _section(texts["surge"], "Proxy Group")
     }
     smart_names = [region["surge_smart_name"] for region in policies["regions"]]
-    surge_order = ["Subscription1", NODE_GROUP_NAME, BASE_GROUP_NAME, *policies["service_groups"], *[
-        name for region in policies["regions"]
-        for name in (region["surge_smart_name"], region["manual_name"])
-    ]]
+    surge_order = [
+        "Subscription1",
+        NODE_GROUP_NAME,
+        BASE_GROUP_NAME,
+        *policies["service_groups"],
+        *smart_names,
+    ]
     if list(surge_groups) != surge_order:
         raise ValidationError("surge: invalid hidden pool, service or region group order")
     if surge_groups["Subscription1"] != (
@@ -589,27 +591,25 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
         f"{surge_icon(BASE_GROUP_NAME)}"
     ):
         raise ValidationError("Surge Proxy must expose Smart groups and 我的节点")
-    surge_options = [BASE_GROUP_NAME, "DIRECT"]
-    for region in policies["regions"]:
-        surge_options.extend([region["surge_smart_name"], region["manual_name"]])
+    surge_options = [BASE_GROUP_NAME, "DIRECT", *smart_names]
     for service in policies["service_groups"]:
         expected = f"select,{','.join(surge_options)}{surge_icon(service)}"
         if surge_groups[service] != expected:
             raise ValidationError(f"Surge {service} options differ from the Smart manifest")
     benchmark = config["project"]["benchmark"]
     for region in policies["regions"]:
-        for name, group_type in ((region["auto_name"], "url-test"), (region["manual_name"], "select")):
-            group = stash_by_name[name]
-            if (group["type"] != group_type or not group.get("include-all")
-                    or group.get("filter") != filters["regions_positive"][region["name"]]
-                    or "exclude-filter" in group):
-                raise ValidationError(f"Invalid Stash region group: {name}")
-            if group_type == "url-test" and (
-                group.get("interval") != benchmark["interval"]
-                or group.get("tolerance") != benchmark["tolerance"]
-                or group.get("lazy") != benchmark["lazy"]
-            ):
-                raise ValidationError(f"Invalid Stash url-test benchmark settings: {name}")
+        name = region["auto_name"]
+        group = stash_by_name[name]
+        if (group["type"] != "url-test" or not group.get("include-all")
+                or group.get("filter") != filters["regions_positive"][region["name"]]
+                or "exclude-filter" in group):
+            raise ValidationError(f"Invalid Stash region group: {name}")
+        if (
+            group.get("interval") != benchmark["interval"]
+            or group.get("tolerance") != benchmark["tolerance"]
+            or group.get("lazy") != benchmark["lazy"]
+        ):
+            raise ValidationError(f"Invalid Stash url-test benchmark settings: {name}")
         suffix = (
             f"include-other-group={NODE_GROUP_NAME},"
             f"policy-regex-filter={filters['regions'][region['name']]}"
@@ -618,10 +618,6 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
             f"smart,{suffix}{surge_icon(region['auto_name'])}"
         ):
             raise ValidationError(f"Surge {region['surge_smart_name']} must be a Smart group")
-        if surge_groups[region["manual_name"]] != (
-            f"select,{suffix}{surge_icon(region['manual_name'])}"
-        ):
-            raise ValidationError(f"Surge {region['manual_name']} must expand 我的节点")
 
     egern = yaml.safe_load(texts["egern"])
     egern_groups = {next(iter(group.values()))["name"]: group for group in egern["policy_groups"]}
@@ -649,15 +645,15 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
         if egern_groups[service]["select"]["policies"] != options:
             raise ValidationError(f"Egern {service} options differ from the manifest")
     for region in policies["regions"]:
-        for name, kind in ((region["auto_name"], "smart"), (region["manual_name"], "select")):
-            if kind not in egern_groups[name]:
-                raise ValidationError(f"Egern {name} must use native {kind} group type")
-            group = egern_groups[name][kind]
-            if (group.get("policies") != [NODE_GROUP_NAME] or not group.get("flatten")
-                    or group.get("filter") != filters["regions"][region["name"]]):
-                raise ValidationError(f"Egern {name} must flatten and filter 我的节点")
-            if kind == "smart" and any(k in group for k in ("interval", "tolerance", "timeout")):
-                raise ValidationError(f"Egern smart group must not set auto_test tuning keys: {name}")
+        name = region["auto_name"]
+        if "smart" not in egern_groups[name]:
+            raise ValidationError(f"Egern {name} must use native smart group type")
+        group = egern_groups[name]["smart"]
+        if (group.get("policies") != [NODE_GROUP_NAME] or not group.get("flatten")
+                or group.get("filter") != filters["regions"][region["name"]]):
+            raise ValidationError(f"Egern {name} must flatten and filter 我的节点")
+        if any(k in group for k in ("interval", "tolerance", "timeout")):
+            raise ValidationError(f"Egern smart group must not set auto_test tuning keys: {name}")
     if egern["rules"][-2:] != [{"geoip": {"match": "CN", "policy": "DIRECT"}},
                                {"default": {"policy": "Final"}}]:
         raise ValidationError("Egern final routing rules are invalid")
@@ -681,10 +677,7 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
     qx_expected_order = [
         QX_BASE_GROUP_NAME,
         *policies["service_groups"],
-        *[
-            name for region in policies["regions"]
-            for name in (region["auto_name"], region["manual_name"])
-        ],
+        *auto_names,
     ]
     if list(qx_groups) != qx_expected_order:
         raise ValidationError("QX group order differs from the manifest")
@@ -709,10 +702,11 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
     if f"static = {BASE_GROUP_NAME}," in texts["qx"]:
         raise ValidationError("QX must not redefine its reserved proxy policy token")
     for region in policies["regions"]:
-        for name, kind in ((region["auto_name"], "url-latency-benchmark"), (region["manual_name"], "static")):
-            actual, value = qx_groups[name]
-            if actual != kind or f"server-tag-regex={filters['regions'][region['name']]}" not in value:
-                raise ValidationError(f"Invalid QX region group: {name}")
+        name = region["auto_name"]
+        actual, value = qx_groups[name]
+        if (actual != "url-latency-benchmark"
+                or f"server-tag-regex={filters['regions'][region['name']]}" not in value):
+            raise ValidationError(f"Invalid QX region group: {name}")
     ipv4_routes = ", ".join(IPV4_EXCLUDED_ROUTES)
     for target, key in (("qx", "excluded_routes"), ("surge", "tun-excluded-routes")):
         if f"{key} = {ipv4_routes}" not in texts[target].splitlines():
@@ -732,10 +726,7 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
         NODE_GROUP_NAME,
         BASE_GROUP_NAME,
         *policies["service_groups"],
-        *[
-            name for region in policies["regions"]
-            for name in (region["auto_name"], region["manual_name"])
-        ],
+        *auto_names,
         "DIRECT",
         SING_BOX_PLACEHOLDER_TAG,
     ]
@@ -887,8 +878,18 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
                 settings = dict(part.strip().split("=", 1) for part in line.split(",")[1:] if "=" in part)
                 settings = {name.strip(): value.strip() for name, value in settings.items()}
                 actual_policies.append(settings.get(key))
-            expected_native = ["direct" if target == "qx" and p == "DIRECT" else p
-                               for p in expected_policy_list]
+            expected_native = [
+                (
+                    "direct"
+                    if p == "DIRECT"
+                    else QX_BASE_GROUP_NAME
+                    if p == BASE_GROUP_NAME
+                    else p
+                )
+                if target == "qx"
+                else p
+                for p in expected_policy_list
+            ]
             if target == "loon":
                 expected_native.append(LOON_CN_REGION_RULE_POLICY)
             elif target == "qx":
@@ -937,6 +938,22 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
                 )
             if target == "egern" and not isinstance(yaml.safe_load(path.read_text()), dict):
                 raise ValidationError(f"Invalid Egern rule set: {path}")
+        if target != "stash":
+            expected_target_files = {
+                filename
+                for rule_id in target_rule_ids
+                for filename in rule_filenames(target, rule_id)
+            }
+            actual_target_files = {
+                item.name
+                for item in (dist / target / RULES_DIR).iterdir()
+                if item.is_file()
+                and item.suffix in {".list", ".lsr", ".yaml", ".json", ".srs", ".mrs"}
+            }
+            if actual_target_files != expected_target_files:
+                raise ValidationError(
+                    f"{target}: {RULES_DIR} contains missing or stale generated rule files"
+                )
         for legacy_name in ("rules-full", "rules-profile"):
             if (dist / target / legacy_name).exists():
                 raise ValidationError(
@@ -1125,6 +1142,24 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
                 or entry.get("exact_duplicates_removed", -1) < 0
                 or audit.get("total_candidates") != audit_sum):
             raise ValidationError(f"Invalid single-tier counts for {rule_id}")
+        declared_components = entries_by_id[rule_id].get("components")
+        if declared_components:
+            meta_components = entry.get("components")
+            expected_comp_ids = [comp["id"] for comp in declared_components]
+            if (
+                not isinstance(meta_components, list)
+                or [item.get("id") for item in meta_components] != expected_comp_ids
+                or any(
+                    not isinstance(item.get("rules"), int)
+                    or item["rules"] < 0
+                    or not isinstance(item.get("exact_duplicates_removed"), int)
+                    or item["exact_duplicates_removed"] < 0
+                    for item in meta_components
+                )
+            ):
+                raise ValidationError(f"Invalid component metadata for {rule_id}")
+        elif "components" in entry:
+            raise ValidationError(f"Unexpected component metadata for {rule_id}")
     if (window.get("source", {}).get("id") != "cn_ip_primary"
             or window.get("window") != {
                 "snapshot_days": 5,

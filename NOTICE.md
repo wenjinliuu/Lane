@@ -8,14 +8,14 @@ remain available in the upstream repository.
 Telegram network ranges are retrieved from Telegram's official
 [`cidr.txt`](https://core.telegram.org/resources/cidr.txt) resource.
 
-Policy icons are self-hosted under `assets/icons` as a small attributed subset
-copied unchanged from
-[`Koolson/Qure`](https://github.com/Koolson/Qure) commit
-`b16b260625f873266f6a6a9b88710132774997b8`. Qure does not publish a standard
-open-source license: its README requests attribution, restricts commercial use,
-and assigns the underlying marks to their respective owners. The copied files
-under `assets/icons/third-party/` are therefore excluded from Lane's MIT grant;
-detailed provenance and the active mapping are in `assets/icons/README.md`.
+Policy icons under `assets/icons/lane/` are Lane's own original iOS 26 Liquid
+Glass assets (`144×144` RGBA PNG) distributed under Lane's MIT License; the
+legacy `Koolson/Qure` subset under `assets/icons/third-party/` has been removed.
+Third-party product names and marks (such as Apple, Google, Microsoft, TikTok,
+YouTube, Emby, Telegram, and X) remain the property of their respective owners
+and are depicted solely to identify the corresponding user-selected routing
+groups; Lane is not affiliated with or endorsed by those owners. Detailed layout
+and active/reserve mappings are in `assets/icons/README.md`.
 
 The configuration layout and icon approach were informed by
 [`Repcz/Tool`](https://github.com/Repcz/Tool); no Repcz rule list is vendored.

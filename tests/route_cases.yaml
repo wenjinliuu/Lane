@@ -145,13 +145,53 @@ cases:
       ruleset: streaming
       policy: Streaming
 
-  - id: youtube-before-google
+  - id: streaming-emby-merged
+    input:
+      type: domain
+      value: emby.wtf
+    expected:
+      ruleset: streaming
+      policy: Streaming
+
+  - id: proxy-services-telegram-domain
+    input:
+      type: domain
+      value: web.telegram.org
+    expected:
+      ruleset: proxy-services
+      policy: Proxy
+
+  - id: proxy-services-telegram-ip
+    input:
+      type: ip
+      value: 149.154.167.51
+    expected:
+      ruleset: proxy-services
+      policy: Proxy
+
+  - id: proxy-services-social-domain
+    input:
+      type: domain
+      value: x.com
+    expected:
+      ruleset: proxy-services
+      policy: Proxy
+
+  - id: proxy-services-developer-domain
+    input:
+      type: domain
+      value: github.com
+    expected:
+      ruleset: proxy-services
+      policy: Proxy
+
+  - id: youtube-merged-into-google
     input:
       type: domain
       value: www.youtube.com
     expected:
-      ruleset: youtube
-      policy: YouTube
+      ruleset: google
+      policy: Google
 
   - id: brokerage-domain
     input:

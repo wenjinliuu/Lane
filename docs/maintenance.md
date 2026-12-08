@@ -35,7 +35,7 @@
 - 中国 IPv4/IPv6：`gaoyifan/china-operator-ip`（纯 BGP `china.txt` / `china6.txt`）的 3-of-5 稳定窗口
 - 中国 IPv4 独立对照：`misakaio/chnroutes2`，只验证，不并入规则
 - AppleCN：`felixonmars/dnsmasq-china-list` 的 Apple 数据与 v2fly `apple@cn`
-- 图标：仓库内自托管的 Qure 固定提交原文件
+- 图标：仓库内自托管原创 iOS 26 液态玻璃图标（`assets/icons/lane/`，17 枚启用 + 5 枚归档备用，MIT 许可）
 
 GoogleCN 不得恢复。DNS 加速名单不等于网络直连可达；Google 流量统一交给 Google 策略组。
 AppleCN 保留，因为其大陆 CDN 例外具有独立路由意义。
@@ -45,31 +45,34 @@ AppleCN 保留，因为其大陆 CDN 例外具有独立路由意义。
 整体采用首匹配：
 
 1. LAN 与用户自定义规则
-2. AppleCN 与各业务服务规则
+2. AppleCN 与各业务服务规则（含合并后的 `streaming`、`proxy-services` 与 `google`）
 3. Brokerage IP
 4. China 域名
 5. 完整的 `geolocation-!cn` / General Proxy
-6. Telegram IP
-7. CN IP
-8. 客户端 `GEOIP,CN`（Loon 与 Quantumult X 均通过末位远程 `cn-region` 规则承载；sing-box 由 `cn-ip.srs` 前置 `action: resolve` 承担）
-9. Final
+6. CN IP
+7. 客户端 `GEOIP,CN`（Loon 与 Quantumult X 均通过末位远程 `cn-region` 规则承载；sing-box 由 `cn-ip.srs` 前置 `action: resolve` 承担）
+8. Final
 
 关键原因：
 
+- `proxy-services` 必须位于 `google`、`microsoft`、`apple` 与 `china` 之前，保留原 `developer` 优先于大厂组、`social`/`developer` 的 `.cn` 条目不回落 `china` 的首匹配语义，并启用 `no_resolve: true` 确保其内 `telegram-ip` CIDR 不触发普通域名解析。
 - Brokerage IP 必须位于 China / CN IP 之前；真机交易测试已证明顺序反转会使富途交易失败。
 - China 必须位于 General Proxy 之前，让已知中国域名优先直连。
 - General Proxy 必须位于 CN IP 之前，保护已知境外域名不被临时解析到的中国 IP 误判。
 - CN IP 不得加 `no-resolve`；否则域名请求会跳过 Lane 的 CN-IP 快照。
 - Loon 与 Quantumult X 的本地规则优先级均高于远程规则，因此 `GEOIP,CN` 必须放在末位远程规则 `cn-region` 中，本地规则段只保留 `FINAL,Final` / `final,Final`。
 
-## 业务范围
+## 业务范围与声明式分类合并
 
+- **可见策略组（精简后）**：入口保持 `我的节点` 在最上方 + `Proxy`（Loon/QX/Shadowrocket 维持各自客户端特例）；地区仅保留 US/JP/HK/TW/SG 5 个 `Auto`（Surge 为 `Auto Smart`），移除 5 个 `XX Manual`；业务组 10 个（`AI`、`Brokerage`、`Crypto`、`TikTok`、`Streaming`、`Gaming`、`Google`、`Microsoft`、`Apple`、`Final`），每组固定 7 个选项（`Proxy`、`DIRECT` + 5 个地区自动组）。
+- **`components` 声明式合并（源码保分类、远端零碎片）**：已合并的分类不在 `dist/` 发布独立规则文件，但在 `config/rulesets.yaml` 以 `components` 子项独立维护并在 `dist/metadata.json` 记录各子分类规则数；原 `rules/custom/emby.list` 与同批次生成的 5 枚备用图标（`assets/icons/lane/{YouTube,Emby,Telegram,Social,Developer}.png`）均保留在仓库中。日后如需将任一分类拆回独立策略组，只需把对应 `component` 提为顶层 ruleset，并在 `config/policies.yaml` 与 `config/icons.yaml` 重新登记即可。
+  - `streaming`：`emby` + `streaming-core`（Netflix、Disney、HBO/Max、Prime Video、Hulu、Spotify、Twitch、Apple TV+、Apple Music、Bahamut、DAZN、Niconico、Abema、TVer、Viu、myTV SUPER、SoundCloud、Tidal）。
+  - `proxy-services`（策略 `Proxy`，`no_resolve: true`）：`telegram` + `social` + `developer` + `telegram-ip`（Telegram 官方 14 条双栈 CIDR，与 `lan` / `brokerage-ip` / `cn-ip` 零重叠）。
+  - `google`：`youtube` + `google-core`（178 条 `youtube` 与 `google` 精确去重，但保留 `youtube` 子项便于拆回）。
 - AI：`v2fly` `category-ai-!cn` + `rules/custom/ai.list`（仅补充 `v2fly` 尚未覆盖的 `suno.com`、`v0.dev`、`lovable.dev`、`bolt.new`）。
 - Brokerage：Futu / Moomoo 使用上游、补充域名和 63 个 CIDR；Tiger 仅保留
-  `skytigris.cn`；Longbridge 仅保留 `geotest.lbkrs.com`；Schwab 保留独立规则文件但
-  路由到 Brokerage。
+  `skytigris.cn`；Longbridge 仅保留 `geotest.lbkrs.com`；Schwab 例外保留独立规则文件并路由到 Brokerage。
 - Crypto：仅 Binance、OKX、Bybit、Bitget。
-- Streaming：Netflix、Disney、HBO/Max、Prime Video、Hulu、Spotify、Twitch、Apple TV+、Apple Music、Bahamut、DAZN、Niconico、Abema、TVer、Viu、myTV SUPER、SoundCloud、Tidal。
 - 不内置广告拦截、业务 Reject、脚本、重写或 MitM。
 
 ## 客户端约束
@@ -112,7 +115,7 @@ AppleCN 保留，因为其大陆 CDN 例外具有独立路由意义。
 ### Shadowrocket
 
 - 不生成 `我的节点` 或 `Proxy` 基础组；服务组使用 App 内置 `PROXY`，不输出策略组图标。
-- 地区 `url-test` 与 `select` 组通过负向前瞻 `policy-regex-filter` 排除信息节点。
+- 地区 `url-test` 组通过负向前瞻 `policy-regex-filter` 排除信息节点。
 
 ### FlClash（Android）与 Clash Verge Rev（Windows / macOS / Linux）
 
@@ -131,7 +134,7 @@ AppleCN 保留，因为其大陆 CDN 例外具有独立路由意义。
 
 - 地区只保留 US、JP、HK、TW、SG，规则正向项保持国旗、中文全称、英文全称与带边界代码（新加坡含 `狮`/`獅`）。
 - 信息节点过滤统一声明在 `config/policies.yaml` 的 `exclude_pattern`（不含逗号，确保 Surge 无引号语法安全）：Mihomo（FlClash / Clash Verge Rev）使用原生 `exclude-filter`（Go RE2 安全）；Loon / Surge / Egern / QX / Shadowrocket 使用负向前瞻 `(?!...)`；Stash 暂不写入 5.1 Beta 专属的 `exclude-filter` 以兼容 5.0 正式版。
-- 策略图标统一自托管于 `assets/icons/third-party/qure/`（固定 Qure 提交原文件，不纳入 MIT 许可）。
+- 策略图标统一自托管于 `assets/icons/lane/`（原创 `144×144` RGBA Apple 连续圆角液态玻璃 PNG，随仓库采用 MIT 许可；`TW Auto` 继续映射 `China.png`；原 `third-party/qure/` 已移除）。
 
 ## CN-IP 无人值守更新与告警
 

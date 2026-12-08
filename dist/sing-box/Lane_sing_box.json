@@ -77,15 +77,10 @@
         "Proxy",
         "DIRECT",
         "US Auto",
-        "US Manual",
         "JP Auto",
-        "JP Manual",
         "HK Auto",
-        "HK Manual",
         "TW Auto",
-        "TW Manual",
-        "SG Auto",
-        "SG Manual"
+        "SG Auto"
       ],
       "default": "Proxy"
     },
@@ -96,15 +91,10 @@
         "Proxy",
         "DIRECT",
         "US Auto",
-        "US Manual",
         "JP Auto",
-        "JP Manual",
         "HK Auto",
-        "HK Manual",
         "TW Auto",
-        "TW Manual",
-        "SG Auto",
-        "SG Manual"
+        "SG Auto"
       ],
       "default": "Proxy"
     },
@@ -115,34 +105,10 @@
         "Proxy",
         "DIRECT",
         "US Auto",
-        "US Manual",
         "JP Auto",
-        "JP Manual",
         "HK Auto",
-        "HK Manual",
         "TW Auto",
-        "TW Manual",
-        "SG Auto",
-        "SG Manual"
-      ],
-      "default": "Proxy"
-    },
-    {
-      "type": "selector",
-      "tag": "YouTube",
-      "outbounds": [
-        "Proxy",
-        "DIRECT",
-        "US Auto",
-        "US Manual",
-        "JP Auto",
-        "JP Manual",
-        "HK Auto",
-        "HK Manual",
-        "TW Auto",
-        "TW Manual",
-        "SG Auto",
-        "SG Manual"
+        "SG Auto"
       ],
       "default": "Proxy"
     },
@@ -153,34 +119,10 @@
         "Proxy",
         "DIRECT",
         "US Auto",
-        "US Manual",
         "JP Auto",
-        "JP Manual",
         "HK Auto",
-        "HK Manual",
         "TW Auto",
-        "TW Manual",
-        "SG Auto",
-        "SG Manual"
-      ],
-      "default": "Proxy"
-    },
-    {
-      "type": "selector",
-      "tag": "Emby",
-      "outbounds": [
-        "Proxy",
-        "DIRECT",
-        "US Auto",
-        "US Manual",
-        "JP Auto",
-        "JP Manual",
-        "HK Auto",
-        "HK Manual",
-        "TW Auto",
-        "TW Manual",
-        "SG Auto",
-        "SG Manual"
+        "SG Auto"
       ],
       "default": "Proxy"
     },
@@ -191,15 +133,10 @@
         "Proxy",
         "DIRECT",
         "US Auto",
-        "US Manual",
         "JP Auto",
-        "JP Manual",
         "HK Auto",
-        "HK Manual",
         "TW Auto",
-        "TW Manual",
-        "SG Auto",
-        "SG Manual"
+        "SG Auto"
       ],
       "default": "Proxy"
     },
@@ -210,72 +147,10 @@
         "Proxy",
         "DIRECT",
         "US Auto",
-        "US Manual",
         "JP Auto",
-        "JP Manual",
         "HK Auto",
-        "HK Manual",
         "TW Auto",
-        "TW Manual",
-        "SG Auto",
-        "SG Manual"
-      ],
-      "default": "Proxy"
-    },
-    {
-      "type": "selector",
-      "tag": "Telegram",
-      "outbounds": [
-        "Proxy",
-        "DIRECT",
-        "US Auto",
-        "US Manual",
-        "JP Auto",
-        "JP Manual",
-        "HK Auto",
-        "HK Manual",
-        "TW Auto",
-        "TW Manual",
-        "SG Auto",
-        "SG Manual"
-      ],
-      "default": "Proxy"
-    },
-    {
-      "type": "selector",
-      "tag": "Social",
-      "outbounds": [
-        "Proxy",
-        "DIRECT",
-        "US Auto",
-        "US Manual",
-        "JP Auto",
-        "JP Manual",
-        "HK Auto",
-        "HK Manual",
-        "TW Auto",
-        "TW Manual",
-        "SG Auto",
-        "SG Manual"
-      ],
-      "default": "Proxy"
-    },
-    {
-      "type": "selector",
-      "tag": "Developer",
-      "outbounds": [
-        "Proxy",
-        "DIRECT",
-        "US Auto",
-        "US Manual",
-        "JP Auto",
-        "JP Manual",
-        "HK Auto",
-        "HK Manual",
-        "TW Auto",
-        "TW Manual",
-        "SG Auto",
-        "SG Manual"
+        "SG Auto"
       ],
       "default": "Proxy"
     },
@@ -286,15 +161,10 @@
         "Proxy",
         "DIRECT",
         "US Auto",
-        "US Manual",
         "JP Auto",
-        "JP Manual",
         "HK Auto",
-        "HK Manual",
         "TW Auto",
-        "TW Manual",
-        "SG Auto",
-        "SG Manual"
+        "SG Auto"
       ],
       "default": "Proxy"
     },
@@ -305,15 +175,10 @@
         "Proxy",
         "DIRECT",
         "US Auto",
-        "US Manual",
         "JP Auto",
-        "JP Manual",
         "HK Auto",
-        "HK Manual",
         "TW Auto",
-        "TW Manual",
-        "SG Auto",
-        "SG Manual"
+        "SG Auto"
       ],
       "default": "Proxy"
     },
@@ -324,15 +189,10 @@
         "Proxy",
         "DIRECT",
         "US Auto",
-        "US Manual",
         "JP Auto",
-        "JP Manual",
         "HK Auto",
-        "HK Manual",
         "TW Auto",
-        "TW Manual",
-        "SG Auto",
-        "SG Manual"
+        "SG Auto"
       ],
       "default": "Proxy"
     },
@@ -343,15 +203,10 @@
         "Proxy",
         "DIRECT",
         "US Auto",
-        "US Manual",
         "JP Auto",
-        "JP Manual",
         "HK Auto",
-        "HK Manual",
         "TW Auto",
-        "TW Manual",
-        "SG Auto",
-        "SG Manual"
+        "SG Auto"
       ],
       "default": "Proxy"
     },
@@ -366,13 +221,6 @@
       "tolerance": 50
     },
     {
-      "type": "selector",
-      "tag": "US Manual",
-      "outbounds": [
-        "请替换为你的节点"
-      ]
-    },
-    {
       "type": "urltest",
       "tag": "JP Auto",
       "outbounds": [
@@ -381,13 +229,6 @@
       "url": "http://cp.cloudflare.com/generate_204",
       "interval": "600s",
       "tolerance": 50
-    },
-    {
-      "type": "selector",
-      "tag": "JP Manual",
-      "outbounds": [
-        "请替换为你的节点"
-      ]
     },
     {
       "type": "urltest",
@@ -400,13 +241,6 @@
       "tolerance": 50
     },
     {
-      "type": "selector",
-      "tag": "HK Manual",
-      "outbounds": [
-        "请替换为你的节点"
-      ]
-    },
-    {
       "type": "urltest",
       "tag": "TW Auto",
       "outbounds": [
@@ -417,13 +251,6 @@
       "tolerance": 50
     },
     {
-      "type": "selector",
-      "tag": "TW Manual",
-      "outbounds": [
-        "请替换为你的节点"
-      ]
-    },
-    {
       "type": "urltest",
       "tag": "SG Auto",
       "outbounds": [
@@ -432,13 +259,6 @@
       "url": "http://cp.cloudflare.com/generate_204",
       "interval": "600s",
       "tolerance": 50
-    },
-    {
-      "type": "selector",
-      "tag": "SG Manual",
-      "outbounds": [
-        "请替换为你的节点"
-      ]
     },
     {
       "type": "direct",
@@ -492,16 +312,8 @@
         "outbound": "Crypto"
       },
       {
-        "rule_set": "youtube",
-        "outbound": "YouTube"
-      },
-      {
         "rule_set": "tiktok",
         "outbound": "TikTok"
-      },
-      {
-        "rule_set": "emby",
-        "outbound": "Emby"
       },
       {
         "rule_set": "streaming",
@@ -512,16 +324,8 @@
         "outbound": "Gaming"
       },
       {
-        "rule_set": "telegram",
-        "outbound": "Telegram"
-      },
-      {
-        "rule_set": "social",
-        "outbound": "Social"
-      },
-      {
-        "rule_set": "developer",
-        "outbound": "Developer"
+        "rule_set": "proxy-services",
+        "outbound": "Proxy"
       },
       {
         "rule_set": "google",
@@ -546,10 +350,6 @@
       {
         "rule_set": "proxy",
         "outbound": "Final"
-      },
-      {
-        "rule_set": "telegram-ip",
-        "outbound": "Telegram"
       },
       {
         "action": "resolve",
@@ -610,26 +410,10 @@
         "update_interval": "24h"
       },
       {
-        "tag": "youtube",
-        "type": "remote",
-        "format": "binary",
-        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/sing-box/rules/youtube.srs",
-        "download_detour": "Proxy",
-        "update_interval": "24h"
-      },
-      {
         "tag": "tiktok",
         "type": "remote",
         "format": "binary",
         "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/sing-box/rules/tiktok.srs",
-        "download_detour": "Proxy",
-        "update_interval": "24h"
-      },
-      {
-        "tag": "emby",
-        "type": "remote",
-        "format": "binary",
-        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/sing-box/rules/emby.srs",
         "download_detour": "Proxy",
         "update_interval": "24h"
       },
@@ -650,26 +434,10 @@
         "update_interval": "24h"
       },
       {
-        "tag": "telegram",
+        "tag": "proxy-services",
         "type": "remote",
         "format": "binary",
-        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/sing-box/rules/telegram.srs",
-        "download_detour": "Proxy",
-        "update_interval": "24h"
-      },
-      {
-        "tag": "social",
-        "type": "remote",
-        "format": "binary",
-        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/sing-box/rules/social.srs",
-        "download_detour": "Proxy",
-        "update_interval": "24h"
-      },
-      {
-        "tag": "developer",
-        "type": "remote",
-        "format": "binary",
-        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/sing-box/rules/developer.srs",
+        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/sing-box/rules/proxy-services.srs",
         "download_detour": "Proxy",
         "update_interval": "24h"
       },
@@ -718,14 +486,6 @@
         "type": "remote",
         "format": "binary",
         "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/sing-box/rules/proxy.srs",
-        "download_detour": "Proxy",
-        "update_interval": "24h"
-      },
-      {
-        "tag": "telegram-ip",
-        "type": "remote",
-        "format": "binary",
-        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/sing-box/rules/telegram-ip.srs",
         "download_detour": "Proxy",
         "update_interval": "24h"
       },

@@ -155,22 +155,6 @@
       }
     },
     {
-      "id": "youtube",
-      "policy": "YouTube",
-      "rules": 178,
-      "kinds": {
-        "domain": 177,
-        "full": 1
-      },
-      "exact_duplicates_removed": 0,
-      "redundancy_audit": {
-        "within_parent_suffix_candidates": 1,
-        "previous_ruleset_exact_candidates": 0,
-        "previous_ruleset_parent_suffix_candidates": 0,
-        "total_candidates": 1
-      }
-    },
-    {
       "id": "tiktok",
       "policy": "TikTok",
       "rules": 40,
@@ -187,36 +171,34 @@
       }
     },
     {
-      "id": "emby",
-      "policy": "Emby",
-      "rules": 83,
-      "kinds": {
-        "domain": 31,
-        "full": 52
-      },
-      "exact_duplicates_removed": 0,
-      "redundancy_audit": {
-        "within_parent_suffix_candidates": 0,
-        "previous_ruleset_exact_candidates": 1,
-        "previous_ruleset_parent_suffix_candidates": 0,
-        "total_candidates": 1
-      }
-    },
-    {
       "id": "streaming",
       "policy": "Streaming",
-      "rules": 498,
+      "rules": 581,
       "kinds": {
-        "domain": 414,
-        "full": 78,
+        "domain": 445,
+        "full": 130,
         "regexp": 6
       },
       "exact_duplicates_removed": 48,
+      "components": [
+        {
+          "id": "emby",
+          "title": "Emby",
+          "rules": 83,
+          "exact_duplicates_removed": 0
+        },
+        {
+          "id": "streaming-core",
+          "title": "Streaming",
+          "rules": 498,
+          "exact_duplicates_removed": 48
+        }
+      ],
       "redundancy_audit": {
         "within_parent_suffix_candidates": 17,
-        "previous_ruleset_exact_candidates": 1,
+        "previous_ruleset_exact_candidates": 2,
         "previous_ruleset_parent_suffix_candidates": 5,
-        "total_candidates": 23
+        "total_candidates": 24
       }
     },
     {
@@ -237,51 +219,48 @@
       }
     },
     {
-      "id": "telegram",
-      "policy": "Telegram",
-      "rules": 21,
+      "id": "proxy-services",
+      "policy": "Proxy",
+      "rules": 1470,
       "kinds": {
-        "domain": 21
-      },
-      "exact_duplicates_removed": 0,
-      "redundancy_audit": {
-        "within_parent_suffix_candidates": 0,
-        "previous_ruleset_exact_candidates": 0,
-        "previous_ruleset_parent_suffix_candidates": 0,
-        "total_candidates": 0
-      }
-    },
-    {
-      "id": "social",
-      "policy": "Social",
-      "rules": 730,
-      "kinds": {
-        "domain": 713,
-        "full": 17
-      },
-      "exact_duplicates_removed": 0,
-      "redundancy_audit": {
-        "within_parent_suffix_candidates": 20,
-        "previous_ruleset_exact_candidates": 0,
-        "previous_ruleset_parent_suffix_candidates": 0,
-        "total_candidates": 20
-      }
-    },
-    {
-      "id": "developer",
-      "policy": "Developer",
-      "rules": 705,
-      "kinds": {
-        "domain": 608,
-        "full": 96,
+        "domain": 1342,
+        "full": 113,
+        "ipcidr": 9,
+        "ipcidr6": 5,
         "regexp": 1
       },
       "exact_duplicates_removed": 0,
+      "components": [
+        {
+          "id": "telegram",
+          "title": "Telegram",
+          "rules": 21,
+          "exact_duplicates_removed": 0
+        },
+        {
+          "id": "social",
+          "title": "Social",
+          "rules": 730,
+          "exact_duplicates_removed": 0
+        },
+        {
+          "id": "developer",
+          "title": "Developer",
+          "rules": 705,
+          "exact_duplicates_removed": 0
+        },
+        {
+          "id": "telegram-ip",
+          "title": "Telegram IP",
+          "rules": 14,
+          "exact_duplicates_removed": 0
+        }
+      ],
       "redundancy_audit": {
-        "within_parent_suffix_candidates": 36,
+        "within_parent_suffix_candidates": 57,
         "previous_ruleset_exact_candidates": 11,
-        "previous_ruleset_parent_suffix_candidates": 1,
-        "total_candidates": 48
+        "previous_ruleset_parent_suffix_candidates": 0,
+        "total_candidates": 68
       }
     },
     {
@@ -293,12 +272,26 @@
         "full": 239,
         "regexp": 2
       },
-      "exact_duplicates_removed": 0,
+      "exact_duplicates_removed": 178,
+      "components": [
+        {
+          "id": "youtube",
+          "title": "YouTube",
+          "rules": 178,
+          "exact_duplicates_removed": 0
+        },
+        {
+          "id": "google-core",
+          "title": "Google",
+          "rules": 1126,
+          "exact_duplicates_removed": 0
+        }
+      ],
       "redundancy_audit": {
         "within_parent_suffix_candidates": 276,
-        "previous_ruleset_exact_candidates": 204,
+        "previous_ruleset_exact_candidates": 33,
         "previous_ruleset_parent_suffix_candidates": 0,
-        "total_candidates": 480
+        "total_candidates": 309
       }
     },
     {
@@ -383,22 +376,6 @@
       }
     },
     {
-      "id": "telegram-ip",
-      "policy": "Telegram",
-      "rules": 14,
-      "kinds": {
-        "ipcidr": 9,
-        "ipcidr6": 5
-      },
-      "exact_duplicates_removed": 0,
-      "redundancy_audit": {
-        "within_parent_suffix_candidates": 0,
-        "previous_ruleset_exact_candidates": 0,
-        "previous_ruleset_parent_suffix_candidates": 0,
-        "total_candidates": 0
-      }
-    },
-    {
       "id": "cn-ip",
       "policy": "DIRECT",
       "rules": 5419,
@@ -418,7 +395,7 @@
   "rule_optimization": {
     "exact_duplicate_removal": {
       "enabled": true,
-      "removed": 77
+      "removed": 255
     },
     "parent_suffix_removal": false,
     "cross_ruleset_residual_removal": false
@@ -426,9 +403,9 @@
   "redundancy_audit": {
     "mode": "report-only",
     "within_parent_suffix_candidates": 4999,
-    "previous_ruleset_exact_candidates": 5960,
-    "previous_ruleset_parent_suffix_candidates": 333,
-    "total_candidates": 11292,
+    "previous_ruleset_exact_candidates": 5789,
+    "previous_ruleset_parent_suffix_candidates": 332,
+    "total_candidates": 11120,
     "note": "Candidates are retained in every published ruleset; this audit does not change routing payloads."
   },
   "cross_validation": {

@@ -198,10 +198,11 @@ SERVICE_GROUP_NOTICE = (
     "# Crypto：仅 Binance、OKX、Bybit、Bitget；当前网络可正常访问时，可手动选择 DIRECT。\n"
     "# 上述两组默认均为 Proxy；分流只控制网络路径，不保证入金或交易结果。\n"
     "# AppleCN：命中苹果大陆服务名单时优先 DIRECT，其他 Apple 服务仍走 Apple 策略组。\n"
+    "# Streaming 包含 Emby 规则；Google 包含 YouTube 规则；Telegram（含 IP）、Social 与 Developer 合并为 proxy-services 走 Proxy。\n"
     "# Google 不再有大陆直连例外名单，全部域名统一走 Google 策略组。\n"
     "# LAN：私有网段与本地域名直连，位于全部规则之前，带 no-resolve。\n"
     "# China：已知中国域名先直连；General Proxy 随后保护已知境外域名，避免被后续 IP 判断误导。\n"
-    "# General Proxy 策略同为 Final，不是另一个出口；它仍位于业务 IP / CN IP / GEOIP 之前。\n"
+    "# General Proxy 策略同为 Final，不是另一个出口；它仍位于 CN IP / GEOIP 之前。\n"
     "# CN IP：gaoyifan 纯 BGP IPv4+IPv6 五次三次共识窗直连兜底，位于精细规则之后、GEOIP / Final 之前。\n"
 )
 EGERN_RULE_FIELDS = {
@@ -600,14 +601,7 @@ def _stash_config(
             "tolerance": benchmark["tolerance"],
             "lazy": benchmark["lazy"],
         }
-        manual_group: dict[str, Any] = {
-            "name": region["manual_name"],
-            "type": "select",
-            "include-all": True,
-            "filter": region_filter,
-        }
         groups.append(_with_icon(auto_group, icons, region["auto_name"]))
-        groups.append(_with_icon(manual_group, icons, region["manual_name"]))
 
     providers, route_rules = _shared_mrs_rule_providers_and_routes(
         project, policies["_compiled_rulesets"], cache_dir_prefix="rulesets"
@@ -771,15 +765,6 @@ def _loon_config(
                 automated=True,
             )
         )
-        lines.append(
-            _loon_group(
-                region["manual_name"],
-                "select",
-                [f"{code} Nodes"],
-                benchmark,
-                _icon(icons, region["manual_name"]),
-            )
-        )
 
     lines.extend(["", "# Ordered remote routing rules.", "[Remote Rule]"])
     for entry in policies["_compiled_rulesets"]:
@@ -853,10 +838,6 @@ def _shadowrocket_config(
             f"timeout={benchmark['timeout']},select=0,"
             f"policy-regex-filter={region_filter}"
         )
-        lines.append(
-            f"{region['manual_name']} = select,select=0,"
-            f"policy-regex-filter={region_filter}"
-        )
 
     lines.extend(["", "# Ordered remote rules; the first match wins.", "[Rule]"])
     for entry in policies["_compiled_rulesets"]:
@@ -873,9 +854,7 @@ def _surge_config(
     updates = project["updates"]
     filters = build_filters(policies)
     smart_names = [region["surge_smart_name"] for region in policies["regions"]]
-    surge_options = [BASE_GROUP_NAME, "DIRECT"]
-    for region in policies["regions"]:
-        surge_options.extend([region["surge_smart_name"], region["manual_name"]])
+    surge_options = [BASE_GROUP_NAME, "DIRECT", *smart_names]
     lines = [
         PROFILE_HEADER.rstrip(), LOCAL_PROFILE_NOTICE.rstrip(), SERVICE_GROUP_NOTICE.rstrip(), "",
         "[General]", "loglevel = notify", "ipv6 = false",
@@ -923,10 +902,6 @@ def _surge_config(
         lines.append(
             f"{region['surge_smart_name']} = smart,{suffix}"
             f"{_surge_icon(icons, region['auto_name'])}"
-        )
-        lines.append(
-            f"{region['manual_name']} = select,{suffix}"
-            f"{_surge_icon(icons, region['manual_name'])}"
         )
     lines.extend(["", "# Ordered remote routing rules.", "[Rule]"])
     for entry in policies["_compiled_rulesets"]:
@@ -977,8 +952,6 @@ def _qx_config(
             f"check-interval={benchmark['interval']}, alive-checking=false, "
             f"tolerance={benchmark['tolerance']}{icon(region['auto_name'])}"
         )
-        lines.append(f"static = {region['manual_name']}, server-tag-regex={expression}"
-                     f"{icon(region['manual_name'])}")
     lines.extend([
         "", "# ==================== 节点订阅 ====================",
         "[server_remote]",
@@ -1043,12 +1016,12 @@ def _egern_config(
     for region in policies["regions"]:
         # Egern native smart selection uses empirical EWMA/hysteresis defaults and
         # intentionally does not accept auto_test's interval/tolerance/timeout keys.
-        for kind, name in (("smart", region["auto_name"]), ("select", region["manual_name"])):
-            group = {
-                "name": name, "policies": [NODE_GROUP_NAME], "flatten": True,
-                "filter": filters["regions"][region["name"]],
-            }
-            groups.append({kind: _with_icon(group, icons, name)})
+        name = region["auto_name"]
+        group = {
+            "name": name, "policies": [NODE_GROUP_NAME], "flatten": True,
+            "filter": filters["regions"][region["name"]],
+        }
+        groups.append({"smart": _with_icon(group, icons, name)})
     rules = [{"rule_set": {
         "match": _rule_url(project, "egern", entry.id), "policy": entry.policy,
         "update_interval": updates["rule_interval"],
@@ -1148,17 +1121,9 @@ def _mihomo_config(
             "lazy": benchmark["lazy"],
             "timeout": benchmark["timeout"] * 1000,
         }
-        manual_group: dict[str, Any] = {
-            "name": region["manual_name"],
-            "type": "select",
-            "include-all-providers": True,
-            "filter": region_filter,
-        }
         if exclude_filter:
             auto_group["exclude-filter"] = exclude_filter
-            manual_group["exclude-filter"] = exclude_filter
         groups.append(_with_icon(auto_group, icons, region["auto_name"]))
-        groups.append(_with_icon(manual_group, icons, region["manual_name"]))
 
     providers, route_rules = _shared_mrs_rule_providers_and_routes(
         project, policies["_compiled_rulesets"], cache_dir_prefix="rule_providers"
@@ -1344,13 +1309,6 @@ def _sing_box_config(
                 "url": benchmark["url"],
                 "interval": f"{benchmark['interval']}s",
                 "tolerance": benchmark["tolerance"],
-            }
-        )
-        outbounds.append(
-            {
-                "type": "selector",
-                "tag": region["manual_name"],
-                "outbounds": [SING_BOX_PLACEHOLDER_TAG],
             }
         )
     outbounds.extend(

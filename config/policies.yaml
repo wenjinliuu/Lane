@@ -3,7 +3,7 @@ base_groups:
     type: select
 
 # Exclude non-node informational entries (quota, expiration, website notices)
-# from node pools and regional Auto/Manual groups.
+# from node pools and regional Auto groups.
 exclude_pattern: '(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset)'
 
 # Region patterns intentionally use flags, full country/region names and bounded
@@ -14,45 +14,35 @@ regions:
     code: US
     auto_name: US Auto
     surge_smart_name: US Auto Smart
-    manual_name: US Manual
     pattern: '(?:🇺🇸|美国|United\s*States|(?:^|[^A-Za-z])(?:US|USA)(?:[0-9]+)?(?:$|[^A-Za-z]))'
   - name: Japan
     code: JP
     auto_name: JP Auto
     surge_smart_name: JP Auto Smart
-    manual_name: JP Manual
     pattern: '(?:🇯🇵|日本|Japan|(?:^|[^A-Za-z])JP(?:[0-9]+)?(?:$|[^A-Za-z]))'
   - name: Hong Kong
     code: HK
     auto_name: HK Auto
     surge_smart_name: HK Auto Smart
-    manual_name: HK Manual
     pattern: '(?:🇭🇰|香港|Hong\s*Kong|(?:^|[^A-Za-z])HK(?:[0-9]+)?(?:$|[^A-Za-z]))'
   - name: Taiwan
     code: TW
     auto_name: TW Auto
     surge_smart_name: TW Auto Smart
-    manual_name: TW Manual
     pattern: '(?:🇹🇼|台湾|臺灣|Taiwan|(?:^|[^A-Za-z])TW(?:[0-9]+)?(?:$|[^A-Za-z]))'
   - name: Singapore
     code: SG
     auto_name: SG Auto
     surge_smart_name: SG Auto Smart
-    manual_name: SG Manual
     pattern: '(?:🇸🇬|新加坡|狮|獅|Singapore|(?:^|[^A-Za-z])SG(?:[0-9]+)?(?:$|[^A-Za-z]))'
 
 service_groups:
   - AI
   - Brokerage
   - Crypto
-  - YouTube
   - TikTok
-  - Emby
   - Streaming
   - Gaming
-  - Telegram
-  - Social
-  - Developer
   - Google
   - Microsoft
   - Apple
@@ -62,12 +52,7 @@ service_options:
   - Proxy
   - DIRECT
   - US Auto
-  - US Manual
   - JP Auto
-  - JP Manual
   - HK Auto
-  - HK Manual
   - TW Auto
-  - TW Manual
   - SG Auto
-  - SG Manual

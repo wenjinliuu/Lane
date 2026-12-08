@@ -58,51 +58,68 @@ rulesets:
     v2fly: [binance, okx, bybit]
     custom: rules/custom/crypto.list
 
-  - id: youtube
-    title: YouTube
-    policy: YouTube
-    v2fly: [youtube]
-
   - id: tiktok
     title: TikTok
     policy: TikTok
     v2fly: [tiktok]
 
-  - id: emby
-    title: Emby
-    policy: Emby
-    v2fly: [category-emby]
-    custom: rules/custom/emby.list
-
+  # Emby is compiled into the published streaming ruleset while keeping its own
+  # declarative component and rules/custom/emby.list for maintenance/future split.
   - id: streaming
     title: Streaming
     policy: Streaming
-    v2fly: [netflix, disney, hbo, primevideo, hulu, spotify, twitch, apple-tvplus, apple-music, bahamut, dazn, niconico, abema, tver, viu, mytvsuper, soundcloud, tidal]
+    components:
+      - id: emby
+        title: Emby
+        v2fly: [category-emby]
+        custom: rules/custom/emby.list
+      - id: streaming-core
+        title: Streaming
+        v2fly: [netflix, disney, hbo, primevideo, hulu, spotify, twitch, apple-tvplus, apple-music, bahamut, dazn, niconico, abema, tver, viu, mytvsuper, soundcloud, tidal]
 
   - id: gaming
     title: Gaming
     policy: Gaming
     v2fly: [category-games-!cn]
 
-  - id: telegram
-    title: Telegram
-    policy: Telegram
-    v2fly: [telegram]
+  # Consolidated general proxy services (formerly separate Telegram, Social,
+  # Developer, and Telegram IP rulesets). Each original category stays isolated
+  # as a component so it can be audited independently or promoted back to a
+  # standalone ruleset/policy group without rebuilding upstream lists.
+  # Keeping this slot before Google, Microsoft, Apple, and China preserves exact
+  # first-match priority (e.g., developer overlaps before Google/Microsoft/Apple).
+  # no_resolve keeps telegram-ip CIDRs from forcing DNS lookups on domain traffic.
+  - id: proxy-services
+    title: Proxy Services
+    policy: Proxy
+    no_resolve: true
+    components:
+      - id: telegram
+        title: Telegram
+        v2fly: [telegram]
+      - id: social
+        title: Social
+        v2fly: [category-social-media-!cn, discord, reddit, whatsapp, pinterest]
+      - id: developer
+        title: Developer
+        v2fly: [category-dev]
+      - id: telegram-ip
+        title: Telegram IP
+        text_source: telegram_cidr
+        no_resolve: true
 
-  - id: social
-    title: Social
-    policy: Social
-    v2fly: [category-social-media-!cn, discord, reddit, whatsapp, pinterest]
-
-  - id: developer
-    title: Developer
-    policy: Developer
-    v2fly: [category-dev]
-
+  # YouTube is compiled into the published google ruleset while keeping its own
+  # declarative component so it can be split back out cleanly if ever needed.
   - id: google
     title: Google
     policy: Google
-    v2fly: [google]
+    components:
+      - id: youtube
+        title: YouTube
+        v2fly: [youtube]
+      - id: google-core
+        title: Google
+        v2fly: [google]
 
   - id: microsoft
     title: Microsoft
@@ -136,17 +153,11 @@ rulesets:
   # Its policy is Final, the same destination as the profile's MATCH rule, so this
   # set never sends traffic to a different exit. Its job is placement: after China
   # has claimed known mainland domains, it protects known non-CN domains from
-  # later service IP, CN-IP and GEOIP,CN classifications. Keep the complete set.
+  # later CN-IP and GEOIP,CN classifications. Keep the complete set.
   - id: proxy
     title: General Proxy
     policy: Final
     v2fly: [geolocation-!cn]
-
-  - id: telegram-ip
-    title: Telegram IP
-    policy: Telegram
-    text_source: telegram_cidr
-    no_resolve: true
 
   # cn-ip must stay last and must NOT carry no_resolve. A domain request skips a
   # no-resolve IP rule entirely, so adding it here would hand the mainland verdict
