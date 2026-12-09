@@ -1,5 +1,5 @@
 # Lane | Local profile template
-# Last updated: 2026-12-09 04:14:34 (Asia/Shanghai)
+# Last updated: 2026-12-09 14:21:03 (Asia/Shanghai)
 # Lane 不提供节点；导入启用前，将你的订阅地址替换为本客户端支持的完整订阅链接。
 # 建议复制/保存为本地配置，不跟随远程整份更新；节点与远程规则仍独立更新。
 # 换用新版完整配置前，请备份并重新填入订阅地址及个人修改。
@@ -130,7 +130,7 @@ proxy-groups:
 - name: 我的节点
   type: select
   include-all-providers: true
-  exclude-filter: (?i)(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset)
+  exclude-filter: (?i)(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset|(?:^|[^A-Za-z])sync(?:$|[^A-Za-z]))
   icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/Nodes.png
 - name: Proxy
   type: select
@@ -261,7 +261,7 @@ proxy-groups:
   tolerance: 50
   lazy: true
   timeout: 5000
-  exclude-filter: (?i)(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset)
+  exclude-filter: (?i)(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset|(?:^|[^A-Za-z])sync(?:$|[^A-Za-z]))
   icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/US.png
 - name: JP Auto
   type: url-test
@@ -272,7 +272,7 @@ proxy-groups:
   tolerance: 50
   lazy: true
   timeout: 5000
-  exclude-filter: (?i)(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset)
+  exclude-filter: (?i)(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset|(?:^|[^A-Za-z])sync(?:$|[^A-Za-z]))
   icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/JP.png
 - name: HK Auto
   type: url-test
@@ -283,7 +283,7 @@ proxy-groups:
   tolerance: 50
   lazy: true
   timeout: 5000
-  exclude-filter: (?i)(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset)
+  exclude-filter: (?i)(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset|(?:^|[^A-Za-z])sync(?:$|[^A-Za-z]))
   icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/HK.png
 - name: TW Auto
   type: url-test
@@ -294,7 +294,7 @@ proxy-groups:
   tolerance: 50
   lazy: true
   timeout: 5000
-  exclude-filter: (?i)(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset)
+  exclude-filter: (?i)(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset|(?:^|[^A-Za-z])sync(?:$|[^A-Za-z]))
   icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/China.png
 - name: SG Auto
   type: url-test
@@ -305,7 +305,7 @@ proxy-groups:
   tolerance: 50
   lazy: true
   timeout: 5000
-  exclude-filter: (?i)(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset)
+  exclude-filter: (?i)(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset|(?:^|[^A-Za-z])sync(?:$|[^A-Za-z]))
   icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/SG.png
 # Lane 远程规则：Domain 与 IP 使用共享二进制 .mrs 规则集，仅含正则的集合保留轻量 classical 文本。
 rule-providers:

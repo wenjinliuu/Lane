@@ -1,5 +1,5 @@
 # Lane | Local profile template
-# Last updated: 2026-12-09 04:14:34 (Asia/Shanghai)
+# Last updated: 2026-12-09 14:21:03 (Asia/Shanghai)
 # Lane 不提供节点；导入启用前，将你的订阅地址替换为本客户端支持的完整订阅链接。
 # 建议复制/保存为本地配置，不跟随远程整份更新；节点与远程规则仍独立更新。
 # 换用新版完整配置前，请备份并重新填入订阅地址及个人修改。
@@ -63,7 +63,7 @@ policy_groups:
     - 你的订阅地址
     # 多订阅：取消下一行注释并填写；地区组会自动从 我的节点 展开。
     # - 你的订阅地址
-    filter: (?i)^(?!.*(?:(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset))).+$
+    filter: (?i)^(?!.*(?:(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset|(?:^|[^A-Za-z])sync(?:$|[^A-Za-z])))).+$
     update_interval: 86400
     icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/Nodes.png
 - select:
@@ -191,35 +191,35 @@ policy_groups:
     policies:
     - 我的节点
     flatten: true
-    filter: (?i)^(?!.*(?:(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset))).*(?:(?:🇺🇸|美国|United\s*States|(?:^|[^A-Za-z])(?:US|USA)(?:[0-9]+)?(?:$|[^A-Za-z]))).*$
+    filter: (?i)^(?!.*(?:(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset|(?:^|[^A-Za-z])sync(?:$|[^A-Za-z])))).*(?:(?:🇺🇸|美国|United\s*States|(?:^|[^A-Za-z])(?:US|USA)(?:[0-9]+)?(?:$|[^A-Za-z]))).*$
     icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/US.png
 - smart:
     name: JP Auto
     policies:
     - 我的节点
     flatten: true
-    filter: (?i)^(?!.*(?:(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset))).*(?:(?:🇯🇵|日本|Japan|(?:^|[^A-Za-z])JP(?:[0-9]+)?(?:$|[^A-Za-z]))).*$
+    filter: (?i)^(?!.*(?:(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset|(?:^|[^A-Za-z])sync(?:$|[^A-Za-z])))).*(?:(?:🇯🇵|日本|Japan|(?:^|[^A-Za-z])JP(?:[0-9]+)?(?:$|[^A-Za-z]))).*$
     icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/JP.png
 - smart:
     name: HK Auto
     policies:
     - 我的节点
     flatten: true
-    filter: (?i)^(?!.*(?:(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset))).*(?:(?:🇭🇰|香港|Hong\s*Kong|(?:^|[^A-Za-z])HK(?:[0-9]+)?(?:$|[^A-Za-z]))).*$
+    filter: (?i)^(?!.*(?:(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset|(?:^|[^A-Za-z])sync(?:$|[^A-Za-z])))).*(?:(?:🇭🇰|香港|Hong\s*Kong|(?:^|[^A-Za-z])HK(?:[0-9]+)?(?:$|[^A-Za-z]))).*$
     icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/HK.png
 - smart:
     name: TW Auto
     policies:
     - 我的节点
     flatten: true
-    filter: (?i)^(?!.*(?:(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset))).*(?:(?:🇹🇼|台湾|臺灣|Taiwan|(?:^|[^A-Za-z])TW(?:[0-9]+)?(?:$|[^A-Za-z]))).*$
+    filter: (?i)^(?!.*(?:(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset|(?:^|[^A-Za-z])sync(?:$|[^A-Za-z])))).*(?:(?:🇹🇼|台湾|臺灣|Taiwan|(?:^|[^A-Za-z])TW(?:[0-9]+)?(?:$|[^A-Za-z]))).*$
     icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/China.png
 - smart:
     name: SG Auto
     policies:
     - 我的节点
     flatten: true
-    filter: (?i)^(?!.*(?:(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset))).*(?:(?:🇸🇬|新加坡|狮|獅|Singapore|(?:^|[^A-Za-z])SG(?:[0-9]+)?(?:$|[^A-Za-z]))).*$
+    filter: (?i)^(?!.*(?:(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset|(?:^|[^A-Za-z])sync(?:$|[^A-Za-z])))).*(?:(?:🇸🇬|新加坡|狮|獅|Singapore|(?:^|[^A-Za-z])SG(?:[0-9]+)?(?:$|[^A-Za-z]))).*$
     icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/SG.png
 rules:
 - rule_set:

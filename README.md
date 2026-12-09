@@ -69,7 +69,9 @@
 
 ## 主要功能
 
-- 地区策略：美国、日本、香港、台湾、新加坡，仅保留自动选点组 `Auto`（Surge `XX Auto Smart` 与 Egern 采用原生 `smart`，其余采用测速自动选点），不再生成冗余的地区手动组；需要手选单节点时统一使用顶部的 `我的节点`（QX 为 `代理选择`，Shadowrocket 为首页节点）。除 Stash（待 5.1 转正）外均自动过滤机场流量/到期/官网等信息条目。
+![Lane 路由链路与策略组选择图解](assets/docs/routing-guide.png)
+
+- 地区策略：美国、日本、香港、台湾、新加坡，仅保留自动选点组 `Auto`（Surge `XX Auto Smart` 与 Egern 采用原生 `smart`，其余采用测速自动选点），不再生成冗余的地区手动组；需要手选单节点时统一使用顶部的 `我的节点`（QX 为 `代理选择`，Shadowrocket 为首页节点）。除 Stash（待 5.1 转正）外均自动过滤机场流量/到期/官网/`Sync` 等信息条目。
 - 服务策略（10 组）：AI、Brokerage、Crypto、TikTok、Streaming、Gaming、Google、Microsoft、Apple 和 Final；每组提供 7 个选项（`Proxy`、`DIRECT` 与 5 个地区自动组）。
 - 规则合并：Emby 并入 `Streaming`，YouTube 并入 `Google`，Telegram（含 IP）、Social 与 Developer 合并为 `proxy-services` 走 `Proxy`；远端不发布冗余的拆分规则文件，但仓库 `config/rulesets.yaml` 保留独立 `components` 分类便于维护与日后拆回。
 - 中国分流：AppleCN 与中国域名优先直连，并使用纯 BGP 中国 IPv4/IPv6 数据和客户端 GeoIP

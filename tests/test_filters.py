@@ -62,6 +62,7 @@ def test_filters_exclude_subscription_info_nodes() -> None:
     exclude = filters["exclude"]
     assert re.fullmatch(manual, "🇭🇰 香港 01 | IEPL")
     assert re.fullmatch(manual, "🇺🇸 US 10x")
+    assert re.fullmatch(manual, "🇺🇸 Async 01")
     for junk in (
         "剩余流量 100 GB",
         "官网订阅信息",
@@ -69,6 +70,11 @@ def test_filters_exclude_subscription_info_nodes() -> None:
         "🇺🇸 过期时间：2027-01-01",
         "HK-官网-测试",
         "Traffic Reset: 15 days",
+        "Sync",
+        "Sync 2027-01-01",
+        "SYNC: 2027-01-01",
+        "Sync_2027-01-01",
+        "🇺🇸 Sync 2027-01-01",
     ):
         assert not re.fullmatch(manual, junk), junk
         assert re.search(exclude, junk), junk

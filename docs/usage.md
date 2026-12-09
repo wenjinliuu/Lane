@@ -61,7 +61,9 @@ Clash Verge Rev 的 `我的节点` 与地区组会通过 `include-all-providers`
 
 ## 策略组怎么选
 
-- `我的节点`：位于最上方，查看并手动选择全部真实节点（已自动过滤“剩余流量”“到期时间”“官网”等非节点公告条目）；Loon 为远端筛选器，QX 和 Shadowrocket 不显示此组。
+![Lane 路由链路与策略组选择图解](../assets/docs/routing-guide.png)
+
+- `我的节点`：位于最上方，查看并手动选择全部真实节点（已自动过滤“剩余流量”“到期时间”“官网”“`Sync`”等非节点公告条目）；Loon 为远端筛选器，QX 和 Shadowrocket 不显示此组。
 - `Proxy`：默认代理入口，可选择 `我的节点` 或五个地区自动组；QX 中显示为 `代理选择`。
 - `XX Auto`：自动选择该地区表现最佳的节点；Surge（`XX Auto Smart`）与 Egern 采用原生 `smart` 智能选路，其余客户端（含兼容正式版的 Stash）使用 `url-test` / 测速组。已移除冗余的地区手动组 `XX Manual`。
 - 服务组（10 组）：默认跟随基础代理入口，共 7 个选项（`Proxy`、`DIRECT` 与 5 个地区 Auto）。Emby 已并入 `Streaming`，YouTube 已并入 `Google`，Telegram（含 IP）、Social 与 Developer 合并为 `proxy-services` 走 `Proxy`。
@@ -85,7 +87,7 @@ Binance、OKX、Bybit 和 Bitget；网络能够正常访问时，可以手动选
 ### 地区组为空或看不到部分节点
 
 先确认订阅内确实有对应地区节点，并检查节点名称是否包含地区国旗、中文全称、英文全称
-或 US / JP / HK / TW / SG 代码（新加坡还接受 `狮` / `獅`）。此外，名称中包含“官网”“流量”“到期”“剩余”“套餐”“重置”“过期”“群组”“邀请”等机场公告词的条目会被自动过滤，避免污染测速与节点列表。
+或 US / JP / HK / TW / SG 代码（新加坡还接受 `狮` / `獅`）。此外，名称中包含“官网”“流量”“到期”“剩余”“套餐”“重置”“过期”“群组”“邀请”“`Sync`”等机场公告词的条目会被自动过滤，避免污染测速与节点列表。
 
 ### 外区 Apple ID 的 Apple Music 为什么默认走直连？
 
