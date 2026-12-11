@@ -1,0 +1,297 @@
+# Lane | Local profile template
+# Last updated: 2026-12-09 14:24:41 (Asia/Shanghai)
+# Lane 不提供节点；导入启用前，将你的订阅地址替换为本客户端支持的完整订阅链接。
+# 建议复制/保存为本地配置，不跟随远程整份更新；节点与远程规则仍独立更新。
+# 换用新版完整配置前，请备份并重新填入订阅地址及个人修改。
+# Brokerage：富途/Moomoo 保留域名与 IP 覆盖；老虎、长桥仅保留实测关键域名；嘉信规则并入本组。
+# Crypto：仅 Binance、OKX、Bybit、Bitget；当前网络可正常访问时，可手动选择 DIRECT。
+# 上述两组默认均为 Proxy；分流只控制网络路径，不保证入金或交易结果。
+# AppleCN：命中苹果大陆服务名单时优先 DIRECT，其他 Apple 服务仍走 Apple 策略组。
+# Streaming 包含 Emby 规则；Google 包含 YouTube 规则；Telegram（含 IP）、Social 与 Developer 合并为 proxy-services 走 Proxy。
+# Google 不再有大陆直连例外名单，全部域名统一走 Google 策略组。
+# LAN：私有网段与本地域名直连，位于全部规则之前，带 no-resolve。
+# China：已知中国域名先直连；General Proxy 随后保护已知境外域名，避免被后续 IP 判断误导。
+# General Proxy 策略同为 Final，不是另一个出口；它仍位于 CN IP / GEOIP 之前。
+# CN IP：gaoyifan 纯 BGP IPv4+IPv6 五次三次共识窗直连兜底，位于精细规则之后、GEOIP / Final 之前。
+
+ipv6: false
+allow_external_connections: false
+bypass_tunnel_proxy:
+- 127.0.0.1
+- 192.168.0.0/16
+- 10.0.0.0/8
+- 172.16.0.0/12
+- localhost
+- '*.local'
+real_ip_domains:
+- '*.stun.*.*'
+- '*.stun.*.*.*'
+- '*.stun.*.*.*.*'
+- '*.stun.*.*.*.*.*'
+- '*.n.n.srv.nintendo.net'
+- '*.stun.playstation.net'
+- xbox.*.*.microsoft.com
+- '*.*.xboxlive.com'
+- '*.msftncsi.com'
+- '*.msftconnecttest.com'
+- '*.lan'
+- '*.local'
+hijack_dns:
+- 8.8.8.8:53
+- 8.8.4.4:53
+vif_excluded_routes:
+- 224.0.0.0/4
+- 239.255.255.250/32
+- ff02::fb/128
+proxy_latency_test_url: http://cp.cloudflare.com/generate_204
+direct_latency_test_url: http://wifi.vivo.com.cn/generate_204
+dns:
+  bootstrap:
+  - system
+  proxy_nameservers:
+  - 223.5.5.5
+  - 119.29.29.29
+  forward:
+  - domain_wildcard:
+      match: '*'
+      value: bootstrap
+# 只需在 我的节点 的 urls 填写订阅；Proxy 通过它进入全部单节点，地区自动组采用 Egern 原生 smart。
+policy_groups:
+- select:
+    name: 我的节点
+    urls:
+    - 你的订阅地址
+    # 多订阅：取消下一行注释并填写；地区组会自动从 我的节点 展开。
+    # - 你的订阅地址
+    filter: (?i)^(?!.*(?:(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset|(?:^|[^A-Za-z])sync(?:$|[^A-Za-z])))).+$
+    update_interval: 86400
+    icon: https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/assets/icons/lane/Nodes.png
+- select:
+    name: Proxy
+    policies:
+    - 我的节点
+    - US Auto
+    - JP Auto
+    - HK Auto
+    - TW Auto
+    - SG Auto
+    icon: https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/assets/icons/lane/Proxy.png
+- select:
+    name: AI
+    policies:
+    - Proxy
+    - DIRECT
+    - US Auto
+    - JP Auto
+    - HK Auto
+    - TW Auto
+    - SG Auto
+    icon: https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/assets/icons/lane/AI.png
+- select:
+    name: Brokerage
+    policies:
+    - Proxy
+    - DIRECT
+    - US Auto
+    - JP Auto
+    - HK Auto
+    - TW Auto
+    - SG Auto
+    icon: https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/assets/icons/lane/Brokerage.png
+- select:
+    name: Crypto
+    policies:
+    - Proxy
+    - DIRECT
+    - US Auto
+    - JP Auto
+    - HK Auto
+    - TW Auto
+    - SG Auto
+    icon: https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/assets/icons/lane/Crypto.png
+- select:
+    name: TikTok
+    policies:
+    - Proxy
+    - DIRECT
+    - US Auto
+    - JP Auto
+    - HK Auto
+    - TW Auto
+    - SG Auto
+    icon: https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/assets/icons/lane/TikTok.png
+- select:
+    name: Streaming
+    policies:
+    - Proxy
+    - DIRECT
+    - US Auto
+    - JP Auto
+    - HK Auto
+    - TW Auto
+    - SG Auto
+    icon: https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/assets/icons/lane/Streaming.png
+- select:
+    name: Gaming
+    policies:
+    - Proxy
+    - DIRECT
+    - US Auto
+    - JP Auto
+    - HK Auto
+    - TW Auto
+    - SG Auto
+    icon: https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/assets/icons/lane/Gaming.png
+- select:
+    name: Google
+    policies:
+    - Proxy
+    - DIRECT
+    - US Auto
+    - JP Auto
+    - HK Auto
+    - TW Auto
+    - SG Auto
+    icon: https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/assets/icons/lane/Google.png
+- select:
+    name: Microsoft
+    policies:
+    - Proxy
+    - DIRECT
+    - US Auto
+    - JP Auto
+    - HK Auto
+    - TW Auto
+    - SG Auto
+    icon: https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/assets/icons/lane/Microsoft.png
+- select:
+    name: Apple
+    policies:
+    - Proxy
+    - DIRECT
+    - US Auto
+    - JP Auto
+    - HK Auto
+    - TW Auto
+    - SG Auto
+    icon: https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/assets/icons/lane/Apple.png
+- select:
+    name: Final
+    policies:
+    - Proxy
+    - DIRECT
+    - US Auto
+    - JP Auto
+    - HK Auto
+    - TW Auto
+    - SG Auto
+    icon: https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/assets/icons/lane/Final.png
+- smart:
+    name: US Auto
+    policies:
+    - 我的节点
+    flatten: true
+    filter: (?i)^(?!.*(?:(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset|(?:^|[^A-Za-z])sync(?:$|[^A-Za-z])))).*(?:(?:🇺🇸|美国|United\s*States|(?:^|[^A-Za-z])(?:US|USA)(?:[0-9]+)?(?:$|[^A-Za-z]))).*$
+    icon: https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/assets/icons/lane/US.png
+- smart:
+    name: JP Auto
+    policies:
+    - 我的节点
+    flatten: true
+    filter: (?i)^(?!.*(?:(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset|(?:^|[^A-Za-z])sync(?:$|[^A-Za-z])))).*(?:(?:🇯🇵|日本|Japan|(?:^|[^A-Za-z])JP(?:[0-9]+)?(?:$|[^A-Za-z]))).*$
+    icon: https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/assets/icons/lane/JP.png
+- smart:
+    name: HK Auto
+    policies:
+    - 我的节点
+    flatten: true
+    filter: (?i)^(?!.*(?:(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset|(?:^|[^A-Za-z])sync(?:$|[^A-Za-z])))).*(?:(?:🇭🇰|香港|Hong\s*Kong|(?:^|[^A-Za-z])HK(?:[0-9]+)?(?:$|[^A-Za-z]))).*$
+    icon: https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/assets/icons/lane/HK.png
+- smart:
+    name: TW Auto
+    policies:
+    - 我的节点
+    flatten: true
+    filter: (?i)^(?!.*(?:(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset|(?:^|[^A-Za-z])sync(?:$|[^A-Za-z])))).*(?:(?:🇹🇼|台湾|臺灣|Taiwan|(?:^|[^A-Za-z])TW(?:[0-9]+)?(?:$|[^A-Za-z]))).*$
+    icon: https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/assets/icons/lane/China.png
+- smart:
+    name: SG Auto
+    policies:
+    - 我的节点
+    flatten: true
+    filter: (?i)^(?!.*(?:(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset|(?:^|[^A-Za-z])sync(?:$|[^A-Za-z])))).*(?:(?:🇸🇬|新加坡|狮|獅|Singapore|(?:^|[^A-Za-z])SG(?:[0-9]+)?(?:$|[^A-Za-z]))).*$
+    icon: https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/assets/icons/lane/SG.png
+rules:
+- rule_set:
+    match: https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/dist/egern/rules/lan.yaml
+    policy: DIRECT
+    update_interval: 86400
+- rule_set:
+    match: https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/dist/egern/rules/apple-cn.yaml
+    policy: DIRECT
+    update_interval: 86400
+- rule_set:
+    match: https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/dist/egern/rules/ai.yaml
+    policy: AI
+    update_interval: 86400
+- rule_set:
+    match: https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/dist/egern/rules/schwab.yaml
+    policy: Brokerage
+    update_interval: 86400
+- rule_set:
+    match: https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/dist/egern/rules/brokerage.yaml
+    policy: Brokerage
+    update_interval: 86400
+- rule_set:
+    match: https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/dist/egern/rules/crypto.yaml
+    policy: Crypto
+    update_interval: 86400
+- rule_set:
+    match: https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/dist/egern/rules/tiktok.yaml
+    policy: TikTok
+    update_interval: 86400
+- rule_set:
+    match: https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/dist/egern/rules/streaming.yaml
+    policy: Streaming
+    update_interval: 86400
+- rule_set:
+    match: https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/dist/egern/rules/gaming.yaml
+    policy: Gaming
+    update_interval: 86400
+- rule_set:
+    match: https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/dist/egern/rules/proxy-services.yaml
+    policy: Proxy
+    update_interval: 86400
+- rule_set:
+    match: https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/dist/egern/rules/google.yaml
+    policy: Google
+    update_interval: 86400
+- rule_set:
+    match: https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/dist/egern/rules/microsoft.yaml
+    policy: Microsoft
+    update_interval: 86400
+- rule_set:
+    match: https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/dist/egern/rules/apple.yaml
+    policy: Apple
+    update_interval: 86400
+- rule_set:
+    match: https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/dist/egern/rules/brokerage-ip.yaml
+    policy: Brokerage
+    update_interval: 86400
+- rule_set:
+    match: https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/dist/egern/rules/china.yaml
+    policy: DIRECT
+    update_interval: 86400
+- rule_set:
+    match: https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/dist/egern/rules/proxy.yaml
+    policy: Final
+    update_interval: 86400
+- rule_set:
+    match: https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/dist/egern/rules/cn-ip.yaml
+    policy: DIRECT
+    update_interval: 86400
+- geoip:
+    match: CN
+    policy: DIRECT
+- default:
+    policy: Final

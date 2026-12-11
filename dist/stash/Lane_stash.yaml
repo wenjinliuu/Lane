@@ -1,0 +1,445 @@
+# Lane | Local profile template
+# Last updated: 2026-12-09 04:18:13 (Asia/Shanghai)
+# Lane 不提供节点；导入启用前，将你的订阅地址替换为本客户端支持的完整订阅链接。
+# 建议复制/保存为本地配置，不跟随远程整份更新；节点与远程规则仍独立更新。
+# 换用新版完整配置前，请备份并重新填入订阅地址及个人修改。
+# Brokerage：富途/Moomoo 保留域名与 IP 覆盖；老虎、长桥仅保留实测关键域名；嘉信规则并入本组。
+# Crypto：仅 Binance、OKX、Bybit、Bitget；当前网络可正常访问时，可手动选择 DIRECT。
+# 上述两组默认均为 Proxy；分流只控制网络路径，不保证入金或交易结果。
+# AppleCN：命中苹果大陆服务名单时优先 DIRECT，其他 Apple 服务仍走 Apple 策略组。
+# Streaming 包含 Emby 规则；Google 包含 YouTube 规则；Telegram（含 IP）、Social 与 Developer 合并为 proxy-services 走 Proxy。
+# Google 不再有大陆直连例外名单，全部域名统一走 Google 策略组。
+# LAN：私有网段与本地域名直连，位于全部规则之前，带 no-resolve。
+# China：已知中国域名先直连；General Proxy 随后保护已知境外域名，避免被后续 IP 判断误导。
+# General Proxy 策略同为 Final，不是另一个出口；它仍位于 CN IP / GEOIP 之前。
+# CN IP：gaoyifan 纯 BGP IPv4+IPv6 五次三次共识窗直连兜底，位于精细规则之后、GEOIP / Final 之前。
+
+mode: rule
+log-level: warning
+ipv6: false
+dns:
+  fake-ip-filter:
+  - +.lan
+  - +.local
+  - +.msftconnecttest.com
+  - +.msftncsi.com
+  - captive.apple.com
+  - +.ntp.*
+  - +.pool.ntp.org
+  - time.*.com
+  - time.*.gov
+  - time.*.apple.com
+  - localhost.ptlogin2.qq.com
+  - +.stun.*.*
+  - +.stun.*.*.*
+  - +.stun.*.*.*.*
+  - +.stun.*.*.*.*.*
+  - +.n.n.srv.nintendo.net
+  - +.stun.playstation.net
+  - xbox.*.*.microsoft.com
+  - +.xboxlive.com
+# 在下面的 url 填写 Stash / Clash 格式节点订阅；第一份默认启用。
+proxy-providers:
+  Subscription1:
+    url: 你的订阅地址
+    interval: 86400
+    benchmark-url: http://cp.cloudflare.com/generate_204
+    benchmark-timeout: 5
+  # 多订阅：取消下方 Subscription2 整块注释并填写；更多订阅复制整块、名称递增，保留缩进。
+  # 我的节点 与地区组使用 include-all，会自动纳入所有代理集，无需维护订阅名称。
+  # 使用覆写新增代理集时只需新增 proxy-providers 项，不需要修改策略组。
+  # Subscription2:
+  #   url: 你的订阅地址
+  #   interval: 86400
+  #   benchmark-url: http://cp.cloudflare.com/generate_204
+  #   benchmark-timeout: 5
+
+# 我的节点 排在 Proxy 前；Proxy 通过它进入全部单节点，地区自动组使用 url-test 兼容 Stash 正式版。
+# Base, service, and region strategy groups.
+proxy-groups:
+- name: 我的节点
+  type: select
+  include-all: true
+  icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/Nodes.png
+- name: Proxy
+  type: select
+  proxies:
+  - 我的节点
+  - US Auto
+  - JP Auto
+  - HK Auto
+  - TW Auto
+  - SG Auto
+  icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/Proxy.png
+- name: AI
+  type: select
+  proxies:
+  - Proxy
+  - DIRECT
+  - US Auto
+  - JP Auto
+  - HK Auto
+  - TW Auto
+  - SG Auto
+  icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/AI.png
+- name: Brokerage
+  type: select
+  proxies:
+  - Proxy
+  - DIRECT
+  - US Auto
+  - JP Auto
+  - HK Auto
+  - TW Auto
+  - SG Auto
+  icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/Brokerage.png
+- name: Crypto
+  type: select
+  proxies:
+  - Proxy
+  - DIRECT
+  - US Auto
+  - JP Auto
+  - HK Auto
+  - TW Auto
+  - SG Auto
+  icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/Crypto.png
+- name: TikTok
+  type: select
+  proxies:
+  - Proxy
+  - DIRECT
+  - US Auto
+  - JP Auto
+  - HK Auto
+  - TW Auto
+  - SG Auto
+  icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/TikTok.png
+- name: Streaming
+  type: select
+  proxies:
+  - Proxy
+  - DIRECT
+  - US Auto
+  - JP Auto
+  - HK Auto
+  - TW Auto
+  - SG Auto
+  icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/Streaming.png
+- name: Gaming
+  type: select
+  proxies:
+  - Proxy
+  - DIRECT
+  - US Auto
+  - JP Auto
+  - HK Auto
+  - TW Auto
+  - SG Auto
+  icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/Gaming.png
+- name: Google
+  type: select
+  proxies:
+  - Proxy
+  - DIRECT
+  - US Auto
+  - JP Auto
+  - HK Auto
+  - TW Auto
+  - SG Auto
+  icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/Google.png
+- name: Microsoft
+  type: select
+  proxies:
+  - Proxy
+  - DIRECT
+  - US Auto
+  - JP Auto
+  - HK Auto
+  - TW Auto
+  - SG Auto
+  icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/Microsoft.png
+- name: Apple
+  type: select
+  proxies:
+  - Proxy
+  - DIRECT
+  - US Auto
+  - JP Auto
+  - HK Auto
+  - TW Auto
+  - SG Auto
+  icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/Apple.png
+- name: Final
+  type: select
+  proxies:
+  - Proxy
+  - DIRECT
+  - US Auto
+  - JP Auto
+  - HK Auto
+  - TW Auto
+  - SG Auto
+  icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/Final.png
+- name: US Auto
+  type: url-test
+  include-all: true
+  filter: (?i)^.*(?:(?:🇺🇸|美国|United\s*States|(?:^|[^A-Za-z])(?:US|USA)(?:[0-9]+)?(?:$|[^A-Za-z]))).*$
+  interval: 600
+  tolerance: 50
+  lazy: true
+  icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/US.png
+- name: JP Auto
+  type: url-test
+  include-all: true
+  filter: (?i)^.*(?:(?:🇯🇵|日本|Japan|(?:^|[^A-Za-z])JP(?:[0-9]+)?(?:$|[^A-Za-z]))).*$
+  interval: 600
+  tolerance: 50
+  lazy: true
+  icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/JP.png
+- name: HK Auto
+  type: url-test
+  include-all: true
+  filter: (?i)^.*(?:(?:🇭🇰|香港|Hong\s*Kong|(?:^|[^A-Za-z])HK(?:[0-9]+)?(?:$|[^A-Za-z]))).*$
+  interval: 600
+  tolerance: 50
+  lazy: true
+  icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/HK.png
+- name: TW Auto
+  type: url-test
+  include-all: true
+  filter: (?i)^.*(?:(?:🇹🇼|台湾|臺灣|Taiwan|(?:^|[^A-Za-z])TW(?:[0-9]+)?(?:$|[^A-Za-z]))).*$
+  interval: 600
+  tolerance: 50
+  lazy: true
+  icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/China.png
+- name: SG Auto
+  type: url-test
+  include-all: true
+  filter: (?i)^.*(?:(?:🇸🇬|新加坡|狮|獅|Singapore|(?:^|[^A-Za-z])SG(?:[0-9]+)?(?:$|[^A-Za-z]))).*$
+  interval: 600
+  tolerance: 50
+  lazy: true
+  icon: https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/SG.png
+# Remote MRS binary rule sets (and classical text for regex sets) generated from the shared manifest.
+rule-providers:
+  lan-domain:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/mihomo/rules/lan-domain.mrs
+    path: ./rulesets/lan-domain.mrs
+    interval: 86400
+  lan-ipcidr:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/mihomo/rules/lan-ipcidr.mrs
+    path: ./rulesets/lan-ipcidr.mrs
+    interval: 86400
+  lan-classical:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/mihomo/rules/lan-classical.list
+    path: ./rulesets/lan-classical.list
+    interval: 86400
+  apple-cn-domain:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/mihomo/rules/apple-cn-domain.mrs
+    path: ./rulesets/apple-cn-domain.mrs
+    interval: 86400
+  ai-domain:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/mihomo/rules/ai-domain.mrs
+    path: ./rulesets/ai-domain.mrs
+    interval: 86400
+  ai-classical:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/mihomo/rules/ai-classical.list
+    path: ./rulesets/ai-classical.list
+    interval: 86400
+  schwab-domain:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/mihomo/rules/schwab-domain.mrs
+    path: ./rulesets/schwab-domain.mrs
+    interval: 86400
+  brokerage-domain:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/mihomo/rules/brokerage-domain.mrs
+    path: ./rulesets/brokerage-domain.mrs
+    interval: 86400
+  crypto-domain:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/mihomo/rules/crypto-domain.mrs
+    path: ./rulesets/crypto-domain.mrs
+    interval: 86400
+  tiktok-domain:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/mihomo/rules/tiktok-domain.mrs
+    path: ./rulesets/tiktok-domain.mrs
+    interval: 86400
+  streaming-domain:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/mihomo/rules/streaming-domain.mrs
+    path: ./rulesets/streaming-domain.mrs
+    interval: 86400
+  streaming-classical:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/mihomo/rules/streaming-classical.list
+    path: ./rulesets/streaming-classical.list
+    interval: 86400
+  gaming-domain:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/mihomo/rules/gaming-domain.mrs
+    path: ./rulesets/gaming-domain.mrs
+    interval: 86400
+  gaming-classical:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/mihomo/rules/gaming-classical.list
+    path: ./rulesets/gaming-classical.list
+    interval: 86400
+  proxy-services-domain:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/mihomo/rules/proxy-services-domain.mrs
+    path: ./rulesets/proxy-services-domain.mrs
+    interval: 86400
+  proxy-services-ipcidr:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/mihomo/rules/proxy-services-ipcidr.mrs
+    path: ./rulesets/proxy-services-ipcidr.mrs
+    interval: 86400
+  proxy-services-classical:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/mihomo/rules/proxy-services-classical.list
+    path: ./rulesets/proxy-services-classical.list
+    interval: 86400
+  google-domain:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/mihomo/rules/google-domain.mrs
+    path: ./rulesets/google-domain.mrs
+    interval: 86400
+  google-classical:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/mihomo/rules/google-classical.list
+    path: ./rulesets/google-classical.list
+    interval: 86400
+  microsoft-domain:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/mihomo/rules/microsoft-domain.mrs
+    path: ./rulesets/microsoft-domain.mrs
+    interval: 86400
+  apple-domain:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/mihomo/rules/apple-domain.mrs
+    path: ./rulesets/apple-domain.mrs
+    interval: 86400
+  brokerage-ip-ipcidr:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/mihomo/rules/brokerage-ip-ipcidr.mrs
+    path: ./rulesets/brokerage-ip-ipcidr.mrs
+    interval: 86400
+  china-domain:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/mihomo/rules/china-domain.mrs
+    path: ./rulesets/china-domain.mrs
+    interval: 86400
+  china-classical:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/mihomo/rules/china-classical.list
+    path: ./rulesets/china-classical.list
+    interval: 86400
+  proxy-domain:
+    type: http
+    behavior: domain
+    format: mrs
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/mihomo/rules/proxy-domain.mrs
+    path: ./rulesets/proxy-domain.mrs
+    interval: 86400
+  proxy-classical:
+    type: http
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/mihomo/rules/proxy-classical.list
+    path: ./rulesets/proxy-classical.list
+    interval: 86400
+  cn-ip-ipcidr:
+    type: http
+    behavior: ipcidr
+    format: mrs
+    url: https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/mihomo/rules/cn-ip-ipcidr.mrs
+    path: ./rulesets/cn-ip-ipcidr.mrs
+    interval: 86400
+# Rules are evaluated from top to bottom.
+rules:
+- RULE-SET,lan-domain,DIRECT
+- RULE-SET,lan-ipcidr,DIRECT,no-resolve
+- RULE-SET,lan-classical,DIRECT
+- RULE-SET,apple-cn-domain,DIRECT
+- RULE-SET,ai-domain,AI
+- RULE-SET,ai-classical,AI
+- RULE-SET,schwab-domain,Brokerage
+- RULE-SET,brokerage-domain,Brokerage
+- RULE-SET,crypto-domain,Crypto
+- RULE-SET,tiktok-domain,TikTok
+- RULE-SET,streaming-domain,Streaming
+- RULE-SET,streaming-classical,Streaming
+- RULE-SET,gaming-domain,Gaming
+- RULE-SET,gaming-classical,Gaming
+- RULE-SET,proxy-services-domain,Proxy
+- RULE-SET,proxy-services-ipcidr,Proxy,no-resolve
+- RULE-SET,proxy-services-classical,Proxy
+- RULE-SET,google-domain,Google
+- RULE-SET,google-classical,Google
+- RULE-SET,microsoft-domain,Microsoft
+- RULE-SET,apple-domain,Apple
+- RULE-SET,brokerage-ip-ipcidr,Brokerage,no-resolve
+- RULE-SET,china-domain,DIRECT
+- RULE-SET,china-classical,DIRECT
+- RULE-SET,proxy-domain,Final
+- RULE-SET,proxy-classical,Final
+- RULE-SET,cn-ip-ipcidr,DIRECT
+- GEOIP,CN,DIRECT
+- MATCH,Final

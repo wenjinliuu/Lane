@@ -1,0 +1,55 @@
+{
+  "schema": 4,
+  "unsupported_rules": {
+    "stash": {},
+    "loon": {
+      "lan": 1,
+      "streaming": 2,
+      "google": 2,
+      "china": 1,
+      "proxy": 148
+    },
+    "shadowrocket": {
+      "lan": 1,
+      "ai": 1,
+      "streaming": 6,
+      "gaming": 3,
+      "proxy-services": 1,
+      "google": 2,
+      "china": 3,
+      "proxy": 158
+    },
+    "surge": {
+      "lan": 1,
+      "ai": 1,
+      "streaming": 6,
+      "gaming": 3,
+      "proxy-services": 1,
+      "google": 2,
+      "china": 3,
+      "proxy": 158
+    },
+    "qx": {
+      "lan": 1,
+      "streaming": 2,
+      "google": 2,
+      "china": 1,
+      "proxy": 148
+    },
+    "egern": {},
+    "flclash": {},
+    "clash-verge-rev": {},
+    "sing-box": {}
+  },
+  "notes": {
+    "stash": "Compatible with Stash App Store stable releases (uses url-test region groups until Stash 5.1 smart/exclude-filter leaves TestFlight beta). Domain and CIDR rules load shared compiled .mrs binaries; DOMAIN-REGEX stays classical. Legacy text payloads remain in dist/stash/rules/ for backward compatibility.",
+    "loon": "Uses current Loon 3.5+ syntax (ip-mode = v4-only, ipv6-vif = off, sni-sniffing = true). Verified non-proxy DOMAIN-REGEX entries are translated to Build 1008+ DOMAIN-WILDCARD; other regex entries are omitted. Preferred .lcf/.lsr and byte-identical .conf/.list aliases are both published. GEOIP,CN lives in the final cn-region remote rule.",
+    "shadowrocket": "DOMAIN-REGEX is omitted for compatibility. Service groups follow the built-in PROXY policy (the node picked on the home screen) instead of a generated Proxy group; icons are omitted because Shadowrocket has no policy-group icon parameter.",
+    "surge": "DOMAIN-REGEX is unsupported and omitted; exclude-simple-hostnames handles bare LAN names. Region automation uses native Smart groups over the visible 我的节点 pool; visible groups carry icon-url and exclude informational subscription entries.",
+    "qx": "Native host/ip rules with explicit policies. Verified non-proxy DOMAIN-REGEX entries are translated to native host-wildcard; remaining regex entries are omitted. GEOIP,CN is placed in the final remote cn-region.list after cn-ip so [filter_local] never preempts remote Brokerage IP or CN-IP rules; [filter_local] keeps only final,Final.",
+    "egern": "Native YAML rule sets preserve domain regex and no_resolve. Uses current Egern domain_wildcard DNS forwarding, proxy_nameservers, and native smart region groups flattened from the single-load 我的节点 subscription pool.",
+    "flclash": "Native Mihomo YAML for FlClash on Android. Uses shared compiled .mrs binary domain/ipcidr rule-providers (with classical text only for regex sets), anti-pollution DNS with fallback and sniffer, and exclude-filter for informational nodes. Legacy classical .list files remain in dist/flclash/rules/ for backward compatibility.",
+    "clash-verge-rev": "One portable native Mihomo YAML profile for Clash Verge Rev on Windows, macOS and Linux. Uses shared compiled .mrs binary domain/ipcidr rule-providers, anti-pollution DNS with fallback and sniffer, and exclude-filter for informational nodes. Legacy classical .list files remain in dist/clash-verge-rev/rules/ for backward compatibility.",
+    "sing-box": "Native sing-box 1.12–1.14+ headless JSON sources and compiled binary .srs rule-sets with a validated reference profile template (Lane_sing_box.json). Preserves all rule types including domain_regex and resolves unmatched domains only right before cn-ip."
+  }
+}

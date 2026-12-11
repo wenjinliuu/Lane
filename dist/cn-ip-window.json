@@ -1,0 +1,233 @@
+{
+  "schema": 2,
+  "status": "updated",
+  "source": {
+    "id": "cn_ip_primary",
+    "repository": "https://github.com/gaoyifan/china-operator-ip.git",
+    "ref": "ip-lists",
+    "files": {
+      "ipv4": "china.txt",
+      "ipv6": "china6.txt"
+    },
+    "license": "MIT"
+  },
+  "window": {
+    "snapshot_days": 5,
+    "minimum_presence_days": 3,
+    "selection": "latest commit for each distinct UTC date"
+  },
+  "recovery": {
+    "confirmation_days": 7,
+    "threshold_percent": 1.0,
+    "maximum_snapshot_age_days": 3,
+    "minimum_coverage_ratio": 0.5,
+    "families": {
+      "ipv4": {
+        "status": "normal",
+        "threshold_exceeded": false,
+        "reference_check": {
+          "available": true,
+          "role": "advisory-only",
+          "candidate_added_addresses": "768",
+          "added_addresses_supported": "512",
+          "candidate_removed_addresses": "5888",
+          "removed_addresses_supported": "5888"
+        },
+        "candidate_changed_percent": 0.0023335505575806247,
+        "candidate_sha256": "a781952f973e0fc95ea4e575301390f89c1092eee6597a3e462ca4c9b41f1666",
+        "published_added_addresses": "768",
+        "published_removed_addresses": "5888",
+        "pending_added_addresses": "0",
+        "pending_removed_addresses": "0",
+        "observation_dates": [
+          "2026-12-11",
+          "2026-12-10",
+          "2026-12-09",
+          "2026-12-08",
+          "2026-12-07",
+          "2026-12-06",
+          "2026-12-05"
+        ],
+        "invalid_snapshots": [],
+        "baseline_sha256": "c72e58ca65513e8b39206bafb629e6457175b4b1b59a390271dd052e4e650c61",
+        "baseline_revision": "f6279398e9b182eea2efb924386e0451f73b4d26",
+        "output_sha256": "a781952f973e0fc95ea4e575301390f89c1092eee6597a3e462ca4c9b41f1666"
+      },
+      "ipv6": {
+        "status": "normal",
+        "threshold_exceeded": false,
+        "reference_check": {
+          "available": false,
+          "role": "advisory-only"
+        },
+        "candidate_changed_percent": 0.0,
+        "candidate_sha256": "81b7019fba0bd82a79db4dd6e836d34855dc824af01a816ec4da62c5a571afa3",
+        "published_added_addresses": "0",
+        "published_removed_addresses": "0",
+        "pending_added_addresses": "0",
+        "pending_removed_addresses": "0",
+        "observation_dates": [
+          "2026-12-11",
+          "2026-12-10",
+          "2026-12-09",
+          "2026-12-08",
+          "2026-12-07",
+          "2026-12-06",
+          "2026-12-05"
+        ],
+        "invalid_snapshots": [],
+        "baseline_sha256": "81b7019fba0bd82a79db4dd6e836d34855dc824af01a816ec4da62c5a571afa3",
+        "baseline_revision": "f6279398e9b182eea2efb924386e0451f73b4d26",
+        "output_sha256": "81b7019fba0bd82a79db4dd6e836d34855dc824af01a816ec4da62c5a571afa3"
+      }
+    }
+  },
+  "snapshots": [
+    {
+      "date": "2026-12-11",
+      "revision": "c41a3ccb3b44fba1a0550d6a9e1120849d10c4f0",
+      "committed_at": "2026-12-11T18:46:09Z",
+      "files": {
+        "ipv4": {
+          "path": "china.txt",
+          "sha256": "1ebd1388f655039b79d5429fed55ad8297e7db6b2e5c406970fb2f507a11a83b",
+          "rules": 4140,
+          "addresses": "285227773"
+        },
+        "ipv6": {
+          "path": "china6.txt",
+          "sha256": "587c8e0f24bb29971750ff0e4d1f1e305cbdc33999620d06b09e74f7fc48d409",
+          "rules": 1290,
+          "addresses": "2029444742205419211322292929822720"
+        }
+      }
+    },
+    {
+      "date": "2026-12-10",
+      "revision": "f6279398e9b182eea2efb924386e0451f73b4d26",
+      "committed_at": "2026-12-10T17:23:38Z",
+      "files": {
+        "ipv4": {
+          "path": "china.txt",
+          "sha256": "8c65fed5cf57be4ba1e3391684186975cdabee984a55afe371562d972263fd8f",
+          "rules": 4139,
+          "addresses": "285226237"
+        },
+        "ipv6": {
+          "path": "china6.txt",
+          "sha256": "379358a6c76213244d94a6ff04c4e1968e8a5f04a236f12cb32c59837487fa58",
+          "rules": 1292,
+          "addresses": "2029444744623270850551551279235072"
+        }
+      }
+    },
+    {
+      "date": "2026-12-09",
+      "revision": "6d648e5589f38a8d0924eb28e3a299dacd04d7e3",
+      "committed_at": "2026-12-09T15:37:30Z",
+      "files": {
+        "ipv4": {
+          "path": "china.txt",
+          "sha256": "59587e2c6fd4e9ab0e5e296bbd8c7e0a37f32a0baa674c1673a3fa29a9b49971",
+          "rules": 4137,
+          "addresses": "285225469"
+        },
+        "ipv6": {
+          "path": "china6.txt",
+          "sha256": "a9799d98085cb356162bb2aab58b5d16ec5e74cb6fbe8cb28666c835d9aae2d3",
+          "rules": 1287,
+          "addresses": "2029523967950081836430628124360704"
+        }
+      }
+    },
+    {
+      "date": "2026-12-08",
+      "revision": "6b2a21d3acf2195d5e556ddbcc203b35877327bf",
+      "committed_at": "2026-12-08T13:47:49Z",
+      "files": {
+        "ipv4": {
+          "path": "china.txt",
+          "sha256": "079f99d1134db9b9647fba6dfa654ac2b0ca348cf1ab4c78eaa269077c7095f2",
+          "rules": 4144,
+          "addresses": "285230589"
+        },
+        "ipv6": {
+          "path": "china6.txt",
+          "sha256": "a9799d98085cb356162bb2aab58b5d16ec5e74cb6fbe8cb28666c835d9aae2d3",
+          "rules": 1287,
+          "addresses": "2029523967950081836430628124360704"
+        }
+      }
+    },
+    {
+      "date": "2026-12-07",
+      "revision": "cf1134831ca98a0fc08eea347faaa2fcb0663674",
+      "committed_at": "2026-12-07T12:12:08Z",
+      "files": {
+        "ipv4": {
+          "path": "china.txt",
+          "sha256": "4550e373a0a518567857c39ca16c47cbe02a77ea97588afd8130eb7d63204149",
+          "rules": 4149,
+          "addresses": "285231613"
+        },
+        "ipv6": {
+          "path": "china6.txt",
+          "sha256": "8d227ead28913e37fbebffc653ed0bdb1ddcab0c6d877850e9eccda7e9023d26",
+          "rules": 1288,
+          "addresses": "2029523969159007656045257299066880"
+        }
+      }
+    },
+    {
+      "date": "2026-12-06",
+      "revision": "183634334ee83b49c1628482e368447064497801",
+      "committed_at": "2026-12-06T11:00:55Z",
+      "files": {
+        "ipv4": {
+          "path": "china.txt",
+          "sha256": "09564bfd08ceea03d9916e31273a04568495a81771d1fcd9e00bce199f463380",
+          "rules": 4146,
+          "addresses": "285231613"
+        },
+        "ipv6": {
+          "path": "china6.txt",
+          "sha256": "db99562e5f3c0409466c19490b2e3276811d0082c66465906a60710c7bd7840a",
+          "rules": 1287,
+          "addresses": "2029523967950081836430628124360704"
+        }
+      }
+    },
+    {
+      "date": "2026-12-05",
+      "revision": "6814ee872bf9a2ef2a84ce4065595e5a60d65dcf",
+      "committed_at": "2026-12-05T11:18:11Z",
+      "files": {
+        "ipv4": {
+          "path": "china.txt",
+          "sha256": "5ed158975f72700b8e5ca7086cb862dd6b16d40a3f6a43582b669817bd1691f7",
+          "rules": 4150,
+          "addresses": "285233405"
+        },
+        "ipv6": {
+          "path": "china6.txt",
+          "sha256": "db99562e5f3c0409466c19490b2e3276811d0082c66465906a60710c7bd7840a",
+          "rules": 1287,
+          "addresses": "2029523967950081836430628124360704"
+        }
+      }
+    }
+  ],
+  "output": {
+    "sha256": "2d29be4c6732299eaf24442c017d32d80de04fcef8682ecd23307b8b84a576c6",
+    "coverage": {
+      "ipv4": {
+        "rule_count": 4137,
+        "addresses": "285225469"
+      },
+      "ipv6": {
+        "rule_count": 1287,
+        "addresses": "2029523967950081836430628124360704"
+      }
+    }
+  }
+}

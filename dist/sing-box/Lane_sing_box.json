@@ -1,0 +1,502 @@
+{
+  "log": {
+    "level": "warn",
+    "timestamp": true
+  },
+  "dns": {
+    "servers": [
+      {
+        "tag": "local",
+        "type": "local"
+      },
+      {
+        "tag": "cn-dns",
+        "type": "https",
+        "server": "223.5.5.5",
+        "path": "/dns-query"
+      },
+      {
+        "tag": "remote-dns",
+        "type": "https",
+        "server": "1.1.1.1",
+        "path": "/dns-query",
+        "detour": "Proxy"
+      }
+    ],
+    "rules": [
+      {
+        "rule_set": [
+          "lan"
+        ],
+        "server": "local"
+      },
+      {
+        "rule_set": [
+          "apple-cn",
+          "china"
+        ],
+        "server": "cn-dns"
+      }
+    ],
+    "final": "remote-dns",
+    "strategy": "ipv4_only"
+  },
+  "inbounds": [
+    {
+      "type": "mixed",
+      "tag": "mixed-in",
+      "listen": "127.0.0.1",
+      "listen_port": 7890
+    }
+  ],
+  "outbounds": [
+    {
+      "type": "selector",
+      "tag": "我的节点",
+      "outbounds": [
+        "请替换为你的节点"
+      ]
+    },
+    {
+      "type": "selector",
+      "tag": "Proxy",
+      "outbounds": [
+        "我的节点",
+        "US Auto",
+        "JP Auto",
+        "HK Auto",
+        "TW Auto",
+        "SG Auto"
+      ],
+      "default": "我的节点"
+    },
+    {
+      "type": "selector",
+      "tag": "AI",
+      "outbounds": [
+        "Proxy",
+        "DIRECT",
+        "US Auto",
+        "JP Auto",
+        "HK Auto",
+        "TW Auto",
+        "SG Auto"
+      ],
+      "default": "Proxy"
+    },
+    {
+      "type": "selector",
+      "tag": "Brokerage",
+      "outbounds": [
+        "Proxy",
+        "DIRECT",
+        "US Auto",
+        "JP Auto",
+        "HK Auto",
+        "TW Auto",
+        "SG Auto"
+      ],
+      "default": "Proxy"
+    },
+    {
+      "type": "selector",
+      "tag": "Crypto",
+      "outbounds": [
+        "Proxy",
+        "DIRECT",
+        "US Auto",
+        "JP Auto",
+        "HK Auto",
+        "TW Auto",
+        "SG Auto"
+      ],
+      "default": "Proxy"
+    },
+    {
+      "type": "selector",
+      "tag": "TikTok",
+      "outbounds": [
+        "Proxy",
+        "DIRECT",
+        "US Auto",
+        "JP Auto",
+        "HK Auto",
+        "TW Auto",
+        "SG Auto"
+      ],
+      "default": "Proxy"
+    },
+    {
+      "type": "selector",
+      "tag": "Streaming",
+      "outbounds": [
+        "Proxy",
+        "DIRECT",
+        "US Auto",
+        "JP Auto",
+        "HK Auto",
+        "TW Auto",
+        "SG Auto"
+      ],
+      "default": "Proxy"
+    },
+    {
+      "type": "selector",
+      "tag": "Gaming",
+      "outbounds": [
+        "Proxy",
+        "DIRECT",
+        "US Auto",
+        "JP Auto",
+        "HK Auto",
+        "TW Auto",
+        "SG Auto"
+      ],
+      "default": "Proxy"
+    },
+    {
+      "type": "selector",
+      "tag": "Google",
+      "outbounds": [
+        "Proxy",
+        "DIRECT",
+        "US Auto",
+        "JP Auto",
+        "HK Auto",
+        "TW Auto",
+        "SG Auto"
+      ],
+      "default": "Proxy"
+    },
+    {
+      "type": "selector",
+      "tag": "Microsoft",
+      "outbounds": [
+        "Proxy",
+        "DIRECT",
+        "US Auto",
+        "JP Auto",
+        "HK Auto",
+        "TW Auto",
+        "SG Auto"
+      ],
+      "default": "Proxy"
+    },
+    {
+      "type": "selector",
+      "tag": "Apple",
+      "outbounds": [
+        "Proxy",
+        "DIRECT",
+        "US Auto",
+        "JP Auto",
+        "HK Auto",
+        "TW Auto",
+        "SG Auto"
+      ],
+      "default": "Proxy"
+    },
+    {
+      "type": "selector",
+      "tag": "Final",
+      "outbounds": [
+        "Proxy",
+        "DIRECT",
+        "US Auto",
+        "JP Auto",
+        "HK Auto",
+        "TW Auto",
+        "SG Auto"
+      ],
+      "default": "Proxy"
+    },
+    {
+      "type": "urltest",
+      "tag": "US Auto",
+      "outbounds": [
+        "请替换为你的节点"
+      ],
+      "url": "http://cp.cloudflare.com/generate_204",
+      "interval": "600s",
+      "tolerance": 50
+    },
+    {
+      "type": "urltest",
+      "tag": "JP Auto",
+      "outbounds": [
+        "请替换为你的节点"
+      ],
+      "url": "http://cp.cloudflare.com/generate_204",
+      "interval": "600s",
+      "tolerance": 50
+    },
+    {
+      "type": "urltest",
+      "tag": "HK Auto",
+      "outbounds": [
+        "请替换为你的节点"
+      ],
+      "url": "http://cp.cloudflare.com/generate_204",
+      "interval": "600s",
+      "tolerance": 50
+    },
+    {
+      "type": "urltest",
+      "tag": "TW Auto",
+      "outbounds": [
+        "请替换为你的节点"
+      ],
+      "url": "http://cp.cloudflare.com/generate_204",
+      "interval": "600s",
+      "tolerance": 50
+    },
+    {
+      "type": "urltest",
+      "tag": "SG Auto",
+      "outbounds": [
+        "请替换为你的节点"
+      ],
+      "url": "http://cp.cloudflare.com/generate_204",
+      "interval": "600s",
+      "tolerance": 50
+    },
+    {
+      "type": "direct",
+      "tag": "DIRECT"
+    },
+    {
+      "type": "socks",
+      "tag": "请替换为你的节点",
+      "server": "127.0.0.1",
+      "server_port": 1080
+    }
+  ],
+  "route": {
+    "default_domain_resolver": "cn-dns",
+    "auto_detect_interface": true,
+    "final": "Final",
+    "rules": [
+      {
+        "action": "sniff"
+      },
+      {
+        "protocol": "dns",
+        "action": "hijack-dns"
+      },
+      {
+        "ip_is_private": true,
+        "outbound": "DIRECT"
+      },
+      {
+        "rule_set": "lan",
+        "outbound": "DIRECT"
+      },
+      {
+        "rule_set": "apple-cn",
+        "outbound": "DIRECT"
+      },
+      {
+        "rule_set": "ai",
+        "outbound": "AI"
+      },
+      {
+        "rule_set": "schwab",
+        "outbound": "Brokerage"
+      },
+      {
+        "rule_set": "brokerage",
+        "outbound": "Brokerage"
+      },
+      {
+        "rule_set": "crypto",
+        "outbound": "Crypto"
+      },
+      {
+        "rule_set": "tiktok",
+        "outbound": "TikTok"
+      },
+      {
+        "rule_set": "streaming",
+        "outbound": "Streaming"
+      },
+      {
+        "rule_set": "gaming",
+        "outbound": "Gaming"
+      },
+      {
+        "rule_set": "proxy-services",
+        "outbound": "Proxy"
+      },
+      {
+        "rule_set": "google",
+        "outbound": "Google"
+      },
+      {
+        "rule_set": "microsoft",
+        "outbound": "Microsoft"
+      },
+      {
+        "rule_set": "apple",
+        "outbound": "Apple"
+      },
+      {
+        "rule_set": "brokerage-ip",
+        "outbound": "Brokerage"
+      },
+      {
+        "rule_set": "china",
+        "outbound": "DIRECT"
+      },
+      {
+        "rule_set": "proxy",
+        "outbound": "Final"
+      },
+      {
+        "action": "resolve",
+        "strategy": "ipv4_only"
+      },
+      {
+        "rule_set": "cn-ip",
+        "outbound": "DIRECT"
+      }
+    ],
+    "rule_set": [
+      {
+        "tag": "lan",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/sing-box/rules/lan.srs",
+        "download_detour": "Proxy",
+        "update_interval": "24h"
+      },
+      {
+        "tag": "apple-cn",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/sing-box/rules/apple-cn.srs",
+        "download_detour": "Proxy",
+        "update_interval": "24h"
+      },
+      {
+        "tag": "ai",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/sing-box/rules/ai.srs",
+        "download_detour": "Proxy",
+        "update_interval": "24h"
+      },
+      {
+        "tag": "schwab",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/sing-box/rules/schwab.srs",
+        "download_detour": "Proxy",
+        "update_interval": "24h"
+      },
+      {
+        "tag": "brokerage",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/sing-box/rules/brokerage.srs",
+        "download_detour": "Proxy",
+        "update_interval": "24h"
+      },
+      {
+        "tag": "crypto",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/sing-box/rules/crypto.srs",
+        "download_detour": "Proxy",
+        "update_interval": "24h"
+      },
+      {
+        "tag": "tiktok",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/sing-box/rules/tiktok.srs",
+        "download_detour": "Proxy",
+        "update_interval": "24h"
+      },
+      {
+        "tag": "streaming",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/sing-box/rules/streaming.srs",
+        "download_detour": "Proxy",
+        "update_interval": "24h"
+      },
+      {
+        "tag": "gaming",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/sing-box/rules/gaming.srs",
+        "download_detour": "Proxy",
+        "update_interval": "24h"
+      },
+      {
+        "tag": "proxy-services",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/sing-box/rules/proxy-services.srs",
+        "download_detour": "Proxy",
+        "update_interval": "24h"
+      },
+      {
+        "tag": "google",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/sing-box/rules/google.srs",
+        "download_detour": "Proxy",
+        "update_interval": "24h"
+      },
+      {
+        "tag": "microsoft",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/sing-box/rules/microsoft.srs",
+        "download_detour": "Proxy",
+        "update_interval": "24h"
+      },
+      {
+        "tag": "apple",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/sing-box/rules/apple.srs",
+        "download_detour": "Proxy",
+        "update_interval": "24h"
+      },
+      {
+        "tag": "brokerage-ip",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/sing-box/rules/brokerage-ip.srs",
+        "download_detour": "Proxy",
+        "update_interval": "24h"
+      },
+      {
+        "tag": "china",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/sing-box/rules/china.srs",
+        "download_detour": "Proxy",
+        "update_interval": "24h"
+      },
+      {
+        "tag": "proxy",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/sing-box/rules/proxy.srs",
+        "download_detour": "Proxy",
+        "update_interval": "24h"
+      },
+      {
+        "tag": "cn-ip",
+        "type": "remote",
+        "format": "binary",
+        "url": "https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/sing-box/rules/cn-ip.srs",
+        "download_detour": "Proxy",
+        "update_interval": "24h"
+      }
+    ]
+  }
+}
