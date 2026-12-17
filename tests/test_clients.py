@@ -301,7 +301,13 @@ def test_proxy_exposes_regional_auto_groups_and_node_pool_on_supported_clients()
     stash = yaml.safe_load((ROOT / "dist/stash/Lane_stash.yaml").read_text())
     stash_groups = {group["name"]: group for group in stash["proxy-groups"]}
     assert stash_groups[NODE_GROUP_NAME]["include-all"] is True
+    assert stash_groups[NODE_GROUP_NAME]["exclude-filter"]
     assert stash_groups[BASE_GROUP_NAME]["proxies"] == [NODE_GROUP_NAME, *auto_names]
+    for name in auto_names:
+        assert stash_groups[name]["type"] == "smart"
+        assert stash_groups[name]["include-all"] is True
+        assert stash_groups[name]["exclude-filter"] == stash_groups[NODE_GROUP_NAME]["exclude-filter"]
+        assert not any(k in stash_groups[name] for k in ("interval", "tolerance", "lazy"))
 
     for target in MIHOMO_TARGETS:
         profile = yaml.safe_load(
@@ -771,7 +777,8 @@ def test_merged_component_rule_files_are_not_published_separately():
      "tun-excluded-routes"),
     ("egern", "domain_wildcard:", "wildcard:", "domain_wildcard"),
     ("egern", "- smart:\n    name: US Auto", "- auto_test:\n    name: US Auto", "native smart"),
-    ("stash", "type: url-test\n", "type: smart\n", "Invalid Stash region group"),
+    ("stash", "type: smart\n", "type: url-test\n", "Invalid Stash region group"),
+    ("stash", "  exclude-filter:", "  x-exclude-filter:", "Stash 我的节点"),
 ])
 def test_validator_rejects_client_capability_regressions(tmp_path, target, old, new, error):
     shutil.copytree(ROOT / "dist", tmp_path / "dist")

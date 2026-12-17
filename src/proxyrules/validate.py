@@ -409,9 +409,9 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
     node_group = stash_by_name[NODE_GROUP_NAME]
     if (node_group.get("type") != "select"
             or node_group.get("include-all") is not True
-            or "exclude-filter" in node_group
+            or node_group.get("exclude-filter") != exclude_filter
             or node_group.get("proxies") or node_group.get("use")):
-        raise ValidationError("Stash 我的节点 must include every proxy provider without 5.1 Beta-only fields")
+        raise ValidationError("Stash 我的节点 must include every proxy provider and exclude info nodes")
     proxy_group = stash_by_name[BASE_GROUP_NAME]
     if (proxy_group.get("type") != "select"
             or proxy_group.get("proxies") != [NODE_GROUP_NAME, *auto_names]
@@ -596,20 +596,15 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
         expected = f"select,{','.join(surge_options)}{surge_icon(service)}"
         if surge_groups[service] != expected:
             raise ValidationError(f"Surge {service} options differ from the Smart manifest")
-    benchmark = config["project"]["benchmark"]
     for region in policies["regions"]:
         name = region["auto_name"]
         group = stash_by_name[name]
-        if (group["type"] != "url-test" or not group.get("include-all")
+        if (group["type"] != "smart" or not group.get("include-all")
                 or group.get("filter") != filters["regions_positive"][region["name"]]
-                or "exclude-filter" in group):
+                or group.get("exclude-filter") != exclude_filter):
             raise ValidationError(f"Invalid Stash region group: {name}")
-        if (
-            group.get("interval") != benchmark["interval"]
-            or group.get("tolerance") != benchmark["tolerance"]
-            or group.get("lazy") != benchmark["lazy"]
-        ):
-            raise ValidationError(f"Invalid Stash url-test benchmark settings: {name}")
+        if any(k in group for k in ("interval", "tolerance", "lazy")):
+            raise ValidationError(f"Stash smart group must not set url-test fields: {name}")
         suffix = (
             f"include-other-group={NODE_GROUP_NAME},"
             f"policy-regex-filter={filters['regions'][region['name']]}"

@@ -212,8 +212,7 @@ EGERN_RULE_FIELDS = {
 }
 CLIENT_NOTES = {
     "stash": (
-        "Compatible with Stash App Store stable releases (uses url-test region groups until "
-        "Stash 5.1 smart/exclude-filter leaves TestFlight beta). "
+        "Uses Stash 5.1+ native smart region groups and exclude-filter for informational nodes. "
         "Domain and CIDR rules load shared compiled .mrs binaries; DOMAIN-REGEX stays classical. "
         "Legacy text payloads remain in dist/stash/rules/ for backward compatibility."
     ),
@@ -553,17 +552,19 @@ def _stash_config(
     benchmark = project["benchmark"]
     update_settings = project["updates"]
     filters = build_filters(policies)
+    exclude_filter = filters["exclude"]
 
     groups: list[dict[str, Any]] = []
     # Keep dynamic provider nodes in their own group. On-device Stash testing
     # shows that mixing ``proxies`` with ``use`` or ``include-all`` in one group
     # can hide either the fixed region groups or the raw nodes.
-    # Avoid 5.1+ Beta-only fields (smart / exclude-filter) so App Store 5.0 stable loads cleanly.
     node_group: dict[str, Any] = {
         "name": NODE_GROUP_NAME,
         "type": "select",
         "include-all": True,
     }
+    if exclude_filter:
+        node_group["exclude-filter"] = exclude_filter
     groups.append(_with_icon(node_group, icons, NODE_GROUP_NAME))
     groups.append(
         _with_icon(
@@ -591,16 +592,16 @@ def _stash_config(
 
     for region in policies["regions"]:
         region_filter = filters["regions_positive"][region["name"]]
-        # Use url-test for Stash App Store 5.0 stable compatibility (smart is 5.1+ Beta).
+        # Stash 5.1+ supports native smart groups; url-test fields
+        # interval/lazy/tolerance do not apply to smart groups.
         auto_group: dict[str, Any] = {
             "name": region["auto_name"],
-            "type": "url-test",
+            "type": "smart",
             "include-all": True,
             "filter": region_filter,
-            "interval": benchmark["interval"],
-            "tolerance": benchmark["tolerance"],
-            "lazy": benchmark["lazy"],
         }
+        if exclude_filter:
+            auto_group["exclude-filter"] = exclude_filter
         groups.append(_with_icon(auto_group, icons, region["auto_name"]))
 
     providers, route_rules = _shared_mrs_rule_providers_and_routes(
@@ -632,7 +633,7 @@ def _stash_config(
     )
     body = body.replace(
         "proxy-providers:\n",
-        "# 在下面的 url 填写 Stash / Clash 格式节点订阅；第一份默认启用。\nproxy-providers:\n",
+        "# Stash 5.1+：在下面的 url 填写 Stash / Clash 格式节点订阅；第一份默认启用。\nproxy-providers:\n",
         1,
     )
     optional_subscription = "".join(
@@ -644,7 +645,7 @@ def _stash_config(
         f"  # {NODE_GROUP_NAME} 与地区组使用 include-all，会自动纳入所有代理集，无需维护订阅名称。\n"
         "  # 使用覆写新增代理集时只需新增 proxy-providers 项，不需要修改策略组。\n"
         + optional_subscription
-        + f"\n# {NODE_GROUP_NAME} 排在 Proxy 前；Proxy 通过它进入全部单节点，地区自动组使用 url-test 兼容 Stash 正式版。\n"
+        + f"\n# {NODE_GROUP_NAME} 排在 Proxy 前；Proxy 通过它进入全部单节点，地区自动组采用 Stash 原生 smart。\n"
         "# Base, service, and region strategy groups.\nproxy-groups:\n",
         1,
     )
