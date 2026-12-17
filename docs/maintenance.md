@@ -64,7 +64,7 @@ AppleCN 保留，因为其大陆 CDN 例外具有独立路由意义。
 
 ## 业务范围与声明式分类合并
 
-- **可见策略组（精简后）**：入口保持 `我的节点` 在最上方 + `Proxy`（Loon/QX/Shadowrocket 维持各自客户端特例）；地区仅保留 US/JP/HK/TW/SG 5 个 `Auto`（Surge 为 `Auto Smart`），移除 5 个 `XX Manual`；业务组 10 个（`AI`、`Brokerage`、`Crypto`、`TikTok`、`Streaming`、`Gaming`、`Google`、`Microsoft`、`Apple`、`Final`），每组固定 7 个选项（`Proxy`、`DIRECT` + 5 个地区自动组）。
+- **可见策略组（精简后）**：入口为 `我的节点` + `Proxy`（Stash 5.1+ 与 Loon 将全部过滤后节点直接混排进 `Proxy` 取消独立 `我的节点`，QX 为 `代理选择`，Shadowrocket 为首页内置 `PROXY`）；地区仅保留 US/JP/HK/TW/SG 5 个 `Auto`（Surge 为 `Auto Smart`），移除 5 个 `XX Manual`；业务组 10 个（`AI`、`Brokerage`、`Crypto`、`TikTok`、`Streaming`、`Gaming`、`Google`、`Microsoft`、`Apple`、`Final`），每组固定 7 个选项（`Proxy`、`DIRECT` + 5 个地区自动组）。
 - **`components` 声明式合并（源码保分类、远端零碎片）**：已合并的分类不在 `dist/` 发布独立规则文件，但在 `config/rulesets.yaml` 以 `components` 子项独立维护并在 `dist/metadata.json` 记录各子分类规则数；原 `rules/custom/emby.list` 与同批次生成的 5 枚备用图标（`assets/icons/lane/{YouTube,Emby,Telegram,Social,Developer}.png`）均保留在仓库中。日后如需将任一分类拆回独立策略组，只需把对应 `component` 提为顶层 ruleset，并在 `config/policies.yaml` 与 `config/icons.yaml` 重新登记即可。
   - `streaming`：`emby` + `streaming-core`（Netflix、Disney、HBO/Max、Prime Video、Hulu、Spotify、Twitch、Apple TV+、Apple Music、Bahamut、DAZN、Niconico、Abema、TVer、Viu、myTV SUPER、SoundCloud、Tidal）。
   - `proxy-services`（策略 `Proxy`，`no_resolve: true`）：`telegram` + `social` + `developer` + `telegram-ip`（Telegram 官方 14 条双栈 CIDR，与 `lan` / `brokerage-ip` / `cn-ip` 零重叠）。
@@ -79,8 +79,7 @@ AppleCN 保留，因为其大陆 CDN 例外具有独立路由意义。
 
 ### Stash（≥ 5.1）
 
-- `我的节点` 使用 `include-all` + `exclude-filter` 汇总全部真实节点并排除机场信息条目。
-- `Proxy` 先列 `我的节点`，再列五个地区原生 `smart` 自动组。
+- `Proxy` 直接利用 Stash 5.1+ 的混合成员组装能力：显式 `proxies` 保留五个地区原生 `smart` 自动组在前，`include-all: true` 追加全部代理集节点，`exclude-filter` 排除机场信息条目；不再生成单独的 `我的节点`。
 - 地区自动组升级为 Stash 5.1+ 原生 `type: smart`（不写 `url-test` 的 `interval` / `tolerance` / `lazy`）并配 `exclude-filter`。
 - 主配置引用共享 `dist/mihomo/rules/` 的 `format: mrs`（`domain` / `ipcidr`）与 `format: text`（`classical`）；`dist/stash/rules/` 继续保留传统 `.list` 审计与兼容文件。
 - `dns.fake-ip-filter` 统一使用 `+.` 多级通配语义。

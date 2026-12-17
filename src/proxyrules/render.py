@@ -212,7 +212,8 @@ EGERN_RULE_FIELDS = {
 }
 CLIENT_NOTES = {
     "stash": (
-        "Uses Stash 5.1+ native smart region groups and exclude-filter for informational nodes. "
+        "Uses Stash 5.1+ unified Proxy group (mixing regional smart groups with include-all "
+        "filtered nodes), native smart region groups, and exclude-filter for informational nodes. "
         "Domain and CIDR rules load shared compiled .mrs binaries; DOMAIN-REGEX stays classical. "
         "Legacy text payloads remain in dist/stash/rules/ for backward compatibility."
     ),
@@ -555,28 +556,18 @@ def _stash_config(
     exclude_filter = filters["exclude"]
 
     groups: list[dict[str, Any]] = []
-    # Keep dynamic provider nodes in their own group. On-device Stash testing
-    # shows that mixing ``proxies`` with ``use`` or ``include-all`` in one group
-    # can hide either the fixed region groups or the raw nodes.
-    node_group: dict[str, Any] = {
-        "name": NODE_GROUP_NAME,
+    # Stash 5.1+ keeps explicit `proxies` ahead of `include-all` members and
+    # applies `exclude-filter` across the assembled list, so Proxy directly
+    # mixes the five regional smart groups with all filtered provider nodes.
+    proxy_group: dict[str, Any] = {
+        "name": BASE_GROUP_NAME,
         "type": "select",
+        "proxies": list(_region_auto_names(policies)),
         "include-all": True,
     }
     if exclude_filter:
-        node_group["exclude-filter"] = exclude_filter
-    groups.append(_with_icon(node_group, icons, NODE_GROUP_NAME))
-    groups.append(
-        _with_icon(
-            {
-                "name": BASE_GROUP_NAME,
-                "type": "select",
-                "proxies": [NODE_GROUP_NAME, *_region_auto_names(policies)],
-            },
-            icons,
-            BASE_GROUP_NAME,
-        )
-    )
+        proxy_group["exclude-filter"] = exclude_filter
+    groups.append(_with_icon(proxy_group, icons, BASE_GROUP_NAME))
     for service in policies["service_groups"]:
         groups.append(
             _with_icon(
@@ -642,10 +633,10 @@ def _stash_config(
     body = body.replace(
         "proxy-groups:\n",
         "  # 多订阅：取消下方 Subscription2 整块注释并填写；更多订阅复制整块、名称递增，保留缩进。\n"
-        f"  # {NODE_GROUP_NAME} 与地区组使用 include-all，会自动纳入所有代理集，无需维护订阅名称。\n"
+        f"  # {BASE_GROUP_NAME} 与地区组使用 include-all，会自动纳入所有代理集，无需维护订阅名称。\n"
         "  # 使用覆写新增代理集时只需新增 proxy-providers 项，不需要修改策略组。\n"
         + optional_subscription
-        + f"\n# {NODE_GROUP_NAME} 排在 Proxy 前；Proxy 通过它进入全部单节点，地区自动组采用 Stash 原生 smart。\n"
+        + f"\n# {BASE_GROUP_NAME} 直接混排地区原生 smart 自动组与全部过滤后单节点。\n"
         "# Base, service, and region strategy groups.\nproxy-groups:\n",
         1,
     )

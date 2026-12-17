@@ -15,7 +15,7 @@
 
 | 客户端 | 国内加速版（jsDelivr，推荐） | GitHub Raw 标准版 | 说明 |
 | --- | --- | --- | --- |
-| Stash（≥ 5.1） | [Lane_stash.yaml](https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/dist-cn/stash/Lane_stash.yaml) | [Lane_stash.yaml](https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/stash/Lane_stash.yaml) | 原生 `smart` 地区组 + `exclude-filter` + 共享 `.mrs` 二进制规则 |
+| Stash（≥ 5.1） | [Lane_stash.yaml](https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/dist-cn/stash/Lane_stash.yaml) | [Lane_stash.yaml](https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/stash/Lane_stash.yaml) | 混合 `Proxy` + 原生 `smart` 地区组 + `exclude-filter` + 共享 `.mrs` |
 | Loon（≥ 3.5.3 / Build 1008+） | [Lane_loon.lcf（推荐）](https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/dist-cn/loon/Lane_loon.lcf) · [`.conf`](https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/dist-cn/loon/Lane_loon.conf) | [Lane_loon.lcf（推荐）](https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/loon/Lane_loon.lcf) · [`.conf`](https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/loon/Lane_loon.conf) | `.lcf`/`.lsr` 主入口，`v4-only` + `DOMAIN-WILDCARD` |
 | Shadowrocket | [Lane_shadowrocket.conf](https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/dist-cn/shadowrocket/Lane_shadowrocket.conf) | [Lane_shadowrocket.conf](https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/shadowrocket/Lane_shadowrocket.conf) | 跟随内置 `PROXY`，App 内管理订阅 |
 | Surge（≥ 5 / 6） | [Lane_surge.conf](https://fastly.jsdelivr.net/gh/wenjinliuu/Lane@release/dist-cn/surge/Lane_surge.conf) | [Lane_surge.conf](https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/surge/Lane_surge.conf) | 原生 `smart` 地区组 + `exclude-simple-hostnames` |
@@ -71,7 +71,7 @@
 
 ![Lane 路由链路与策略组选择图解](assets/docs/routing-guide.png)
 
-- 地区策略：美国、日本、香港、台湾、新加坡，仅保留自动选点组 `Auto`（Surge `XX Auto Smart`、Stash 5.1+ 与 Egern 采用原生 `smart`，其余采用测速自动选点），不再生成冗余的地区手动组；需要手选单节点时统一使用顶部的 `我的节点`（QX 为 `代理选择`，Shadowrocket 为首页节点）。全端自动过滤机场流量/到期/官网/`Sync` 等信息条目。
+- 地区策略：美国、日本、香港、台湾、新加坡，仅保留自动选点组 `Auto`（Surge `XX Auto Smart`、Stash 5.1+ 与 Egern 采用原生 `smart`，其余采用测速自动选点），不再生成冗余的地区手动组；需要手选单节点时使用顶部入口（Stash 5.1+ / Loon 直接在 `Proxy` 内展开，QX 为 `代理选择`，Shadowrocket 为首页节点，其余客户端为顶部 `我的节点`）。全端自动过滤机场流量/到期/官网/`Sync` 等信息条目。
 - 服务策略（10 组）：AI、Brokerage、Crypto、TikTok、Streaming、Gaming、Google、Microsoft、Apple 和 Final；每组提供 7 个选项（`Proxy`、`DIRECT` 与 5 个地区自动组）。
 - 规则合并：Emby 并入 `Streaming`，YouTube 并入 `Google`，Telegram（含 IP）、Social 与 Developer 合并为 `proxy-services` 走 `Proxy`；远端不发布冗余的拆分规则文件，但仓库 `config/rulesets.yaml` 保留独立 `components` 分类便于维护与日后拆回。
 - 中国分流：AppleCN 与中国域名优先直连，并使用纯 BGP 中国 IPv4/IPv6 数据和客户端 GeoIP
@@ -85,8 +85,8 @@
 
 | 客户端 | 基础代理入口 |
 | --- | --- |
-| Stash / Surge / Egern / FlClash / Clash Verge Rev / sing-box | `我的节点` 汇总真实节点，`Proxy` 先显示我的节点，再显示地区 Auto |
-| Loon | `Proxy` 组合地区 Auto 与全部节点筛选 |
+| Surge / Egern / FlClash / Clash Verge Rev / sing-box | `我的节点` 汇总真实节点，`Proxy` 先显示我的节点，再显示地区 Auto |
+| Stash（≥ 5.1） / Loon | `Proxy` 直接混排五个地区 Auto/Smart 与全部过滤后单节点（不再单独生成 `我的节点`） |
 | Quantumult X | 使用 `代理选择`；QX 的 `proxy` 是内置保留名，因此不能建立同名 `Proxy` 组 |
 | Shadowrocket | 使用 App 内置 `PROXY`，不额外生成基础代理组 |
 

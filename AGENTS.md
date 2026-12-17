@@ -26,7 +26,9 @@ validator, tests, and checked-in `dist/` artifacts as one atomic system.
 - Never add private subscription URLs, credentials, sample live nodes, MitM hosts, certificates,
   remote scripts, or rewrites to generated profiles.
 - Shadowrocket uses built-in `PROXY`; Surge, Stash (5.1+), and Egern use native `smart` region groups;
-  Stash (5.1+) uses native `exclude-filter`; Egern uses `domain_wildcard` DNS forwarding and single-load `我的节点` with `flatten`.
+  Stash (5.1+) mixes regional `smart` groups with `include-all` filtered nodes directly in `Proxy`
+  using native `exclude-filter` (no standalone `我的节点`); Egern uses `domain_wildcard` DNS
+  forwarding and single-load `我的节点` with `flatten`.
 - Stash, FlClash, and Clash Verge Rev share compiled `.mrs` binary `domain`/`ipcidr` rule-providers
   (with classical `.list` only for regex sets) under `dist/mihomo/rules/`, while keeping legacy `.list`
   compatibility files under each client directory.

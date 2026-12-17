@@ -306,7 +306,7 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
         | set(config["policies"]["service_groups"])
     )
     stash_groups = {entry["name"] for entry in stash.get("proxy-groups", [])}
-    if stash_groups != expected_groups | {NODE_GROUP_NAME}:
+    if stash_groups != expected_groups:
         raise ValidationError("Stash strategy groups do not match the policy manifest")
     for target, profile in mihomo_profiles.items():
         groups = {entry["name"] for entry in profile.get("proxy-groups", [])}
@@ -372,7 +372,7 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
             raise ValidationError(f"Policy icon must be a 144x144 PNG: {path}")
     for target in ("stash", "loon", "qx", "egern", *MIHOMO_TARGETS):
         for name, url in icon_urls.items():
-            if target in {"loon", "qx"} and name == NODE_GROUP_NAME:
+            if target in {"stash", "loon", "qx"} and name == NODE_GROUP_NAME:
                 continue
             if url not in texts[target]:
                 raise ValidationError(f"{target}: missing self-hosted icon for {name}")
@@ -394,29 +394,26 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
     options = list(policies["service_options"])
     auto_names = [region["auto_name"] for region in policies["regions"]]
     stash_by_name = {group["name"]: group for group in stash["proxy-groups"]}
-    stash_order = [NODE_GROUP_NAME, *expected_order]
+    stash_order = list(expected_order)
+    mihomo_order = [NODE_GROUP_NAME, *expected_order]
     if list(stash_by_name) != stash_order:
-        raise ValidationError("Stash groups must be 我的节点, Proxy, services, then regions")
+        raise ValidationError("Stash groups must be Proxy, services, then regions")
     for name in expected_order:
         if stash_by_name[name].get("icon") != icon_urls[name]:
             raise ValidationError(f"Stash {name} uses the wrong self-hosted icon")
-    if stash_by_name[NODE_GROUP_NAME].get("icon") != icon_urls[NODE_GROUP_NAME]:
-        raise ValidationError("Stash 我的节点 uses the wrong self-hosted icon")
     if (list(stash.get("proxy-providers", {})) != [STASH_PROVIDER_NAME]
             or stash["proxy-providers"][STASH_PROVIDER_NAME]["url"]
             != SUBSCRIPTION_PLACEHOLDER):
         raise ValidationError("Stash must contain the public subscription placeholder")
-    node_group = stash_by_name[NODE_GROUP_NAME]
-    if (node_group.get("type") != "select"
-            or node_group.get("include-all") is not True
-            or node_group.get("exclude-filter") != exclude_filter
-            or node_group.get("proxies") or node_group.get("use")):
-        raise ValidationError("Stash 我的节点 must include every proxy provider and exclude info nodes")
     proxy_group = stash_by_name[BASE_GROUP_NAME]
     if (proxy_group.get("type") != "select"
-            or proxy_group.get("proxies") != [NODE_GROUP_NAME, *auto_names]
-            or proxy_group.get("include-all") or proxy_group.get("use")):
-        raise ValidationError("Stash Proxy must expose regional Auto groups and 我的节点")
+            or proxy_group.get("proxies") != auto_names
+            or proxy_group.get("include-all") is not True
+            or proxy_group.get("exclude-filter") != exclude_filter
+            or proxy_group.get("use")):
+        raise ValidationError(
+            "Stash Proxy must mix regional smart groups with include-all filtered nodes"
+        )
     for service in policies["service_groups"]:
         if stash_by_name[service].get("proxies") != options:
             raise ValidationError(f"Stash {service} options differ from the manifest")
@@ -424,7 +421,7 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
     for target, profile in mihomo_profiles.items():
         display_name = "FlClash" if target == "flclash" else "Clash Verge Rev"
         groups_by_name = {group["name"]: group for group in profile["proxy-groups"]}
-        if list(groups_by_name) != stash_order:
+        if list(groups_by_name) != mihomo_order:
             raise ValidationError(
                 f"{display_name} groups must be 我的节点, Proxy, services, then regions"
             )
@@ -460,7 +457,7 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
             raise ValidationError(
                 f"{display_name} Proxy must expose 我的节点 before regional Auto groups"
             )
-        for name in stash_order:
+        for name in mihomo_order:
             if groups_by_name[name].get("icon") != icon_urls[name]:
                 raise ValidationError(
                     f"{display_name} {name} uses the wrong self-hosted icon"

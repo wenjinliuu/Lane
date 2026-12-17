@@ -300,13 +300,16 @@ def test_proxy_exposes_regional_auto_groups_and_node_pool_on_supported_clients()
 
     stash = yaml.safe_load((ROOT / "dist/stash/Lane_stash.yaml").read_text())
     stash_groups = {group["name"]: group for group in stash["proxy-groups"]}
-    assert stash_groups[NODE_GROUP_NAME]["include-all"] is True
-    assert stash_groups[NODE_GROUP_NAME]["exclude-filter"]
-    assert stash_groups[BASE_GROUP_NAME]["proxies"] == [NODE_GROUP_NAME, *auto_names]
+    assert NODE_GROUP_NAME not in stash_groups
+    assert stash_groups[BASE_GROUP_NAME]["proxies"] == auto_names
+    assert stash_groups[BASE_GROUP_NAME]["include-all"] is True
+    stash_exclude = stash_groups[BASE_GROUP_NAME]["exclude-filter"]
+    assert stash_exclude
+    assert not any(re.search(stash_exclude, name) for name in auto_names)
     for name in auto_names:
         assert stash_groups[name]["type"] == "smart"
         assert stash_groups[name]["include-all"] is True
-        assert stash_groups[name]["exclude-filter"] == stash_groups[NODE_GROUP_NAME]["exclude-filter"]
+        assert stash_groups[name]["exclude-filter"] == stash_exclude
         assert not any(k in stash_groups[name] for k in ("interval", "tolerance", "lazy"))
 
     for target in MIHOMO_TARGETS:
@@ -762,7 +765,7 @@ def test_merged_component_rule_files_are_not_published_separately():
     ("surge", "policy-regex-filter=(?i)", 'policy-regex-filter="(?i)', "must not be quoted"),
     ("surge", "Google.png", "Missing.png", "missing self-hosted icon"),
     ("stash", "  include-all: true\n",
-     "  include-all: false\n", "Stash 我的节点"),
+     "  include-all: false\n", "Stash Proxy"),
     ("flclash", "  include-all-providers: true\n",
      "  include-all-providers: false\n", "FlClash 我的节点"),
     ("clash-verge-rev", "  include-all-providers: true\n",
@@ -778,7 +781,7 @@ def test_merged_component_rule_files_are_not_published_separately():
     ("egern", "domain_wildcard:", "wildcard:", "domain_wildcard"),
     ("egern", "- smart:\n    name: US Auto", "- auto_test:\n    name: US Auto", "native smart"),
     ("stash", "type: smart\n", "type: url-test\n", "Invalid Stash region group"),
-    ("stash", "  exclude-filter:", "  x-exclude-filter:", "Stash 我的节点"),
+    ("stash", "  exclude-filter:", "  x-exclude-filter:", "Stash Proxy"),
 ])
 def test_validator_rejects_client_capability_regressions(tmp_path, target, old, new, error):
     shutil.copytree(ROOT / "dist", tmp_path / "dist")

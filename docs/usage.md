@@ -11,7 +11,7 @@
 Loon 推荐下载 `.lcf` 完整配置，配置内优先引用 `.lsr` 规则。原有 `.conf` 完整配置和
 `.list` 规则地址仍会同步发布且内容一致，旧用户无需为了后缀变化重新导入。
 
-- Stash（≥ 5.1）使用原生 `smart` 地区组、`exclude-filter` 与共享二进制 `.mrs` 规则集；原有 `dist/stash/rules/*.list` 地址继续保留更新，旧配置不会失效。
+- Stash（≥ 5.1）使用单入口混合 `Proxy`（5 个原生 `smart` 地区组 + 全部过滤后单节点）、`exclude-filter` 与共享二进制 `.mrs` 规则集；原有 `dist/stash/rules/*.list` 地址继续保留更新，旧配置不会失效。
 - Loon 重新导入时，应选择保留已有节点或订阅。
 - Surge 托管配置需要先创建普通本地副本，再填写 `policy-path`。
 - Quantumult X 的 `[server_remote]` 故意保持为空，订阅从 App 的节点资源页面添加。
@@ -63,8 +63,8 @@ Clash Verge Rev 的 `我的节点` 与地区组会通过 `include-all-providers`
 
 ![Lane 路由链路与策略组选择图解](../assets/docs/routing-guide.png)
 
-- `我的节点`：位于最上方，查看并手动选择全部真实节点（已自动过滤“剩余流量”“到期时间”“官网”“`Sync`”等非节点公告条目）；Loon 为远端筛选器，QX 和 Shadowrocket 不显示此组。
-- `Proxy`：默认代理入口，可选择 `我的节点` 或五个地区自动组；QX 中显示为 `代理选择`。
+- `我的节点`：位于最上方，查看并手动选择全部真实节点（已自动过滤“剩余流量”“到期时间”“官网”“`Sync`”等非节点公告条目）；Stash 5.1+、Loon 与 QX 已直接合并在主入口组内，Shadowrocket 使用首页节点，不显示此组。
+- `Proxy`：默认代理入口，可选择五个地区自动组或真实单节点（Stash 5.1+ / Loon 直接混排展开，其余客户端经 `我的节点` 选择，QX 中显示为 `代理选择`）。
 - `XX Auto`：自动选择该地区表现最佳的节点；Surge（`XX Auto Smart`）、Stash（≥ 5.1）与 Egern 采用原生 `smart` 智能选路，其余客户端使用 `url-test` / 测速组。已移除冗余的地区手动组 `XX Manual`。
 - 服务组（10 组）：默认跟随基础代理入口，共 7 个选项（`Proxy`、`DIRECT` 与 5 个地区 Auto）。Emby 已并入 `Streaming`，YouTube 已并入 `Google`，Telegram（含 IP）、Social 与 Developer 合并为 `proxy-services` 走 `Proxy`。
 

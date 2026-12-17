@@ -127,9 +127,7 @@ def test_checked_in_outputs_are_valid_and_udp_fallback_is_fail_closed() -> None:
     service_names = config["policies"]["service_groups"]
     region_names = [region["auto_name"] for region in config["policies"]["regions"]]
     expected_group_names = [BASE_GROUP_NAME, *service_names, *region_names]
-    assert [group["name"] for group in stash["proxy-groups"]] == [
-        NODE_GROUP_NAME, *expected_group_names
-    ]
+    assert [group["name"] for group in stash["proxy-groups"]] == expected_group_names
 
     loon_group_block = loon_text.split("[Proxy Group]\n", 1)[1].split(
         "\n[Remote Rule]", 1
@@ -197,7 +195,7 @@ def test_checked_in_outputs_are_valid_and_udp_fallback_is_fail_closed() -> None:
         assert all(
             f"{icon_base}/{relative}" in text
             for name, relative in icon_config["icons"].items()
-            if not (target in {"loon", "qx"} and name == NODE_GROUP_NAME)
+            if not (target in {"stash", "loon", "qx"} and name == NODE_GROUP_NAME)
         )
         assert "raw.githubusercontent.com/Koolson/Qure" not in text
         assert "third-party/qure" not in text

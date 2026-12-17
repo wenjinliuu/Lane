@@ -71,14 +71,15 @@ def test_stash_all_nodes_automatically_includes_every_provider():
     assert list(providers) == ["Subscription1", "Subscription2", "Subscription3"]
     for name, url in zip(providers, URLS):
         assert providers[name] == {**original["proxy-providers"]["Subscription1"], "url": url}
-    node_group, proxy_group = parsed["proxy-groups"][:2]
-    assert node_group["name"] == NODE_GROUP_NAME
-    assert node_group["include-all"] is True
-    assert "use" not in node_group and "proxies" not in node_group
+    proxy_group = parsed["proxy-groups"][0]
     assert proxy_group["name"] == BASE_GROUP_NAME
     assert proxy_group["proxies"] == [
-        NODE_GROUP_NAME, "US Auto", "JP Auto", "HK Auto", "TW Auto", "SG Auto"
+        "US Auto", "JP Auto", "HK Auto", "TW Auto", "SG Auto"
     ]
+    assert proxy_group["include-all"] is True
+    assert proxy_group["exclude-filter"]
+    assert "use" not in proxy_group
+    assert not any(group["name"] == NODE_GROUP_NAME for group in parsed["proxy-groups"])
     assert "无需维护订阅名称" in text
     for group in parsed["proxy-groups"][-5:]:
         assert group["include-all"] is True
