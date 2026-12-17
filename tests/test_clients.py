@@ -549,8 +549,7 @@ def test_clash_verge_rev_publishes_one_profile_for_all_desktop_platforms():
     readme = (ROOT / "README.md").read_text()
     profile_path = "dist/clash-verge-rev/Lane_clash_verge_rev.yaml"
     assert readme.count(profile_path) == 1
-    assert "Windows · macOS · Linux" in readme
-    assert "三个桌面系统共用同一份 YAML" in readme
+    assert "全平台共用同一份 YAML" in readme
     for os_specific_name in (
         "Lane_clash_verge_rev_windows.yaml",
         "Lane_clash_verge_rev_macos.yaml",
