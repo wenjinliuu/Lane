@@ -9,8 +9,8 @@ permissions:
   contents: read
 
 env:
-  MIHOMO_VERSION: v1.19.34
-  SING_BOX_VERSION: 1.14.8
+  MIHOMO_VERSION: v1.19.35
+  SING_BOX_VERSION: 1.14.9
 
 jobs:
   test:
