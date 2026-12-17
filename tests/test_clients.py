@@ -642,7 +642,7 @@ def test_readme_explains_cn_ip_updates_and_rule_layout():
         "新增地址连续 7 个不同 UTC 日期都存在才加入",
         "无需人工放行",
         "Domain 和 IP 为什么有时分开",
-        "为什么 Loon / Quantumult X 的 `GEOIP,CN` 不写在本地",
+        "为什么 Loon / Quantumult X 的 <code>GEOIP,CN</code> 不写在本地",
         "`CN IP → GEOIP,CN → Final`",
     ):
         assert statement in readme

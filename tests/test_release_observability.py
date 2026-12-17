@@ -206,6 +206,9 @@ def test_readme_displays_dual_theme_chinese_status_card():
     ):
         assert expected in readme
 
+    for local_src in re.findall(r'(?:src="|!\[[^\]]*\]\()(assets/[^")]+)', readme):
+        assert (ROOT / local_src).exists(), f"Missing README asset: {local_src}"
+
 
 def test_update_workflow_is_valid_yaml_and_wires_release_and_failure_watchdog():
     workflow_path = ROOT / ".github/workflows/update.yml"
