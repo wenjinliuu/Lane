@@ -244,7 +244,7 @@ jobs:
           cp -a dist "$stage/dist"
           cp -a dist-cn "$stage/dist-cn"
           cp -a assets "$stage/assets"
-          commit_msg="$(python -m proxyrules.release --dist-dir dist --readme-out "$stage/README.md")"
+          commit_msg="$(python -m proxyrules.release --dist-dir dist --readme-out "$stage/README.md" --status-card-dir "$stage/assets" --synced-at now)"
 
           prev_tree=""
           if git rev-parse --verify origin/release >/dev/null 2>&1; then

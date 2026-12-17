@@ -1,9 +1,20 @@
 # Lane
 
-[![Update upstream rules](https://github.com/wenjinliuu/Lane/actions/workflows/update.yml/badge.svg?branch=main)](https://github.com/wenjinliuu/Lane/actions/workflows/update.yml)
-[![Rules updated](https://img.shields.io/github/last-commit/wenjinliuu/Lane/release?label=rules%20updated)](https://github.com/wenjinliuu/Lane/tree/release)
-[![CN-IP status](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fwenjinliuu%2FLane%2Frelease%2Fdist%2Fcn-ip-window.json&query=%24.status&label=CN-IP)](https://github.com/wenjinliuu/Lane/blob/release/dist/cn-ip-window.json)
-[![CN-IP snapshot](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fwenjinliuu%2FLane%2Frelease%2Fdist%2Fcn-ip-window.json&query=%24.snapshots%5B0%5D.date&label=CN-IP%20snapshot)](https://github.com/wenjinliuu/Lane/blob/release/dist/cn-ip-window.json)
+<a href="https://github.com/wenjinliuu/Lane/tree/release">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/status-card-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/status-card-light.svg">
+    <img alt="Lane 规则自动更新状态卡片" src="https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/status-card-light.svg" width="100%">
+  </picture>
+</a>
+
+<p align="right">
+  <sub>
+    <a href="https://github.com/wenjinliuu/Lane/actions/workflows/update.yml">查看 Actions 运行记录</a> ·
+    <a href="https://github.com/wenjinliuu/Lane/tree/release">release 产物分支</a> ·
+    <a href="https://github.com/wenjinliuu/Lane/blob/release/dist/cn-ip-window.json">CN-IP 窗口报告</a>
+  </sub>
+</p>
 
 一套跨客户端的声明式代理分流配置。Lane 基于同一份规则清单，为 9 款主流代理软件生成原生配置与二进制规则集（`.mrs` / `.srs`），
 提供地区智能选点、服务分类、中国大陆直连与 IPv4/IPv6 兜底。项目只负责分流，
