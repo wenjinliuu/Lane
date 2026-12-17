@@ -52,23 +52,16 @@
   "outbounds": [
     {
       "type": "selector",
-      "tag": "我的节点",
-      "outbounds": [
-        "请替换为你的节点"
-      ]
-    },
-    {
-      "type": "selector",
       "tag": "Proxy",
       "outbounds": [
-        "我的节点",
         "US Auto",
         "JP Auto",
         "HK Auto",
         "TW Auto",
-        "SG Auto"
+        "SG Auto",
+        "请替换为你的节点"
       ],
-      "default": "我的节点"
+      "default": "请替换为你的节点"
     },
     {
       "type": "selector",

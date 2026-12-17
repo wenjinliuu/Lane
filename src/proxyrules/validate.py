@@ -310,7 +310,7 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
         raise ValidationError("Stash strategy groups do not match the policy manifest")
     for target, profile in mihomo_profiles.items():
         groups = {entry["name"] for entry in profile.get("proxy-groups", [])}
-        if groups != expected_groups | {NODE_GROUP_NAME}:
+        if groups != expected_groups:
             raise ValidationError(
                 f"{target}: strategy groups do not match the policy manifest"
             )
@@ -372,11 +372,13 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
             raise ValidationError(f"Policy icon must be a 144x144 PNG: {path}")
     for target in ("stash", "loon", "qx", "egern", *MIHOMO_TARGETS):
         for name, url in icon_urls.items():
-            if target in {"stash", "loon", "qx"} and name == NODE_GROUP_NAME:
+            if target != "egern" and name == NODE_GROUP_NAME:
                 continue
             if url not in texts[target]:
                 raise ValidationError(f"{target}: missing self-hosted icon for {name}")
     for name, url in icon_urls.items():
+        if name == NODE_GROUP_NAME:
+            continue
         if url not in texts["surge"]:
             raise ValidationError(f"surge: missing self-hosted icon for {name}")
     if icon_base in texts["shadowrocket"]:
@@ -395,7 +397,6 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
     auto_names = [region["auto_name"] for region in policies["regions"]]
     stash_by_name = {group["name"]: group for group in stash["proxy-groups"]}
     stash_order = list(expected_order)
-    mihomo_order = [NODE_GROUP_NAME, *expected_order]
     if list(stash_by_name) != stash_order:
         raise ValidationError("Stash groups must be Proxy, services, then regions")
     for name in expected_order:
@@ -421,9 +422,9 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
     for target, profile in mihomo_profiles.items():
         display_name = "FlClash" if target == "flclash" else "Clash Verge Rev"
         groups_by_name = {group["name"]: group for group in profile["proxy-groups"]}
-        if list(groups_by_name) != mihomo_order:
+        if list(groups_by_name) != expected_order:
             raise ValidationError(
-                f"{display_name} groups must be 我的节点, Proxy, services, then regions"
+                f"{display_name} groups must be Proxy, services, then regions"
             )
         provider = profile.get("proxy-providers", {}).get(STASH_PROVIDER_NAME, {})
         if (
@@ -436,28 +437,18 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
             raise ValidationError(
                 f"{display_name} must contain one editable HTTP proxy-provider template"
             )
-        node_group = groups_by_name[NODE_GROUP_NAME]
-        if (
-            node_group.get("type") != "select"
-            or node_group.get("include-all-providers") is not True
-            or node_group.get("exclude-filter") != exclude_filter
-            or node_group.get("proxies")
-            or node_group.get("use")
-        ):
-            raise ValidationError(
-                f"{display_name} 我的节点 must include every proxy provider and exclude info nodes"
-            )
         proxy_group = groups_by_name[BASE_GROUP_NAME]
         if (
             proxy_group.get("type") != "select"
-            or proxy_group.get("proxies") != [NODE_GROUP_NAME, *auto_names]
-            or proxy_group.get("include-all-providers")
+            or proxy_group.get("proxies") != auto_names
+            or proxy_group.get("include-all-providers") is not True
+            or proxy_group.get("exclude-filter") != exclude_filter
             or proxy_group.get("use")
         ):
             raise ValidationError(
-                f"{display_name} Proxy must expose 我的节点 before regional Auto groups"
+                f"{display_name} Proxy must mix regional Auto groups with include-all-providers filtered nodes"
             )
-        for name in mihomo_order:
+        for name in expected_order:
             if groups_by_name[name].get("icon") != icon_urls[name]:
                 raise ValidationError(
                     f"{display_name} {name} uses the wrong self-hosted icon"
@@ -565,9 +556,9 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
         raise ValidationError("Surge policy-regex-filter must not be quoted")
     if surge_groups[NODE_GROUP_NAME] != (
         f"select,include-other-group=Subscription1,include-all-proxies=true,"
-        f"policy-regex-filter={filters['manual']},icon-url={icon_urls[NODE_GROUP_NAME]}"
+        f"policy-regex-filter={filters['manual']},hidden=true"
     ):
-        raise ValidationError("Surge 我的节点 must expand raw proxies and exclude info nodes")
+        raise ValidationError("Surge 我的节点 must expand raw proxies as a hidden filtered pool")
     if "exclude-simple-hostnames = true" not in _section(texts["surge"], "General"):
         raise ValidationError("Surge must enable exclude-simple-hostnames")
     for target, text in texts.items():
@@ -584,10 +575,11 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
         return f",icon-url={icon_urls[name]}"
 
     if surge_groups[BASE_GROUP_NAME] != (
-        f"select,{NODE_GROUP_NAME},{','.join(smart_names)}"
+        f"select,{','.join(smart_names)},"
+        f"include-other-group={NODE_GROUP_NAME},policy-regex-filter={filters['manual']}"
         f"{surge_icon(BASE_GROUP_NAME)}"
     ):
-        raise ValidationError("Surge Proxy must expose Smart groups and 我的节点")
+        raise ValidationError("Surge Proxy must mix Smart groups with filtered nodes from 我的节点")
     surge_options = [BASE_GROUP_NAME, "DIRECT", *smart_names]
     for service in policies["service_groups"]:
         expected = f"select,{','.join(surge_options)}{surge_icon(service)}"
@@ -715,7 +707,6 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
     # Validate sing-box profile structure and .srs rule-sets.
     sb_outbounds = {entry["tag"]: entry for entry in sing_box.get("outbounds", [])}
     expected_sb_tags = [
-        NODE_GROUP_NAME,
         BASE_GROUP_NAME,
         *policies["service_groups"],
         *auto_names,
@@ -724,6 +715,8 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
     ]
     if list(sb_outbounds) != expected_sb_tags:
         raise ValidationError("sing-box outbound tags or order differ from the manifest")
+    if sb_outbounds[BASE_GROUP_NAME].get("outbounds") != [*auto_names, SING_BOX_PLACEHOLDER_TAG]:
+        raise ValidationError("sing-box Proxy must mix regional Auto groups and outbound nodes")
     sb_route = sing_box.get("route", {})
     if sb_route.get("final") != "Final" or not sb_route.get("default_domain_resolver"):
         raise ValidationError("sing-box route final or default_domain_resolver is invalid")

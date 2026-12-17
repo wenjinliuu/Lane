@@ -64,7 +64,7 @@ AppleCN 保留，因为其大陆 CDN 例外具有独立路由意义。
 
 ## 业务范围与声明式分类合并
 
-- **可见策略组（精简后）**：入口为 `我的节点` + `Proxy`（Stash 5.1+ 与 Loon 将全部过滤后节点直接混排进 `Proxy` 取消独立 `我的节点`，QX 为 `代理选择`，Shadowrocket 为首页内置 `PROXY`）；地区仅保留 US/JP/HK/TW/SG 5 个 `Auto`（Surge 为 `Auto Smart`），移除 5 个 `XX Manual`；业务组 10 个（`AI`、`Brokerage`、`Crypto`、`TikTok`、`Streaming`、`Gaming`、`Google`、`Microsoft`、`Apple`、`Final`），每组固定 7 个选项（`Proxy`、`DIRECT` + 5 个地区自动组）。
+- **可见策略组（精简后）**：主入口统一为单层混合 `Proxy`（Stash 5.1+、Loon、Surge、FlClash、Clash Verge Rev、sing-box 均为 16 组，QX 为 `代理选择` 16 组，Shadowrocket 为首页内置 `PROXY` 15 组；仅 Egern 因单源加载下全组 `flatten` 限制暂保留顶部独立 `我的节点` 共 17 组）；地区仅保留 US/JP/HK/TW/SG 5 个 `Auto`（Surge 为 `Auto Smart`），移除 5 个 `XX Manual`；业务组 10 个（`AI`、`Brokerage`、`Crypto`、`TikTok`、`Streaming`、`Gaming`、`Google`、`Microsoft`、`Apple`、`Final`），每组固定 7 个选项（`Proxy`、`DIRECT` + 5 个地区自动组）。
 - **`components` 声明式合并（源码保分类、远端零碎片）**：已合并的分类不在 `dist/` 发布独立规则文件，但在 `config/rulesets.yaml` 以 `components` 子项独立维护并在 `dist/metadata.json` 记录各子分类规则数；原 `rules/custom/emby.list` 与同批次生成的 5 枚备用图标（`assets/icons/lane/{YouTube,Emby,Telegram,Social,Developer}.png`）均保留在仓库中。日后如需将任一分类拆回独立策略组，只需把对应 `component` 提为顶层 ruleset，并在 `config/policies.yaml` 与 `config/icons.yaml` 重新登记即可。
   - `streaming`：`emby` + `streaming-core`（Netflix、Disney、HBO/Max、Prime Video、Hulu、Spotify、Twitch、Apple TV+、Apple Music、Bahamut、DAZN、Niconico、Abema、TVer、Viu、myTV SUPER、SoundCloud、Tidal）。
   - `proxy-services`（策略 `Proxy`，`no_resolve: true`）：`telegram` + `social` + `developer` + `telegram-ip`（Telegram 官方 14 条双栈 CIDR，与 `lan` / `brokerage-ip` / `cn-ip` 零重叠）。
@@ -94,8 +94,8 @@ AppleCN 保留，因为其大陆 CDN 例外具有独立路由意义。
 
 ### Surge（≥ 5 / 6）
 
-- 订阅先进入隐藏的 `Subscription1`，可见的 `我的节点` 展开真实节点并通过无引号 `policy-regex-filter` 过滤信息条目。
-- `Proxy` 先列 `我的节点`，再列五个 `XX Auto Smart`。
+- 订阅先进入隐藏的 `Subscription1`，再经隐藏节点池 `我的节点`（`hidden=true`、无图标）统一聚合多订阅和本地节点并通过无引号 `policy-regex-filter` 过滤信息条目。
+- `Proxy` 直接混排五个 `XX Auto Smart` 与 `include-other-group=我的节点` 过滤后的全部真实单节点（添加多订阅仍只需修改 `我的节点` 一处）。
 - 启用 `exclude-simple-hostnames = true` 弥补 Surge 不支持单标签主机名正则的空白；`policy-regex-filter` 不加引号；`tun-excluded-routes` 只写 IPv4；不写 `[MITM]`。
 
 ### Quantumult X
@@ -120,7 +120,7 @@ AppleCN 保留，因为其大陆 CDN 例外具有独立路由意义。
 
 - 输出原生 Mihomo YAML，Clash Verge Rev 三桌面系统共用同一份 YAML。
 - 主配置使用共享 `dist/mihomo/rules/` 的 `format: mrs`（`domain` / `ipcidr`）与 `format: text`（`classical`），同时在各自 `rules/` 目录保留传统 `.list` 兼容文件。
-- `我的节点` 与地区组使用 `include-all-providers` + 纯正向 RE2 `filter` + 原生 `exclude-filter`。
+- `Proxy` 与地区组均使用 `include-all-providers` + 原生 `exclude-filter`（`Proxy` 先列五个地区 Auto 再展开全部过滤后真实节点，不再生成独立 `我的节点`；地区组另配纯正向 RE2 `filter`）。
 - 启用防污染 DNS（`respect-rules: true`、`cache-algorithm: arc`、`proxy-server-nameserver`、`direct-nameserver`、`nameserver`、`fallback`、`fallback-filter`、`+.` `fake-ip-filter`）、`sniffer`（HTTP/TLS/QUIC）与 `geo-auto-update`。
 - 兼容依据：`concord-net/FlClash`、`clash-verge-rev/clash-verge-rev` 与 `wiki.metacubex.one`，CI 使用真实 `mihomo -t` 干跑校验。
 

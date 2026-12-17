@@ -47,7 +47,7 @@ GitHub Raw：https://raw.githubusercontent.com/wenjinliuu/Lane/release
 | --- | --- |
 | Stash | 取消 `Subscription2` 整块注释并填写 `url`；继续复制时使用不同名称 |
 | Loon | 取消 `Subscription2 =` 的注释并填写；更多订阅复制该行并使用不同别名 |
-| Surge | 启用隐藏的 `Subscription2`，并把 `我的节点` 改为引用 `Subscription1,Subscription2`；更多订阅继续加入引用列表 |
+| Surge | 启用隐藏的 `Subscription2`，并把隐藏节点池 `我的节点` 改为引用 `Subscription1,Subscription2`；更多订阅继续加入引用列表 |
 | Quantumult X | 在 `设置 → 节点 → 节点资源` 中继续添加 |
 | Egern | 在 `我的节点 → urls` 下逐行追加 |
 | Shadowrocket | 在 App 内继续添加 |
@@ -55,7 +55,7 @@ GitHub Raw：https://raw.githubusercontent.com/wenjinliuu/Lane/release
 | Clash Verge Rev | 与 FlClash 相同：取消 `Subscription2` 整块注释；名称和 `path` 必须唯一 |
 
 取消注释时要保留 YAML 缩进，不要把多个订阅地址拼进同一个 URL 字段。FlClash 和
-Clash Verge Rev 的 `我的节点` 与地区组会通过 `include-all-providers` 自动纳入新增订阅，
+Clash Verge Rev 的 `Proxy` 与地区组会通过 `include-all-providers` 自动纳入新增订阅，
 无需修改策略组。Surge 和 Egern
 可能按节点名称去重，多份订阅尽量避免使用完全相同的节点名称。
 
@@ -63,8 +63,7 @@ Clash Verge Rev 的 `我的节点` 与地区组会通过 `include-all-providers`
 
 ![Lane 路由链路与策略组选择图解](../assets/docs/routing-guide.png)
 
-- `我的节点`：位于最上方，查看并手动选择全部真实节点（已自动过滤“剩余流量”“到期时间”“官网”“`Sync`”等非节点公告条目）；Stash 5.1+、Loon 与 QX 已直接合并在主入口组内，Shadowrocket 使用首页节点，不显示此组。
-- `Proxy`：默认代理入口，可选择五个地区自动组或真实单节点（Stash 5.1+ / Loon 直接混排展开，其余客户端经 `我的节点` 选择，QX 中显示为 `代理选择`）。
+- `Proxy`：默认代理入口，直接混排五个地区自动组与全部过滤后的真实单节点（已自动过滤“剩余流量”“到期时间”“官网”“`Sync`”等非节点公告条目）；QX 中显示为 `代理选择`，Shadowrocket 使用首页内置 `PROXY`，仅 Egern 暂保留独立的顶部 `我的节点` 供单节点选择。
 - `XX Auto`：自动选择该地区表现最佳的节点；Surge（`XX Auto Smart`）、Stash（≥ 5.1）与 Egern 采用原生 `smart` 智能选路，其余客户端使用 `url-test` / 测速组。已移除冗余的地区手动组 `XX Manual`。
 - 服务组（10 组）：默认跟随基础代理入口，共 7 个选项（`Proxy`、`DIRECT` 与 5 个地区 Auto）。Emby 已并入 `Streaming`，YouTube 已并入 `Google`，Telegram（含 IP）、Social 与 Developer 合并为 `proxy-services` 走 `Proxy`。
 

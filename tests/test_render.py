@@ -195,7 +195,7 @@ def test_checked_in_outputs_are_valid_and_udp_fallback_is_fail_closed() -> None:
         assert all(
             f"{icon_base}/{relative}" in text
             for name, relative in icon_config["icons"].items()
-            if not (target in {"stash", "loon", "qx"} and name == NODE_GROUP_NAME)
+            if not (target != "egern" and name == NODE_GROUP_NAME)
         )
         assert "raw.githubusercontent.com/Koolson/Qure" not in text
         assert "third-party/qure" not in text

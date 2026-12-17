@@ -317,10 +317,15 @@ def test_proxy_exposes_regional_auto_groups_and_node_pool_on_supported_clients()
             (ROOT / "dist" / target / CONFIG_FILENAMES[target]).read_text()
         )
         groups = {group["name"]: group for group in profile["proxy-groups"]}
-        assert groups[NODE_GROUP_NAME]["include-all-providers"] is True
-        assert groups[BASE_GROUP_NAME]["proxies"] == [NODE_GROUP_NAME, *auto_names]
+        assert NODE_GROUP_NAME not in groups
+        assert groups[BASE_GROUP_NAME]["proxies"] == auto_names
+        assert groups[BASE_GROUP_NAME]["include-all-providers"] is True
+        mihomo_exclude = groups[BASE_GROUP_NAME]["exclude-filter"]
+        assert mihomo_exclude
+        assert not any(re.search(mihomo_exclude, name) for name in auto_names)
         for name in auto_names:
             assert groups[name]["include-all-providers"] is True
+            assert groups[name]["exclude-filter"] == mihomo_exclude
 
     loon_groups = {
         line.split("=", 1)[0].strip(): line.split("=", 1)[1].strip()
@@ -350,10 +355,11 @@ def test_proxy_exposes_regional_auto_groups_and_node_pool_on_supported_clients()
         line.split("=", 1)[0].strip(): line.split("=", 1)[1].strip()
         for line in _section((ROOT / "dist/surge/Lane_surge.conf").read_text(), "Proxy Group")
     }
-    assert surge_groups[BASE_GROUP_NAME].split(",")[1] == NODE_GROUP_NAME
-    assert surge_groups[BASE_GROUP_NAME].split(",")[2:7] == [
+    assert surge_groups[BASE_GROUP_NAME].split(",")[1:6] == [
         "US Auto Smart", "JP Auto Smart", "HK Auto Smart", "TW Auto Smart", "SG Auto Smart"
     ]
+    assert f",include-other-group={NODE_GROUP_NAME},policy-regex-filter=" in surge_groups[BASE_GROUP_NAME]
+    assert surge_groups[NODE_GROUP_NAME].endswith(",hidden=true")
 
     qx_proxy = next(
         line for line in _section((ROOT / "dist/qx/Lane_qx.conf").read_text(), "policy")
@@ -430,21 +436,21 @@ def test_surge_expands_subscription_members_instead_of_selected_node():
         f"{NODE_GROUP_NAME} = select,include-other-group=Subscription1,"
         "include-all-proxies=true,policy-regex-filter="
     )
-    assert groups[1].endswith(
-        ",icon-url=https://raw.githubusercontent.com/"
-        "wenjinliuu/Lane/release/assets/icons/lane/Nodes.png"
-    )
+    assert groups[1].endswith(",hidden=true")
     assert groups[2].startswith(
-        f"{BASE_GROUP_NAME} = select,{NODE_GROUP_NAME},US Auto Smart,JP Auto Smart,"
-        "HK Auto Smart,TW Auto Smart,SG Auto Smart,icon-url="
+        f"{BASE_GROUP_NAME} = select,US Auto Smart,JP Auto Smart,"
+        f"HK Auto Smart,TW Auto Smart,SG Auto Smart,include-other-group={NODE_GROUP_NAME},"
+        "policy-regex-filter="
     )
+    assert ",icon-url=" in groups[2]
     for line in groups[-5:]:
         assert f"include-other-group={NODE_GROUP_NAME}" in line
         assert "policy-regex-filter=" in line
         assert f",{BASE_GROUP_NAME}," not in line
-    # The hidden subscription source has no icon; every visible group does.
+    # Hidden subscription and node pool groups have no icon; every visible group does.
     assert "icon-url=" not in groups[0]
-    for line in groups[1:]:
+    assert "icon-url=" not in groups[1]
+    for line in groups[2:]:
         assert "icon-url=" in line
 
 
@@ -700,9 +706,7 @@ def test_surge_carries_policy_group_icons_and_shadowrocket_does_not():
         smart = f"{icon_base}/{icon_config['icons'][region['auto_name']]}"
         assert surge_groups[region["surge_smart_name"]].endswith(f",icon-url={smart}")
     assert "icon-url=" not in surge_groups["Subscription1"]
-    assert surge_groups[NODE_GROUP_NAME].endswith(
-        f"icon-url={icon_base}/{icon_config['icons'][NODE_GROUP_NAME]}"
-    )
+    assert "icon-url=" not in surge_groups[NODE_GROUP_NAME]
     assert icon_base not in (ROOT / "dist/shadowrocket/Lane_shadowrocket.conf").read_text()
 
 
@@ -761,15 +765,15 @@ def test_merged_component_rule_files_are_not_published_separately():
 
 
 @pytest.mark.parametrize("target,old,new,error", [
-    ("surge", ",icon-url=", ",icon-uri=", "Surge 我的节点"),
+    ("surge", ",icon-url=", ",icon-uri=", "Surge Proxy"),
     ("surge", "policy-regex-filter=(?i)", 'policy-regex-filter="(?i)', "must not be quoted"),
     ("surge", "Google.png", "Missing.png", "missing self-hosted icon"),
     ("stash", "  include-all: true\n",
      "  include-all: false\n", "Stash Proxy"),
     ("flclash", "  include-all-providers: true\n",
-     "  include-all-providers: false\n", "FlClash 我的节点"),
+     "  include-all-providers: false\n", "FlClash Proxy"),
     ("clash-verge-rev", "  include-all-providers: true\n",
-     "  include-all-providers: false\n", "Clash Verge Rev 我的节点"),
+     "  include-all-providers: false\n", "Clash Verge Rev Proxy"),
     ("shadowrocket", "Final = select,PROXY,",
      "Final = select,Proxy,", "must default to PROXY"),
     ("qx", "excluded_routes = 224.0.0.0/4, 239.255.255.250/32",

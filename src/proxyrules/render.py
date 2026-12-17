@@ -231,8 +231,8 @@ CLIENT_NOTES = {
     ),
     "surge": (
         "DOMAIN-REGEX is unsupported and omitted; exclude-simple-hostnames handles bare LAN names. "
-        "Region automation uses native Smart groups over the visible 我的节点 pool; "
-        "visible groups carry icon-url and exclude informational subscription entries."
+        "Proxy mixes native Smart region groups with filtered nodes from the hidden 我的节点 pool; "
+        "visible groups carry icon-url."
     ),
     "qx": (
         "Native host/ip rules with explicit policies. Verified non-proxy DOMAIN-REGEX entries "
@@ -246,21 +246,24 @@ CLIENT_NOTES = {
         "flattened from the single-load 我的节点 subscription pool."
     ),
     "flclash": (
-        "Native Mihomo YAML for FlClash on Android. Uses shared compiled .mrs binary "
+        "Native Mihomo YAML for FlClash on Android. Uses a unified Proxy group (mixing regional "
+        "Auto groups with include-all-providers filtered nodes), shared compiled .mrs binary "
         "domain/ipcidr rule-providers (with classical text only for regex sets), anti-pollution "
         "DNS with fallback and sniffer, and exclude-filter for informational nodes. "
         "Legacy classical .list files remain in dist/flclash/rules/ for backward compatibility."
     ),
     "clash-verge-rev": (
         "One portable native Mihomo YAML profile for Clash Verge Rev on Windows, macOS and Linux. "
-        "Uses shared compiled .mrs binary domain/ipcidr rule-providers, anti-pollution DNS with "
-        "fallback and sniffer, and exclude-filter for informational nodes. "
+        "Uses a unified Proxy group (mixing regional Auto groups with include-all-providers "
+        "filtered nodes), shared compiled .mrs binary domain/ipcidr rule-providers, anti-pollution "
+        "DNS with fallback and sniffer, and exclude-filter for informational nodes. "
         "Legacy classical .list files remain in dist/clash-verge-rev/rules/ for backward compatibility."
     ),
     "sing-box": (
         "Native sing-box 1.12–1.14+ headless JSON sources and compiled binary .srs rule-sets "
-        "with a validated reference profile template (Lane_sing_box.json). Preserves all rule "
-        "types including domain_regex and resolves unmatched domains only right before cn-ip."
+        "with a validated reference profile template (Lane_sing_box.json) using a unified Proxy "
+        "selector. Preserves all rule types including domain_regex and resolves unmatched domains "
+        "only right before cn-ip."
     ),
 }
 UPDATE_TIME_PREFIX = "# Last updated: "
@@ -867,12 +870,13 @@ def _surge_config(
         f"# Subscription2 = select,policy-path={SUBSCRIPTION_PLACEHOLDER},"
         f"update-interval={updates['node_interval']},hidden=true",
         "",
-        f'# 多订阅：取消 Subscription2 注释并填写，再将 {NODE_GROUP_NAME} 引用改为 include-other-group="Subscription1,Subscription2"。',
-        f"# 更多订阅复制订阅行、名称递增，并逐一加入 {NODE_GROUP_NAME}；它汇总全部真实代理节点并过滤信息条目。",
+        f'# 多订阅：取消 Subscription2 注释并填写，再将隐藏节点池 {NODE_GROUP_NAME} 引用改为 include-other-group="Subscription1,Subscription2"。',
+        f"# 更多订阅复制订阅行、名称递增，并逐一加入 {NODE_GROUP_NAME}；它作为隐藏节点池汇总全部真实代理节点并过滤信息条目。",
         f"{NODE_GROUP_NAME} = select,include-other-group=Subscription1,include-all-proxies=true,"
-        f"policy-regex-filter={filters['manual']}{_surge_icon(icons, NODE_GROUP_NAME)}",
-        f"# {BASE_GROUP_NAME} 可选择地区 Smart，也可进入 {NODE_GROUP_NAME} 手动选择单节点。",
-        f"{BASE_GROUP_NAME} = select,{NODE_GROUP_NAME},{','.join(smart_names)}"
+        f"policy-regex-filter={filters['manual']},hidden=true",
+        f"# {BASE_GROUP_NAME} 直接混排五个地区 Smart 与全部过滤后单节点。",
+        f"{BASE_GROUP_NAME} = select,{','.join(smart_names)},"
+        f"include-other-group={NODE_GROUP_NAME},policy-regex-filter={filters['manual']}"
         f"{_surge_icon(icons, BASE_GROUP_NAME)}",
     ]
     # Surge iOS and Mac both read icon-url on a policy group; hidden groups skip it.
@@ -1069,24 +1073,16 @@ def _mihomo_config(
     filters = build_filters(policies)
     exclude_filter = filters["exclude"]
 
-    node_group: dict[str, Any] = {
-        "name": NODE_GROUP_NAME,
+    proxy_group: dict[str, Any] = {
+        "name": BASE_GROUP_NAME,
         "type": "select",
+        "proxies": list(_region_auto_names(policies)),
         "include-all-providers": True,
     }
     if exclude_filter:
-        node_group["exclude-filter"] = exclude_filter
+        proxy_group["exclude-filter"] = exclude_filter
     groups: list[dict[str, Any]] = [
-        _with_icon(node_group, icons, NODE_GROUP_NAME),
-        _with_icon(
-            {
-                "name": BASE_GROUP_NAME,
-                "type": "select",
-                "proxies": [NODE_GROUP_NAME, *_region_auto_names(policies)],
-            },
-            icons,
-            BASE_GROUP_NAME,
-        ),
+        _with_icon(proxy_group, icons, BASE_GROUP_NAME),
     ]
     for service in policies["service_groups"]:
         groups.append(
@@ -1212,9 +1208,9 @@ def _mihomo_config(
     body = body.replace(
         "proxy-groups:\n",
         "  # 多订阅：取消下方 Subscription2 整块注释并填写；更多订阅复制整块，名称与 path 必须唯一。\n"
-        f"  # {NODE_GROUP_NAME} 与地区组使用 include-all-providers，会自动纳入全部订阅，无需修改策略组。\n"
+        f"  # {BASE_GROUP_NAME} 与地区组使用 include-all-providers，会自动纳入全部订阅，无需修改策略组。\n"
         + optional_subscription
-        + f"\n# {NODE_GROUP_NAME} 排在 Proxy 前；Proxy 通过它进入全部真实节点。\n"
+        + f"\n# {BASE_GROUP_NAME} 直接混排地区 Auto 与全部过滤后真实节点。\n"
         "proxy-groups:\n",
         1,
     )
@@ -1273,14 +1269,9 @@ def _sing_box_config(
     outbounds: list[dict[str, Any]] = [
         {
             "type": "selector",
-            "tag": NODE_GROUP_NAME,
-            "outbounds": [SING_BOX_PLACEHOLDER_TAG],
-        },
-        {
-            "type": "selector",
             "tag": BASE_GROUP_NAME,
-            "outbounds": [NODE_GROUP_NAME, *auto_names],
-            "default": NODE_GROUP_NAME,
+            "outbounds": [*auto_names, SING_BOX_PLACEHOLDER_TAG],
+            "default": SING_BOX_PLACEHOLDER_TAG,
         },
     ]
     for service in policies["service_groups"]:

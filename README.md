@@ -71,7 +71,7 @@
 
 ![Lane 路由链路与策略组选择图解](assets/docs/routing-guide.png)
 
-- 地区策略：美国、日本、香港、台湾、新加坡，仅保留自动选点组 `Auto`（Surge `XX Auto Smart`、Stash 5.1+ 与 Egern 采用原生 `smart`，其余采用测速自动选点），不再生成冗余的地区手动组；需要手选单节点时使用顶部入口（Stash 5.1+ / Loon 直接在 `Proxy` 内展开，QX 为 `代理选择`，Shadowrocket 为首页节点，其余客户端为顶部 `我的节点`）。全端自动过滤机场流量/到期/官网/`Sync` 等信息条目。
+- 地区策略：美国、日本、香港、台湾、新加坡，仅保留自动选点组 `Auto`（Surge `XX Auto Smart`、Stash 5.1+ 与 Egern 采用原生 `smart`，其余采用测速自动选点），不再生成冗余的地区手动组；需要手选单节点时直接在主入口 `Proxy` 内展开（QX 为 `代理选择`，Shadowrocket 为首页节点，仅 Egern 因单源加载限制保留顶部独立 `我的节点`）。全端自动过滤机场流量/到期/官网/`Sync` 等信息条目。
 - 服务策略（10 组）：AI、Brokerage、Crypto、TikTok、Streaming、Gaming、Google、Microsoft、Apple 和 Final；每组提供 7 个选项（`Proxy`、`DIRECT` 与 5 个地区自动组）。
 - 规则合并：Emby 并入 `Streaming`，YouTube 并入 `Google`，Telegram（含 IP）、Social 与 Developer 合并为 `proxy-services` 走 `Proxy`；远端不发布冗余的拆分规则文件，但仓库 `config/rulesets.yaml` 保留独立 `components` 分类便于维护与日后拆回。
 - 中国分流：AppleCN 与中国域名优先直连，并使用纯 BGP 中国 IPv4/IPv6 数据和客户端 GeoIP
@@ -85,10 +85,10 @@
 
 | 客户端 | 基础代理入口 |
 | --- | --- |
-| Surge / Egern / FlClash / Clash Verge Rev / sing-box | `我的节点` 汇总真实节点，`Proxy` 先显示我的节点，再显示地区 Auto |
-| Stash（≥ 5.1） / Loon | `Proxy` 直接混排五个地区 Auto/Smart 与全部过滤后单节点（不再单独生成 `我的节点`） |
-| Quantumult X | 使用 `代理选择`；QX 的 `proxy` 是内置保留名，因此不能建立同名 `Proxy` 组 |
+| Stash（≥ 5.1） / Loon / Surge / FlClash / Clash Verge Rev / sing-box | `Proxy` 直接混排五个地区 Auto/Smart 与全部过滤后单节点（不再显示独立的 `我的节点`） |
+| Quantumult X | 使用 `代理选择`（混排地区 Auto 与全部过滤后节点）；QX 的 `proxy` 是内置保留名，因此不能建立同名 `Proxy` 组 |
 | Shadowrocket | 使用 App 内置 `PROXY`，不额外生成基础代理组 |
+| Egern | `我的节点` 汇总单源订阅节点，`Proxy` 列出 `我的节点` 与五个地区 `smart`（待 Egern 支持选择性 `flatten` 后合并） |
 
 ## 更新说明
 

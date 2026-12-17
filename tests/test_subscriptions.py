@@ -114,7 +114,11 @@ def test_mihomo_provider_url_is_local_and_rules_remain_remote(target):
         == "./proxy_providers/Subscription2.yaml"
     )
     groups = {group["name"]: group for group in parsed["proxy-groups"]}
-    assert groups[NODE_GROUP_NAME]["include-all-providers"] is True
+    assert NODE_GROUP_NAME not in groups
+    assert groups[BASE_GROUP_NAME]["include-all-providers"] is True
+    assert groups[BASE_GROUP_NAME]["proxies"] == [
+        "US Auto", "JP Auto", "HK Auto", "TW Auto", "SG Auto"
+    ]
     for name in ("US Auto", "JP Auto", "HK Auto", "TW Auto", "SG Auto"):
         assert groups[name]["include-all-providers"] is True
     assert all(
@@ -177,13 +181,12 @@ def test_surge_hidden_subscriptions_are_expanded_through_node_group():
         'select,include-other-group="Subscription1,Subscription2,Subscription3",'
         'include-all-proxies=true,policy-regex-filter='
     )
-    assert parsed[NODE_GROUP_NAME].endswith(
-        ',icon-url=https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/Nodes.png'
-    )
+    assert parsed[NODE_GROUP_NAME].endswith(",hidden=true")
+    assert "icon-url=" not in parsed[NODE_GROUP_NAME]
     assert "policy-path=" not in parsed[NODE_GROUP_NAME]
+    assert f"include-other-group={NODE_GROUP_NAME}," in parsed[BASE_GROUP_NAME]
     policies = load_project_config(ROOT)["policies"]
     expected_visible = [
-        NODE_GROUP_NAME,
         BASE_GROUP_NAME,
         *policies["service_groups"],
         *[region["surge_smart_name"] for region in policies["regions"]],
