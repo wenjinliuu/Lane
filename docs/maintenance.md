@@ -144,9 +144,10 @@ AppleCN 保留，因为其大陆 CDN 例外具有独立路由意义。
 
 ## 发布分支、国内镜像与工具链巡检
 
-- **产物分支解耦**：每日定时更新与源码变更触发的构建产物（`dist/` + 国内加速版 `dist-cn/` + `assets/`）以单提交 orphan 分支形式发布至 `release`，彻底避免每日规则提交污染 `main` 历史或造成 `.git` 膨胀。
+- **产物分支解耦**：每日定时更新与源码变更触发的构建产物（`dist/` + 国内加速版 `dist-cn/` + `assets/`）以单提交 orphan 分支形式发布至 `release`，彻底避免每日规则提交污染 `main` 历史或造成 `.git` 膨胀。`python -m proxyrules.release` 根据 `dist/metadata.json` 与 `dist/cn-ip-window.json` 生成确定性的 `release/README.md` 上游快照/规则计数摘要与提交说明（不含墙钟时间戳，保持 `new_tree == prev_tree` 无变更跳过语义）。
 - **向后兼容**：`main/dist/` 作为冻结兼容基线与 CI 静态校验样本保留（仅随源码/配置改动手工更新，不再由每日 bot 提交），原有 `main/dist/...` 链接不会 404。
 - **CN-IP 基线衔接**：`update.yml` 每次运行前会先从 `origin/release` 还原上一版 `dist/`（含 `cn-ip-window.json`、`stash/rules/cn-ip.list`、`metadata.json`）与 `dist-cn/`，确保 7 日确认窗连续、未变更文件不抖动时间戳。
+- **可观测与失败兜底**：根 `README.md` 顶部展示工作流状态、`release` 最近更新、CN-IP 状态及快照日期徽章；`update.yml` 末步内置失败/恢复守望（`if: success() || failure()`），工作流任一步骤失败时自动开/更新 `[Update Failed]` Issue（附失败步骤与日志尾部），恢复成功后自动关闭。
 - **工具链自动巡检**：`.github/dependabot.yml` 每周检查 GitHub Actions 与 Python 依赖更新；`.github/workflows/check-compilers.yml` 每周检查 `MetaCubeX/mihomo` 与 `SagerNet/sing-box` 稳定版发布并在发现新版或配置漂移时自动开/关 `[Toolchain]` Issue。
 
 ## 验证命令

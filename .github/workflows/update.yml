@@ -36,6 +36,7 @@ jobs:
           python-version: "3.11"
           cache: pip
       - name: Install mihomo and sing-box compilers
+        id: compilers
         shell: bash
         run: |
           set -euo pipefail
@@ -50,8 +51,10 @@ jobs:
           chmod +x "$HOME/.local/bin/sing-box"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Install
+        id: install
         run: python -m pip install -e '.[dev]'
       - name: Restore previous release baseline
+        id: restore
         shell: bash
         run: |
           set -euo pipefail
@@ -64,6 +67,7 @@ jobs:
             echo "No origin/release branch yet; using main/dist as initial baseline."
           fi
       - name: Build from current upstreams
+        id: build
         shell: bash
         run: |
           set +e
@@ -74,6 +78,7 @@ jobs:
           cat lane-build.log
           exit "$status"
       - name: Test and validate
+        id: test
         shell: bash
         run: |
           set +e
@@ -113,9 +118,11 @@ jobs:
               }, ensure_ascii=False, indent=2) + "\n")
           PY
       - name: Alert on prolonged CN-IP degradation
+        id: cn_alert
         if: success()
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         shell: bash
         run: |
@@ -225,6 +232,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 30
       - name: Publish generated artifacts to orphan release branch
+        id: publish
         env:
           GITHUB_TOKEN: ${{ github.token }}
         shell: bash
@@ -236,16 +244,7 @@ jobs:
           cp -a dist "$stage/dist"
           cp -a dist-cn "$stage/dist-cn"
           cp -a assets "$stage/assets"
-          cat > "$stage/README.md" <<'EOF'
-          # Lane Release Artifacts
-
-          This is an auto-generated, single-commit orphan branch published daily by GitHub Actions.
-          Do not open PRs against this branch — source code, configuration, and documentation live on [`main`](https://github.com/wenjinliuu/Lane).
-
-          - `dist/` — Nine-client profiles and rulesets referencing GitHub Raw (`release` branch)
-          - `dist-cn/` — Out-of-the-box China CDN accelerated profiles referencing `fastly.jsdelivr.net/gh/wenjinliuu/Lane@release`
-          - `assets/` — Self-hosted strategy group icons
-          EOF
+          commit_msg="$(python -m proxyrules.release --dist-dir dist --readme-out "$stage/README.md")"
 
           prev_tree=""
           if git rev-parse --verify origin/release >/dev/null 2>&1; then
@@ -257,7 +256,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
-          git commit -q -m "chore(release): publish generated rules"
+          git commit -q -m "$commit_msg"
           new_tree="$(git rev-parse 'HEAD^{tree}')"
           if [[ -n "$prev_tree" && "$new_tree" == "$prev_tree" ]]; then
             echo "No artifact changes for release branch."
@@ -266,4 +265,113 @@ jobs:
           fi
           git push --force "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:refs/heads/release
           popd >/dev/null
-          echo "Published updated artifacts to orphan release branch."
+          echo "Published updated artifacts to orphan release branch: ${commit_msg}"
+      - name: Alert on workflow failure or recovery
+        if: success() || failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          JOB_STATUS: ${{ job.status }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          RUN_ID: ${{ github.run_id }}
+          EVENT_NAME: ${{ github.event_name }}
+          COMMIT_SHA: ${{ github.sha }}
+          OUTCOME_COMPILERS: ${{ steps.compilers.outcome }}
+          OUTCOME_INSTALL: ${{ steps.install.outcome }}
+          OUTCOME_RESTORE: ${{ steps.restore.outcome }}
+          OUTCOME_BUILD: ${{ steps.build.outcome }}
+          OUTCOME_TEST: ${{ steps.test.outcome }}
+          OUTCOME_CN_ALERT: ${{ steps.cn_alert.outcome }}
+          OUTCOME_PUBLISH: ${{ steps.publish.outcome }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import datetime
+          import json
+          import os
+          import subprocess
+          from pathlib import Path
+
+          title = "[Update Failed] Update upstream rules workflow failed"
+          existing = json.loads(
+              subprocess.check_output(
+                  ["gh", "issue", "list", "--state", "open", "--search", f'"{title}" in:title', "--json", "number,title"],
+                  text=True,
+              )
+          )
+          matched = [issue for issue in existing if issue["title"] == title]
+
+          job_status = os.environ["JOB_STATUS"]
+          run_url = os.environ["RUN_URL"]
+
+          if job_status == "failure":
+              step_outcomes = [
+                  ("compilers", os.environ.get("OUTCOME_COMPILERS", "")),
+                  ("install", os.environ.get("OUTCOME_INSTALL", "")),
+                  ("restore", os.environ.get("OUTCOME_RESTORE", "")),
+                  ("build", os.environ.get("OUTCOME_BUILD", "")),
+                  ("test", os.environ.get("OUTCOME_TEST", "")),
+                  ("cn_alert", os.environ.get("OUTCOME_CN_ALERT", "")),
+                  ("publish", os.environ.get("OUTCOME_PUBLISH", "")),
+              ]
+              failed_steps = [name for name, outcome in step_outcomes if outcome == "failure"]
+              timestamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+
+              reason = None
+              log_tail = ""
+              diag_path = Path(".cache/diagnostics/lane-update-report.json")
+              if diag_path.exists():
+                  try:
+                      diag = json.loads(diag_path.read_text(encoding="utf-8"))
+                      reason = diag.get("reason")
+                      if any(step in ("build", "test") for step in failed_steps) or not failed_steps:
+                          log_tail = str(diag.get("log_tail") or "")
+                  except (OSError, ValueError):
+                      pass
+
+              if not log_tail:
+                  snippets = []
+                  if "build" in failed_steps and Path("lane-build.log").exists():
+                      snippets.append(
+                          "[lane-build.log]\n"
+                          + Path("lane-build.log").read_text(errors="replace")[-3500:]
+                      )
+                  if "test" in failed_steps and Path("lane-test.log").exists():
+                      snippets.append(
+                          "[lane-test.log]\n"
+                          + Path("lane-test.log").read_text(errors="replace")[-3500:]
+                      )
+                  log_tail = "\n\n".join(snippets)
+
+              log_tail = log_tail.strip()[-3500:]
+
+              body_lines = [
+                  "Automated `Update upstream rules` workflow failed and needs attention.",
+                  "",
+                  f"- **Workflow run**: {run_url}",
+                  f"- **Trigger**: `{os.environ.get('EVENT_NAME', 'unknown')}`",
+                  f"- **Commit**: `{os.environ.get('COMMIT_SHA', '')[:12]}`",
+                  f"- **Failed step(s)**: {', '.join(f'`{s}`' for s in failed_steps) if failed_steps else 'see workflow logs'}",
+                  f"- **Timestamp**: `{timestamp}`",
+                  f"- **Diagnostic artifact**: `lane-update-diagnostic-{os.environ.get('RUN_ID', '')}` (if uploaded)",
+              ]
+              if reason:
+                  body_lines.append(f"- **Diagnostic reason**: `{reason}`")
+              if log_tail:
+                  safe_tail = log_tail.replace("~~~~", "~~~ ~")
+                  body_lines.extend(["", "### Log tail", "", "~~~~text", safe_tail, "~~~~"])
+              body = "\n".join(body_lines)
+
+              if matched:
+                  subprocess.run(["gh", "issue", "edit", str(matched[0]["number"]), "--body", body], check=True)
+              else:
+                  subprocess.run(["gh", "issue", "create", "--title", title, "--body", body], check=True)
+          elif job_status == "success" and matched:
+              subprocess.run(
+                  [
+                      "gh", "issue", "close", str(matched[0]["number"]),
+                      "--comment", f"Update upstream rules workflow recovered cleanly in {run_url}.",
+                  ],
+                  check=True,
+              )
+          PY
