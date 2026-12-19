@@ -1,0 +1,418 @@
+{
+  "schema": 4,
+  "project": "wenjinliuu/Lane",
+  "artifacts": {
+    "rules": "rules",
+    "default_profiles_use": "rules",
+    "deduplication": "exact-only",
+    "binary_rules": {
+      "mrs": "mihomo/rules",
+      "srs": "sing-box/rules"
+    }
+  },
+  "sources": {
+    "v2fly": {
+      "repository": "https://github.com/v2fly/domain-list-community.git",
+      "revision": "eed93f0164d3309ec4e987dbac484223820e1b14"
+    },
+    "telegram_cidr": {
+      "url": "https://core.telegram.org/resources/cidr.txt",
+      "sha256": "3ecd072cedf72eceee6961b18a51e37f905d5ce4a656a5d24cf5fea63e6ec651"
+    },
+    "cn_ipv4_reference": {
+      "url": "https://raw.githubusercontent.com/misakaio/chnroutes2/master/chnroutes.txt",
+      "sha256": "7cb91e0080e0204b16657a5962a5eb502fe97742b5ff52f81aaef184019f2996",
+      "license": "CC-BY-SA-4.0"
+    },
+    "apple_cn": {
+      "url": "https://raw.githubusercontent.com/felixonmars/dnsmasq-china-list/master/apple.china.conf",
+      "sha256": "5b85e3febd8067233d86483299f257806428b5d520c65e3da3c0ce9465568f64",
+      "license": "WTFPL-2.0"
+    },
+    "cn_ip_primary": {
+      "repository": "https://github.com/gaoyifan/china-operator-ip.git",
+      "ref": "ip-lists",
+      "revision": "4bdb76ea7e05d7c76de7c80db148ba349c545169",
+      "sha256": "dcdf12507f419605b0a4d9322ede6e19b0215168fdcad5d4d3e5bda576d2f2cf",
+      "license": "MIT",
+      "window_days": 5,
+      "minimum_presence_days": 3,
+      "breaker_percent": 1.0,
+      "confirmation_days": 7,
+      "maximum_snapshot_age_days": 3,
+      "minimum_coverage_ratio": 0.5,
+      "snapshot_dates": [
+        "2026-12-19",
+        "2026-12-18",
+        "2026-12-17",
+        "2026-12-16",
+        "2026-12-15",
+        "2026-12-14",
+        "2026-12-12"
+      ],
+      "window_report": "cn-ip-window.json",
+      "update_status": "updated"
+    }
+  },
+  "rulesets": [
+    {
+      "id": "lan",
+      "policy": "DIRECT",
+      "rules": 151,
+      "kinds": {
+        "domain": 118,
+        "full": 14,
+        "ipcidr": 14,
+        "ipcidr6": 4,
+        "regexp": 1
+      },
+      "exact_duplicates_removed": 0,
+      "redundancy_audit": {
+        "within_parent_suffix_candidates": 0,
+        "previous_ruleset_exact_candidates": 0,
+        "previous_ruleset_parent_suffix_candidates": 0,
+        "total_candidates": 0
+      }
+    },
+    {
+      "id": "apple-cn",
+      "policy": "DIRECT",
+      "rules": 469,
+      "kinds": {
+        "domain": 227,
+        "full": 242
+      },
+      "exact_duplicates_removed": 0,
+      "redundancy_audit": {
+        "within_parent_suffix_candidates": 220,
+        "previous_ruleset_exact_candidates": 0,
+        "previous_ruleset_parent_suffix_candidates": 0,
+        "total_candidates": 220
+      }
+    },
+    {
+      "id": "ai",
+      "policy": "AI",
+      "rules": 250,
+      "kinds": {
+        "domain": 204,
+        "full": 45,
+        "regexp": 1
+      },
+      "exact_duplicates_removed": 7,
+      "redundancy_audit": {
+        "within_parent_suffix_candidates": 0,
+        "previous_ruleset_exact_candidates": 0,
+        "previous_ruleset_parent_suffix_candidates": 0,
+        "total_candidates": 0
+      }
+    },
+    {
+      "id": "schwab",
+      "policy": "Brokerage",
+      "rules": 10,
+      "kinds": {
+        "domain": 10
+      },
+      "exact_duplicates_removed": 4,
+      "redundancy_audit": {
+        "within_parent_suffix_candidates": 0,
+        "previous_ruleset_exact_candidates": 0,
+        "previous_ruleset_parent_suffix_candidates": 0,
+        "total_candidates": 0
+      }
+    },
+    {
+      "id": "brokerage",
+      "policy": "Brokerage",
+      "rules": 60,
+      "kinds": {
+        "domain": 49,
+        "full": 11
+      },
+      "exact_duplicates_removed": 19,
+      "redundancy_audit": {
+        "within_parent_suffix_candidates": 9,
+        "previous_ruleset_exact_candidates": 0,
+        "previous_ruleset_parent_suffix_candidates": 0,
+        "total_candidates": 9
+      }
+    },
+    {
+      "id": "crypto",
+      "policy": "Crypto",
+      "rules": 78,
+      "kinds": {
+        "domain": 74,
+        "full": 4
+      },
+      "exact_duplicates_removed": 0,
+      "redundancy_audit": {
+        "within_parent_suffix_candidates": 0,
+        "previous_ruleset_exact_candidates": 0,
+        "previous_ruleset_parent_suffix_candidates": 0,
+        "total_candidates": 0
+      }
+    },
+    {
+      "id": "tiktok",
+      "policy": "TikTok",
+      "rules": 40,
+      "kinds": {
+        "domain": 34,
+        "full": 6
+      },
+      "exact_duplicates_removed": 0,
+      "redundancy_audit": {
+        "within_parent_suffix_candidates": 1,
+        "previous_ruleset_exact_candidates": 0,
+        "previous_ruleset_parent_suffix_candidates": 0,
+        "total_candidates": 1
+      }
+    },
+    {
+      "id": "streaming",
+      "policy": "Streaming",
+      "rules": 582,
+      "kinds": {
+        "domain": 445,
+        "full": 131,
+        "regexp": 6
+      },
+      "exact_duplicates_removed": 48,
+      "components": [
+        {
+          "id": "emby",
+          "title": "Emby",
+          "rules": 83,
+          "exact_duplicates_removed": 0
+        },
+        {
+          "id": "streaming-core",
+          "title": "Streaming",
+          "rules": 499,
+          "exact_duplicates_removed": 48
+        }
+      ],
+      "redundancy_audit": {
+        "within_parent_suffix_candidates": 17,
+        "previous_ruleset_exact_candidates": 3,
+        "previous_ruleset_parent_suffix_candidates": 5,
+        "total_candidates": 25
+      }
+    },
+    {
+      "id": "gaming",
+      "policy": "Gaming",
+      "rules": 890,
+      "kinds": {
+        "domain": 790,
+        "full": 97,
+        "regexp": 3
+      },
+      "exact_duplicates_removed": 0,
+      "redundancy_audit": {
+        "within_parent_suffix_candidates": 8,
+        "previous_ruleset_exact_candidates": 0,
+        "previous_ruleset_parent_suffix_candidates": 0,
+        "total_candidates": 8
+      }
+    },
+    {
+      "id": "proxy-services",
+      "policy": "Proxy",
+      "rules": 1507,
+      "kinds": {
+        "domain": 1379,
+        "full": 113,
+        "ipcidr": 9,
+        "ipcidr6": 5,
+        "regexp": 1
+      },
+      "exact_duplicates_removed": 0,
+      "components": [
+        {
+          "id": "telegram",
+          "title": "Telegram",
+          "rules": 21,
+          "exact_duplicates_removed": 0
+        },
+        {
+          "id": "social",
+          "title": "Social",
+          "rules": 730,
+          "exact_duplicates_removed": 0
+        },
+        {
+          "id": "developer",
+          "title": "Developer",
+          "rules": 742,
+          "exact_duplicates_removed": 0
+        },
+        {
+          "id": "telegram-ip",
+          "title": "Telegram IP",
+          "rules": 14,
+          "exact_duplicates_removed": 0
+        }
+      ],
+      "redundancy_audit": {
+        "within_parent_suffix_candidates": 57,
+        "previous_ruleset_exact_candidates": 12,
+        "previous_ruleset_parent_suffix_candidates": 0,
+        "total_candidates": 69
+      }
+    },
+    {
+      "id": "google",
+      "policy": "Google",
+      "rules": 1136,
+      "kinds": {
+        "domain": 889,
+        "full": 245,
+        "regexp": 2
+      },
+      "exact_duplicates_removed": 179,
+      "components": [
+        {
+          "id": "youtube",
+          "title": "YouTube",
+          "rules": 179,
+          "exact_duplicates_removed": 0
+        },
+        {
+          "id": "google-core",
+          "title": "Google",
+          "rules": 1136,
+          "exact_duplicates_removed": 0
+        }
+      ],
+      "redundancy_audit": {
+        "within_parent_suffix_candidates": 283,
+        "previous_ruleset_exact_candidates": 34,
+        "previous_ruleset_parent_suffix_candidates": 0,
+        "total_candidates": 317
+      }
+    },
+    {
+      "id": "microsoft",
+      "policy": "Microsoft",
+      "rules": 765,
+      "kinds": {
+        "domain": 644,
+        "full": 121
+      },
+      "exact_duplicates_removed": 1,
+      "redundancy_audit": {
+        "within_parent_suffix_candidates": 124,
+        "previous_ruleset_exact_candidates": 141,
+        "previous_ruleset_parent_suffix_candidates": 0,
+        "total_candidates": 265
+      }
+    },
+    {
+      "id": "apple",
+      "policy": "Apple",
+      "rules": 1708,
+      "kinds": {
+        "domain": 1455,
+        "full": 253
+      },
+      "exact_duplicates_removed": 2,
+      "redundancy_audit": {
+        "within_parent_suffix_candidates": 282,
+        "previous_ruleset_exact_candidates": 99,
+        "previous_ruleset_parent_suffix_candidates": 5,
+        "total_candidates": 386
+      }
+    },
+    {
+      "id": "brokerage-ip",
+      "policy": "Brokerage",
+      "rules": 63,
+      "kinds": {
+        "ipcidr": 63
+      },
+      "exact_duplicates_removed": 0,
+      "redundancy_audit": {
+        "within_parent_suffix_candidates": 0,
+        "previous_ruleset_exact_candidates": 0,
+        "previous_ruleset_parent_suffix_candidates": 0,
+        "total_candidates": 0
+      }
+    },
+    {
+      "id": "china",
+      "policy": "DIRECT",
+      "rules": 8695,
+      "kinds": {
+        "domain": 8623,
+        "full": 69,
+        "regexp": 3
+      },
+      "exact_duplicates_removed": 0,
+      "redundancy_audit": {
+        "within_parent_suffix_candidates": 2324,
+        "previous_ruleset_exact_candidates": 1,
+        "previous_ruleset_parent_suffix_candidates": 0,
+        "total_candidates": 2325
+      }
+    },
+    {
+      "id": "proxy",
+      "policy": "Final",
+      "rules": 26119,
+      "kinds": {
+        "domain": 24518,
+        "full": 1444,
+        "regexp": 157
+      },
+      "exact_duplicates_removed": 3,
+      "redundancy_audit": {
+        "within_parent_suffix_candidates": 1696,
+        "previous_ruleset_exact_candidates": 5555,
+        "previous_ruleset_parent_suffix_candidates": 322,
+        "total_candidates": 7573
+      }
+    },
+    {
+      "id": "cn-ip",
+      "policy": "DIRECT",
+      "rules": 5425,
+      "kinds": {
+        "ipcidr": 4132,
+        "ipcidr6": 1293
+      },
+      "exact_duplicates_removed": 0,
+      "redundancy_audit": {
+        "within_parent_suffix_candidates": 0,
+        "previous_ruleset_exact_candidates": 0,
+        "previous_ruleset_parent_suffix_candidates": 0,
+        "total_candidates": 0
+      }
+    }
+  ],
+  "rule_optimization": {
+    "exact_duplicate_removal": {
+      "enabled": true,
+      "removed": 263
+    },
+    "parent_suffix_removal": false,
+    "cross_ruleset_residual_removal": false
+  },
+  "redundancy_audit": {
+    "mode": "report-only",
+    "within_parent_suffix_candidates": 5021,
+    "previous_ruleset_exact_candidates": 5845,
+    "previous_ruleset_parent_suffix_candidates": 332,
+    "total_candidates": 11198,
+    "note": "Candidates are retained in every published ruleset; this audit does not change routing payloads."
+  },
+  "cross_validation": {
+    "cn-ip": {
+      "report": "cn-ip-validation.json",
+      "status": "differs",
+      "independent": true
+    }
+  }
+}
