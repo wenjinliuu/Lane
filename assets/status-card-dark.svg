@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="166" viewBox="0 0 880 166" role="img" aria-label="Lane 规则自动更新状态：状态正常 · 自动同步中，最近同步 2026-12-26 19:05 (北京时间)，中国 IP 快照 2026-12-26，v2fly 2c22408，共 48,003 条">
+  <defs>
+    <linearGradient id="lane-card-bg-dark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#161B22"/>
+      <stop offset="100%" stop-color="#11161D"/>
+    </linearGradient>
+    <linearGradient id="lane-icon-bg-dark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4CC9FF"/>
+      <stop offset="52%" stop-color="#1E90FF"/>
+      <stop offset="100%" stop-color="#1660E8"/>
+    </linearGradient>
+    <radialGradient id="lane-ambient-dark" cx="0%" cy="0%" r="100%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="lane-card-clip">
+      <rect x="0.5" y="0.5" width="879" height="165" rx="16"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#lane-card-clip)">
+    <rect x="0.5" y="0.5" width="879" height="165" rx="16" fill="url(#lane-card-bg-dark)"/>
+    <rect x="0" y="0" width="320" height="110" fill="url(#lane-ambient-dark)"/>
+  </g>
+  <rect x="0.5" y="0.5" width="879" height="165" rx="16" fill="none" stroke="#30363D" stroke-width="1"/>
+
+  <!-- Brand icon (matches Lane Liquid Glass Proxy icon) -->
+  <rect x="24" y="17" width="34" height="34" rx="9" fill="url(#lane-icon-bg-dark)"/>
+  <rect x="24.5" y="17.5" width="33" height="33" rx="8.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.32" stroke-width="1"/>
+  <path d="M33.2 27.6 L39.2 34 L33.2 40.4" fill="none" stroke="#FFFFFF" stroke-opacity="0.72" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M40.8 27.6 L46.8 34 L40.8 40.4" fill="none" stroke="#FFFFFF" stroke-opacity="0.98" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Header title and subtitle -->
+  <text x="70" y="32" fill="#F0F6FC" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="15.5" font-weight="600">Lane 规则自动更新</text>
+  <text x="70" y="50" fill="#7D8590" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="11.5">最近同步 2026-12-26 19:05 (北京时间) · 覆盖 9 款客户端 · 含 .mrs / .srs</text>
+
+  <!-- Live status pill -->
+  <rect x="692" y="20" width="164" height="28" rx="14" fill="#0D281E" stroke="#1F5E43" stroke-width="1"/>
+  <circle cx="708" cy="34" r="6" fill="#10B981" fill-opacity="0.30"/>
+  <circle cx="708" cy="34" r="3.4" fill="#34D399"/>
+  <text x="720" y="38" fill="#6EE7B7" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="12" font-weight="600">状态正常 · 自动同步中</text>
+
+  <!-- Dividers -->
+  <line x1="24" y1="68" x2="856" y2="68" stroke="#262C36" stroke-width="1"/>
+  <line x1="220" y1="86" x2="220" y2="148" stroke="#262C36" stroke-width="1"/>
+  <line x1="440" y1="86" x2="440" y2="148" stroke="#262C36" stroke-width="1"/>
+  <line x1="660" y1="86" x2="660" y2="148" stroke="#262C36" stroke-width="1"/>
+
+  <!-- Column 1: CN-IP snapshot date -->
+  <text x="24" y="96" fill="#7D8590" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="500">中国 IP 快照</text>
+  <text x="24" y="125" fill="#F0F6FC" font-family="'SF Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="20" font-weight="700" letter-spacing="-0.3">2026-12-26</text>
+  <text x="24" y="146" fill="#9BA7B4" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="11.5">BGP 3/5 共识 · d3b9d8d</text>
+
+  <!-- Column 2: CN-IP dual-stack health -->
+  <text x="244" y="96" fill="#7D8590" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="500">CN-IP 双栈状态</text>
+  <text x="244" y="125" fill="#34D399" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="19" font-weight="700">双栈正常</text>
+  <text x="244" y="146" fill="#9BA7B4" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="11.5">IPv4 4,109 · IPv6 1,289 段</text>
+
+  <!-- Column 3: v2fly revision -->
+  <text x="464" y="96" fill="#7D8590" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="500">域名上游 v2fly</text>
+  <text x="464" y="125" fill="#F0F6FC" font-family="'SF Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="20" font-weight="700" letter-spacing="-0.2">2c22408</text>
+  <text x="464" y="146" fill="#9BA7B4" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="11.5">domain-list-community</text>
+
+  <!-- Column 4: Rule scale -->
+  <text x="684" y="96" fill="#7D8590" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="11.5" font-weight="500">已发布规则规模</text>
+  <text x="684" y="125" fill="#F0F6FC" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="20" font-weight="700">48,003 条</text>
+  <text x="684" y="146" fill="#9BA7B4" font-family="'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif" font-size="11.5">17 组远程规则 · 9 端适配</text>
+</svg>
