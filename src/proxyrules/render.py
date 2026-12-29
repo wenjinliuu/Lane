@@ -1526,6 +1526,9 @@ def render_all(
         write_if_changed(path, rendered)
         for compatibility_name in CONFIG_COMPAT_FILENAMES.get(target, ()):
             write_if_changed(dist / target / compatibility_name, rendered)
+    from .integrations import render_integrations
+
+    render_integrations(root, project, policies, icons, rulesets)
     return {
         "schema": 4,
         "unsupported_rules": skipped,
@@ -1578,4 +1581,17 @@ def render_mirror_profiles(
             compat_path = output_dir / target / compatibility_name
             write_if_changed(compat_path, rendered)
             written.append(compat_path)
+    from .integrations import render_mirror_integrations
+
+    written.extend(
+        render_mirror_integrations(
+            root,
+            project,
+            policies,
+            icons,
+            rulesets,
+            mirror_raw_base=cleaned_base,
+            mirror_dir=mirror_dir,
+        )
+    )
     return written

@@ -9,6 +9,13 @@ import yaml
 
 from .cn_window import canonical_cidr_text, coverage_stats
 from .filters import build_filters
+from .integrations import (
+    GENERATED_JS_HEADER,
+    MIHOMO_INTEGRATION_DIR,
+    MIHOMO_OVERRIDE_FILENAME,
+    SUB_STORE_DIR,
+    SUB_STORE_SCRIPT_FILENAMES,
+)
 from .render import (
     BASE_GROUP_NAME,
     CONFIG_COMPAT_FILENAMES,
@@ -1169,6 +1176,58 @@ def validate_generated(root: Path, config: dict[str, Any]) -> None:
         if family.get("reference_available") is not expected_reference:
             raise ValidationError(f"Invalid CN IPv{version} reference availability")
 
+    _validate_integrations(root, config, raw_base=raw_base)
+
+
+def _validate_integrations(
+    root: Path,
+    config: dict[str, Any],
+    *,
+    raw_base: str,
+) -> None:
+    dist = root / "dist"
+    policies = config["policies"]
+    exclude_json = json.dumps(policies["exclude_pattern"], ensure_ascii=False)
+    region_pattern_jsons = [
+        json.dumps(region["pattern"], ensure_ascii=False)
+        for region in policies["regions"]
+    ]
+
+    for filename in SUB_STORE_SCRIPT_FILENAMES:
+        path = dist / SUB_STORE_DIR / filename
+        if not path.is_file() or path.stat().st_size == 0:
+            raise ValidationError(f"Missing or empty Sub-Store integration script: {path}")
+        text = path.read_text(encoding="utf-8")
+        if not text.startswith(GENERATED_JS_HEADER):
+            raise ValidationError(f"Sub-Store script missing generated header: {path}")
+        if "async function operator(input)" not in text:
+            raise ValidationError(f"Sub-Store script missing async operator entry: {path}")
+        if exclude_json not in text:
+            raise ValidationError(f"Sub-Store script out of sync with exclude_pattern: {path}")
+        for pattern_json in region_pattern_jsons:
+            if pattern_json not in text:
+                raise ValidationError(f"Sub-Store script out of sync with region regex: {path}")
+
+    override_path = dist / MIHOMO_INTEGRATION_DIR / MIHOMO_OVERRIDE_FILENAME
+    if not override_path.is_file() or override_path.stat().st_size == 0:
+        raise ValidationError(f"Missing or empty Mihomo override script: {override_path}")
+    override_text = override_path.read_text(encoding="utf-8")
+    if not override_text.startswith(GENERATED_JS_HEADER):
+        raise ValidationError(f"Mihomo override script missing generated header: {override_path}")
+    if "function main(config," not in override_text:
+        raise ValidationError(f"Mihomo override script missing main(config) entry: {override_path}")
+    if exclude_json not in override_text:
+        raise ValidationError("Mihomo override script out of sync with exclude_pattern")
+    for pattern_json in region_pattern_jsons:
+        if pattern_json not in override_text:
+            raise ValidationError("Mihomo override script out of sync with region regex")
+    if f"{raw_base}/dist/{SHARED_MIHOMO_DIR}/{RULES_DIR}/" not in override_text:
+        raise ValidationError("Mihomo override script must reference shared .mrs rule URLs")
+    if f"{raw_base}/assets/icons/" not in override_text:
+        raise ValidationError("Mihomo override script must reference self-hosted icons")
+    if SUBSCRIPTION_PLACEHOLDER in override_text:
+        raise ValidationError("Mihomo override script must not embed subscription placeholders")
+
 
 def validate_mirror_profiles(
     root: Path,
@@ -1218,3 +1277,20 @@ def validate_mirror_profiles(
     actual_srs_urls = [item.get("url") for item in sing_box_data.get("route", {}).get("rule_set", [])]
     if actual_srs_urls != expected_srs_urls:
         raise ValidationError("sing-box mirror profile rule_set URLs do not match mirror_raw_base")
+
+    mirror_override = mirror_root / MIHOMO_INTEGRATION_DIR / MIHOMO_OVERRIDE_FILENAME
+    if not mirror_override.is_file() or mirror_override.stat().st_size == 0:
+        raise ValidationError(f"Missing mirror Mihomo override script: {mirror_override}")
+    mirror_override_text = mirror_override.read_text(encoding="utf-8")
+    if "raw.githubusercontent.com" in mirror_override_text:
+        raise ValidationError(
+            f"Mirror Mihomo override {mirror_override} must not reference raw.githubusercontent.com"
+        )
+    if f"{cleaned_base}/dist/{SHARED_MIHOMO_DIR}/{RULES_DIR}/" not in mirror_override_text:
+        raise ValidationError(
+            f"Mirror Mihomo override {mirror_override} must reference {cleaned_base}"
+        )
+    if f"{cleaned_base}/assets/icons/" not in mirror_override_text:
+        raise ValidationError(
+            f"Mirror Mihomo override {mirror_override} must reference mirrored icons"
+        )

@@ -14,7 +14,8 @@
   <a href="#快速上手">3 步上手</a> ·
   <a href="#分流架构">分流架构</a> ·
   <a href="#原理与常见问题">常见问题</a> ·
-  <a href="docs/usage.md">使用指南</a>
+  <a href="docs/usage.md">使用指南</a> ·
+  <a href="docs/sub-store.md">Sub-Store / 覆写</a>
 </p>
 
 </div>
@@ -65,7 +66,7 @@
 2. **填入订阅**：按上表「节点订阅填写位置」将占位文字 `你的订阅地址` 替换为自己的有效订阅链接。
 3. **开启更新**：保存并启用本地配置，日常仅需保持**节点订阅**与**远程规则**自动更新，无需频繁替换主配置。
 
-<sub>需要添加多份订阅、切换备用镜像或了解各端升级注意事项，请参阅 <a href="docs/usage.md">完整使用指南</a>。原 <code>main/dist/</code> 旧链接保留为冻结兼容快照，建议新导入均使用上表 <code>release</code> 链接。</sub>
+<sub>需要添加多份订阅、切换备用镜像或了解各端升级注意事项，请参阅 <a href="docs/usage.md">完整使用指南</a>；多机场聚合、<code>sing-box</code> 自动更新或单机场 Mihomo 原生覆写，请参阅 <a href="docs/sub-store.md">Sub-Store 与覆写指南</a>。原 <code>main/dist/</code> 旧链接保留为冻结兼容快照，建议新导入均使用上表 <code>release</code> 链接。</sub>
 
 ---
 
@@ -159,6 +160,6 @@ Loon 与 Quantumult X 的本地规则优先级都高于远程订阅规则（Loon
 
 ## 文档与许可
 
-[使用指南](docs/usage.md) · [维护指南](docs/maintenance.md) · [v0.3.0 审计与升级记录](docs/AUDIT-UPGRADE-2026-12-06.md) · [第三方声明](NOTICE.md) · [`config/` 声明式配置](config/)
+[使用指南](docs/usage.md) · [Sub-Store 与覆写指南](docs/sub-store.md) · [维护指南](docs/maintenance.md) · [v0.3.0 审计与升级记录](docs/AUDIT-UPGRADE-2026-12-06.md) · [第三方声明](NOTICE.md) · [`config/` 声明式配置](config/)
 
 <sub>Lane 自有代码与 <a href="assets/icons/lane/">原创液态玻璃图标</a> 采用 <a href="LICENSE">MIT License</a>。第三方规则数据遵循各自许可，品牌名称与标识仅用于分流策略组识别；详细来源及适用范围见 <a href="NOTICE.md">NOTICE.md</a> 和 <a href="licenses/">licenses/</a>。</sub>

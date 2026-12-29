@@ -381,9 +381,9 @@ def render_release_readme(
         "本分支由 GitHub Actions 每日自动构建并以单提交 orphan 方式发布，请勿直接向本分支提交 PR；"
         f"源码、声明式配置与完整文档位于 [`main`](https://github.com/{project})。",
         "",
-        "- `dist/` — 九端配置与规则集（引用 GitHub Raw `release` 分支）",
+        "- `dist/` — 九端配置、规则集与 `integrations/` 生态脚本（引用 GitHub Raw `release` 分支）",
         (
-            "- `dist-cn/` — 国内加速版配置（内置规则与图标均指向 "
+            "- `dist-cn/` — 国内加速版配置与覆写脚本（内置规则与图标均指向 "
             f"`fastly.jsdelivr.net/gh/{project}@release`）"
         ),
         "- `assets/` — 自托管策略组图标与实时状态卡片",

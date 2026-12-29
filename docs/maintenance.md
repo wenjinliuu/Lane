@@ -26,7 +26,7 @@
 5. 生成共享 Mihomo/Stash 拆分载荷，并调用 `mihomo convert-ruleset` 编译 `dist/mihomo/rules/*-{domain,ipcidr}.mrs`。
 6. 生成 sing-box `version: 2` JSON 规则源，并调用 `sing-box rule-set compile` 编译 `dist/sing-box/rules/*.srs`。
 7. 将同一逻辑规则转换为九个客户端的原生格式并写入 `dist/<client>/rules/`（保留 Stash/FlClash/Clash Verge Rev 旧 `.list` 与 Loon `.list` 兼容路径）。
-8. 生成九端主配置、元数据（schema 4）、转换报告（schema 4）和 CN-IP 校验报告。
+8. 生成九端主配置、配套生态脚本（`dist/integrations/` 与镜像版 `dist-cn/integrations/mihomo/lane-override.js`）、元数据（schema 4）、转换报告（schema 4）和 CN-IP 校验报告。
 
 ## 规则来源
 
@@ -146,6 +146,7 @@ AppleCN 保留，因为其大陆 CDN 例外具有独立路由意义。
 
 - **产物分支解耦**：每日定时更新与源码变更触发的构建产物（`dist/` + 国内加速版 `dist-cn/` + `assets/`）以单提交 orphan 分支形式发布至 `release`，彻底避免每日规则提交污染 `main` 历史或造成 `.git` 膨胀。`python -m proxyrules.release --synced-at now` 根据 `dist/metadata.json` 与 `dist/cn-ip-window.json` 生成 `release/README.md`、浅色/深色简体中文状态卡片（`assets/status-card-{light,dark}.svg`）及版本化提交说明；每次运行成功都会刷新精确到分钟的北京时间心跳（单提交 orphan 分支不累积历史）。
 - **向后兼容**：`main/dist/` 作为冻结兼容基线与 CI 静态校验样本保留（仅随源码/配置改动手工更新，不再由每日 bot 提交），原有 `main/dist/...` 链接不会 404。
+- **Sub-Store 与 Mihomo 覆写同源构建**：`src/proxyrules/integrations.py` 直接读取 `config/policies.yaml`、图标与编译规则集，自动生成 `dist/integrations/sub-store/{lane-singbox,lane-mihomo,lane-profile}.js` 与双镜像版 `{dist,dist-cn}/integrations/mihomo/lane-override.js`，随 `dist/`、`dist-cn/` 一并发布至 `release` 分支；生成的九端主配置仍严格保持纯净，不包含任何脚本或重写。`tests/test_integrations.py` 通过 Node.js 沙箱与真实 `sing-box check`、`mihomo -t` 回归验证全部脚本行为。
 - **CN-IP 基线衔接**：`update.yml` 每次运行前会先从 `origin/release` 还原上一版 `dist/`（含 `cn-ip-window.json`、`stash/rules/cn-ip.list`、`metadata.json`）与 `dist-cn/`，确保 7 日确认窗连续、未变更文件不抖动时间戳。
 - **可观测与失败兜底**：根 `README.md` 顶部通过 `<picture>` 引入 `release` 分支的明暗双主题简体中文状态卡片 SVG（并附 Actions 运行记录与 CN-IP 报告直达链接）；`update.yml` 末步内置失败/恢复守望（`if: success() || failure()`），工作流任一步骤失败时自动开/更新 `[Update Failed]` Issue（附失败步骤与日志尾部），恢复成功后自动关闭。
 - **工具链自动巡检**：`.github/dependabot.yml` 每周检查 GitHub Actions 与 Python 依赖更新；`.github/workflows/check-compilers.yml` 每周检查 `MetaCubeX/mihomo` 与 `SagerNet/sing-box` 稳定版发布并在发现新版或配置漂移时自动开/关 `[Toolchain]` Issue。

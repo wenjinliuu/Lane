@@ -333,7 +333,8 @@ def test_render_and_validate_mirror_profiles(tmp_path: Path) -> None:
         mirror_raw_base=mirror_base,
         mirror_dir="dist-cn",
     )
-    assert len(written) == len(CONFIG_FILENAMES) + 1
+    assert len(written) == len(CONFIG_FILENAMES) + 2
+    assert (tmp_path / "dist-cn/integrations/mihomo/lane-override.js") in written
     validate_mirror_profiles(
         tmp_path,
         config,

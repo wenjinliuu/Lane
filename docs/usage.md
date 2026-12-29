@@ -20,7 +20,11 @@ Loon 推荐下载 `.lcf` 完整配置，配置内优先引用 `.lsr` 规则。�
   `proxy-providers → Subscription1 → url` 的占位文字，再导入为本地配置。
 - Clash Verge Rev 在 Windows、macOS、Linux 上共用同一份 YAML。下载后替换
   `proxy-providers → Subscription1 → url`，再通过本地配置导入；不要按系统复制三份配置。
-- sing-box 提供全套预编译 `.srs` 二进制规则集与 `Lane_sing_box.json` 参考配置；由于 sing-box 原生不拉取机场订阅，请在 `outbounds` 中替换占位节点 `请替换为你的节点`，或在 SFI / SFM / SFA / Karing / Sub-Store 中直接引用 `dist/sing-box/rules/*.srs`。
+- sing-box 提供全套预编译 `.srs` 二进制规则集与 `Lane_sing_box.json` 参考配置；由于 sing-box 原生不拉取机场订阅，请在 `outbounds` 中替换占位节点 `请替换为你的节点`，或按 [Sub-Store 与覆写指南](sub-store.md) 使用官方 `lane-singbox.js` 脚本自动合成完整配置。
+
+## Sub-Store 联动与 Mihomo 原生覆写
+
+如果你需要**多机场聚合、跨协议转换、`sing-box` 单链自动更新**，或希望在 **Clash Verge Rev / FlClash** 中直接保留机场原订阅并原地注入 Lane 分流，请参阅 [Sub-Store 联动与 Mihomo 原生覆写指南](sub-store.md)。所有配套脚本均由 Lane 声明式配置同源生成并在用户本地运行，绝不经手或上传任何私人订阅。
 
 ## 国内访问加速（开箱即用加速版 & 镜像替换）
 
