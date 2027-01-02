@@ -1,0 +1,94 @@
+# Lane | Local profile template
+# Last updated: 2026-12-09 14:24:39 (Asia/Shanghai)
+# Lane 不提供节点；导入启用前，将你的订阅地址替换为本客户端支持的完整订阅链接。
+# 建议复制/保存为本地配置，不跟随远程整份更新；节点与远程规则仍独立更新。
+# 换用新版完整配置前，请备份并重新填入订阅地址及个人修改。
+# Brokerage：富途/Moomoo 保留域名与 IP 覆盖；老虎、长桥仅保留实测关键域名；嘉信规则并入本组。
+# Crypto：仅 Binance、OKX、Bybit、Bitget；当前网络可正常访问时，可手动选择 DIRECT。
+# 上述两组默认均为 Proxy；分流只控制网络路径，不保证入金或交易结果。
+# AppleCN：命中苹果大陆服务名单时优先 DIRECT，其他 Apple 服务仍走 Apple 策略组。
+# Streaming 包含 Emby 规则；Google 包含 YouTube 规则；Telegram（含 IP）、Social 与 Developer 合并为 proxy-services 走 Proxy。
+# Google 不再有大陆直连例外名单，全部域名统一走 Google 策略组。
+# LAN：私有网段与本地域名直连，位于全部规则之前，带 no-resolve。
+# China：已知中国域名先直连；General Proxy 随后保护已知境外域名，避免被后续 IP 判断误导。
+# General Proxy 策略同为 Final，不是另一个出口；它仍位于 CN IP / GEOIP 之前。
+# CN IP：gaoyifan 纯 BGP IPv4+IPv6 五次三次共识窗直连兜底，位于精细规则之后、GEOIP / Final 之前。
+
+[General]
+ip-mode = v4-only
+ipv6-vif = off
+udp-fallback-mode = REJECT
+allow-wifi-access = false
+dns-server = system
+sni-sniffing = true
+interface-mode = auto
+skip-proxy = 127.0.0.1, 192.168.0.0/16, 10.0.0.0/8, 172.16.0.0/12, localhost, *.local
+bypass-tun = 224.0.0.0/4, 239.255.255.250/32, ff02::fb/128
+real-ip = *.stun.*.*, *.stun.*.*.*, *.stun.*.*.*.*, *.stun.*.*.*.*.*, *.n.n.srv.nintendo.net, *.stun.playstation.net, xbox.*.*.microsoft.com, *.*.xboxlive.com, *.msftncsi.com, *.msftconnecttest.com, *.lan, *.local
+hijack-dns = 8.8.8.8:53, 8.8.4.4:53
+proxy-test-url = http://cp.cloudflare.com/generate_204
+internet-test-url = http://wifi.vivo.com.cn/generate_204
+test-timeout = 5
+
+[Proxy]
+
+# 在下面填写 Loon 格式节点订阅；也可通过应用内节点页面添加。
+# 如重新导入远程配置，请选择保留节点/订阅，勿使用全部覆盖。
+# 节点与规则的定时更新请在应用的资源更新设置中开启。
+[Remote Proxy]
+# 第一份默认启用；多订阅取消第二行注释并填写，更多订阅复制该行、别名递增。
+Subscription1 = 你的订阅地址
+# Subscription2 = 你的订阅地址
+
+# Node and region filters (excluding non-node informational entries).
+[Remote Filter]
+我的节点 = NameRegex, FilterKey = "(?i)^(?!.*(?:(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset|(?:^|[^A-Za-z])sync(?:$|[^A-Za-z])))).+$"
+US Nodes = NameRegex, FilterKey = "(?i)^(?!.*(?:(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset|(?:^|[^A-Za-z])sync(?:$|[^A-Za-z])))).*(?:(?:🇺🇸|美国|United\s*States|(?:^|[^A-Za-z])(?:US|USA)(?:[0-9]+)?(?:$|[^A-Za-z]))).*$"
+JP Nodes = NameRegex, FilterKey = "(?i)^(?!.*(?:(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset|(?:^|[^A-Za-z])sync(?:$|[^A-Za-z])))).*(?:(?:🇯🇵|日本|Japan|(?:^|[^A-Za-z])JP(?:[0-9]+)?(?:$|[^A-Za-z]))).*$"
+HK Nodes = NameRegex, FilterKey = "(?i)^(?!.*(?:(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset|(?:^|[^A-Za-z])sync(?:$|[^A-Za-z])))).*(?:(?:🇭🇰|香港|Hong\s*Kong|(?:^|[^A-Za-z])HK(?:[0-9]+)?(?:$|[^A-Za-z]))).*$"
+TW Nodes = NameRegex, FilterKey = "(?i)^(?!.*(?:(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset|(?:^|[^A-Za-z])sync(?:$|[^A-Za-z])))).*(?:(?:🇹🇼|台湾|臺灣|Taiwan|(?:^|[^A-Za-z])TW(?:[0-9]+)?(?:$|[^A-Za-z]))).*$"
+SG Nodes = NameRegex, FilterKey = "(?i)^(?!.*(?:(?:官网|网址|流量|到期|剩余|套餐|重置|过期|通知|群组|邀请|返利|客服|过滤|expire|expired|traffic|reset|(?:^|[^A-Za-z])sync(?:$|[^A-Za-z])))).*(?:(?:🇸🇬|新加坡|狮|獅|Singapore|(?:^|[^A-Za-z])SG(?:[0-9]+)?(?:$|[^A-Za-z]))).*$"
+
+# Base, service, and region strategy groups.
+[Proxy Group]
+Proxy = select,US Auto,JP Auto,HK Auto,TW Auto,SG Auto,我的节点,img-url = https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/Proxy.png
+AI = select,Proxy,DIRECT,US Auto,JP Auto,HK Auto,TW Auto,SG Auto,img-url = https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/AI.png
+Brokerage = select,Proxy,DIRECT,US Auto,JP Auto,HK Auto,TW Auto,SG Auto,img-url = https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/Brokerage.png
+Crypto = select,Proxy,DIRECT,US Auto,JP Auto,HK Auto,TW Auto,SG Auto,img-url = https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/Crypto.png
+TikTok = select,Proxy,DIRECT,US Auto,JP Auto,HK Auto,TW Auto,SG Auto,img-url = https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/TikTok.png
+Streaming = select,Proxy,DIRECT,US Auto,JP Auto,HK Auto,TW Auto,SG Auto,img-url = https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/Streaming.png
+Gaming = select,Proxy,DIRECT,US Auto,JP Auto,HK Auto,TW Auto,SG Auto,img-url = https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/Gaming.png
+Google = select,Proxy,DIRECT,US Auto,JP Auto,HK Auto,TW Auto,SG Auto,img-url = https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/Google.png
+Microsoft = select,Proxy,DIRECT,US Auto,JP Auto,HK Auto,TW Auto,SG Auto,img-url = https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/Microsoft.png
+Apple = select,Proxy,DIRECT,US Auto,JP Auto,HK Auto,TW Auto,SG Auto,img-url = https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/Apple.png
+Final = select,Proxy,DIRECT,US Auto,JP Auto,HK Auto,TW Auto,SG Auto,img-url = https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/Final.png
+US Auto = url-test,US Nodes,url = http://cp.cloudflare.com/generate_204,interval = 600,tolerance = 50,img-url = https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/US.png
+JP Auto = url-test,JP Nodes,url = http://cp.cloudflare.com/generate_204,interval = 600,tolerance = 50,img-url = https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/JP.png
+HK Auto = url-test,HK Nodes,url = http://cp.cloudflare.com/generate_204,interval = 600,tolerance = 50,img-url = https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/HK.png
+TW Auto = url-test,TW Nodes,url = http://cp.cloudflare.com/generate_204,interval = 600,tolerance = 50,img-url = https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/China.png
+SG Auto = url-test,SG Nodes,url = http://cp.cloudflare.com/generate_204,interval = 600,tolerance = 50,img-url = https://raw.githubusercontent.com/wenjinliuu/Lane/release/assets/icons/lane/SG.png
+
+# Ordered remote routing rules.
+[Remote Rule]
+https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/loon/rules/lan.lsr, policy = DIRECT, tag = LAN, enabled = true
+https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/loon/rules/apple-cn.lsr, policy = DIRECT, tag = AppleCN, enabled = true
+https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/loon/rules/ai.lsr, policy = AI, tag = AI, enabled = true
+https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/loon/rules/schwab.lsr, policy = Brokerage, tag = Schwab, enabled = true
+https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/loon/rules/brokerage.lsr, policy = Brokerage, tag = Brokerage, enabled = true
+https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/loon/rules/crypto.lsr, policy = Crypto, tag = Crypto, enabled = true
+https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/loon/rules/tiktok.lsr, policy = TikTok, tag = TikTok, enabled = true
+https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/loon/rules/streaming.lsr, policy = Streaming, tag = Streaming, enabled = true
+https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/loon/rules/gaming.lsr, policy = Gaming, tag = Gaming, enabled = true
+https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/loon/rules/proxy-services.lsr, policy = Proxy, tag = Proxy Services, enabled = true
+https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/loon/rules/google.lsr, policy = Google, tag = Google, enabled = true
+https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/loon/rules/microsoft.lsr, policy = Microsoft, tag = Microsoft, enabled = true
+https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/loon/rules/apple.lsr, policy = Apple, tag = Apple, enabled = true
+https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/loon/rules/brokerage-ip.lsr, policy = Brokerage, tag = Brokerage IP, enabled = true
+https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/loon/rules/china.lsr, policy = DIRECT, tag = China, enabled = true
+https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/loon/rules/proxy.lsr, policy = Final, tag = General Proxy, enabled = true
+https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/loon/rules/cn-ip.lsr, policy = DIRECT, tag = CN IP, enabled = true
+https://raw.githubusercontent.com/wenjinliuu/Lane/release/dist/loon/rules/cn-region.lsr, policy = DIRECT, tag = CN Region, enabled = true
+
+# Local fallback rule. GEOIP,CN is the final remote rule above.
+[Rule]
+FINAL,Final
